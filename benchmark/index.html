@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="author" content="Mark Qiu">
+  <meta name="description" content="Mark Qiu's work for Benchmark Motion: one project walked through, and three shorter ones.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./page.css">
+  <title>Mark Qiu: work for Benchmark Motion</title>
+</head>
+<body>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="mark" href="https://markqiu.me/" aria-label="Mark Qiu, home page">MQ.</a>
+      <nav aria-label="Mark Qiu elsewhere">
+        <a href="https://markqiu.me/">markqiu.me</a>
+        <a href="https://github.com/mark24680617">GitHub</a>
+        <a href="https://www.linkedin.com/in/mark-q-4a1901237/">LinkedIn</a>
+        <a href="mailto:mark24680617@gmail.com">Email</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro wrap">
+      <p class="to">For Daniel Puumalainen at Benchmark Motion. From Mark Qiu, applying for Founding Engineer.</p>
+      <h1>The project I&rsquo;d walk you through.</h1>
+      <p class="lede">The posting asks for one project explained properly: the need, the decisions, my own work, and what happened when it was used. Here is Make Me a Movie, which I have built alone since July. Three shorter projects follow.</p>
+      <p class="lede">What follows is the product: the problem, what I decided and why, and what changed once people were using it.</p>
+    </section>
+
+    <section class="case wrap" aria-labelledby="mmam">
+      <div class="case-head">
+        <div>
+          <h2 id="mmam">Make Me a Movie</h2>
+          <p class="what">Describe a short film in a sentence. It writes the script, draws each shot, records the voices, films the clips, adds music and cuts one finished film, at a length you pick up to two minutes. It works on the website, or from a chat in Claude or ChatGPT.</p>
+          <p class="facts">Started July 2026. Live at makemeamovie.app. Hackathon winner. I am the only person on it.</p>
+          <p class="links">
+            <a href="https://makemeamovie.app/">Live app</a>
+            <a href="https://makemeamovie.app/developers">Developer docs</a>
+            <a href="https://devpost.com/software/veristudio">Devpost</a>
+          </p>
+        </div>
+        <figure class="film">
+          <video controls preload="none" playsinline poster="./img/demo-poster.webp" aria-label="Make Me a Movie launch demo, 99 seconds, with captions">
+            <source src="./media/make-me-a-movie-demo.mp4" type="video/mp4">
+          </video>
+          <a class="print-only" href="https://markqiu.me/benchmark/"><img src="./img/demo-poster.webp" alt="A frame from the demo film: a small blue dragon holding a flame beside an old tortoise"></a>
+          <figcaption>The launch demo, 99 seconds: a finished film first, then the product that made it. <span class="screen-only">The film came from one sentence: &ldquo;A shy little dragon who can&rsquo;t breathe fire asks a wise old tortoise for help, and finds her flame at sunrise.&rdquo;</span> <span class="print-only">It plays at markqiu.me/benchmark.</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="qa">
+        <h3>The need</h3>
+        <div class="a">
+          <p>A short AI film is easy to start and hard to finish. One tool writes, another draws, another speaks, another animates, another scores, and an editor joins them. Each bills on its own, and none knows what the others made. I wanted the whole job to be one request: a sentence in, a finished film out, with the price shown first.</p>
+          <p>It began in July as a hackathon entry called VeriStudio, built around receipts for AI media. In September I renamed it and put making the film first, with the receipt behind it.</p>
+        </div>
+      </div>
+
+      <div class="qa">
+        <h3>How it works</h3>
+        <div class="a">
+          <p>From a brief to a file, in the order it happens:</p>
+          <ol class="steps">
+            <li><b>Brief</b>A sentence or a paragraph, typed on the site or in a chat.</li>
+            <li class="you"><b>Quote</b>The price and the time, before anything is made. From a chat, you approve a figure.</li>
+            <li><b>Script</b>A language model writes the scenes and the lines.</li>
+            <li><b>Cast</b>Everyone who speaks is drawn once and reused in their scenes.</li>
+            <li><b>Shots</b>One still image for each scene.</li>
+            <li><b>Voices</b>Each line is recorded, then measured.</li>
+            <li><b>Filming and score</b>Each still is animated for as long as its line needs, then scored.</li>
+            <li><b>Final cut</b>One file, with a receipt of every source that anyone can check without signing in.</li>
+          </ol>
+          <p><strong>A film can stop and carry on.</strong> It can pause for your approval, pick up after a failed scene, or resume after a server restart, without remaking anything that already finished.</p>
+          <p><strong>The voice sets the clock.</strong> Lines are recorded and measured before any video is ordered, and each clip is ordered long enough for its line, up to 15 seconds. My first version trimmed speech to fit the planned scene, and a line cut off mid-word is a broken film.</p>
+        </div>
+      </div>
+
+      <div class="qa">
+        <h3>Decisions I made</h3>
+        <div class="a">
+          <ul class="decisions">
+            <li>
+              <h4>An app can spend only up to a figure you approved.</h4>
+              <p>From a chat, every film is quoted first. You approve a number, the film is charged step by step as it is made, and if the next charge would pass your number the film pauses and asks. My first design did the opposite: it let a film run past its quote so nobody was left with half a film. A month later I wrote down what that cost and replaced it. The server checks the limit at the moment of each charge, so no model can talk its way past it.</p>
+              <figure class="shot side">
+                <a href="./img/pause.webp"><img src="./img/pause.webp" alt="A dialog titled Paused, Filming: Claude's approval of 1,240 credits is used up. Nothing new is starting. Buttons: Resume, and Stop and quit." width="500" height="476"></a>
+                <figcaption>The pause as the website shows it. The app&rsquo;s approval is used up, and nothing new starts until you decide. This frame comes from the product&rsquo;s own browser tests.</figcaption>
+              </figure>
+            </li>
+            <li>
+              <h4>Meet people in the chat they already use, and decide first what a stolen connection could do.</h4>
+              <p>It runs inside Claude and ChatGPT as a connector you add once (ChatGPT needs developer mode). You connect by signing in and approving a consent page, so there is no API key to paste or leak. A connected app can make films and read your projects. It cannot buy credits, delete a project or raise the daily limit you set for all AI apps. Those stay on the website.</p>
+              <figure class="shot">
+                <a href="./img/ai-limit.webp"><img src="./img/ai-limit.webp" alt="Account settings, Connected apps: a daily limit for AI apps, set to 3,000 credits a day, with Save, Turn off and Use the maximum. The note says apps can never raise it." width="1547" height="784"></a>
+                <figcaption>The daily limit for connected apps, in my own account settings. Apps can never raise it, and zero turns AI spending off.</figcaption>
+              </figure>
+            </li>
+            <li>
+              <h4>Keep a charge for a refused clip only when the provider charged me.</h4>
+              <p>A video provider sometimes refuses a clip because it looks like a real person. If you were warned and went ahead, I used to keep a flat 10 credits. The number was arbitrary. The rule now is one a person can follow: if the provider billed the attempt, the charge stands; if it did not, or I cannot tell, you are refunded.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="qa">
+        <h3>What I am building now</h3>
+        <div class="a">
+          <p>Cue turns the same idea into a conversation, for music videos. You give it your own song and say what you see. It finds the song&rsquo;s sections, times the lyrics, proposes a treatment, draws the cast and plans every shot with its price. It is in private testing.</p>
+          <p><strong>Only your click can spend.</strong> Cue can talk, plan and price. It cannot open a charge: that takes your click on a card whose figure the server computed. One test hid an instruction inside pasted lyrics. Cue refused to spend, but it still acted on the line: it added a character and put up a card. Nothing was charged, because spending is held in code and not in the prompt. I then fixed the prompt, and the case held six runs out of six.</p>
+        </div>
+        <figure class="shot wide">
+          <a href="./img/cue-session.webp">
+            <picture>
+              <source media="screen and (max-width: 700px)" srcset="./img/cue-session-chat.webp" width="846" height="1077">
+              <img src="./img/cue-session.webp" alt="Cue's screen. On the left, a chat: a card itemizes a price for a treatment and shot plan, three portraits and room to redraw them, then Cue describes three invented characters. On the right, the work so far: three cast portraits, and a list of planned shots, each with its price in credits." width="2240" height="1077">
+            </picture>
+          </a>
+          <figcaption>Cue in one of my own sessions; the song is in Chinese. <span class="wide-only">Left: an itemized price card, then the three characters Cue added. The card lapsed after seven days with nothing spent. Right: the cast it drew and the planned shots, each with its price.</span><span class="narrow-only">An itemized price card, then the three characters Cue added. The card lapsed after seven days with nothing spent. Tap for the full screen, with the cast and the priced shots.</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="qa">
+        <h3>What I built myself</h3>
+        <div class="a">
+          <p>Everything except the models. I am the only person on it, so the product, the interface, the pricing and the engineering are all mine.</p>
+          <ul class="plain">
+            <li>The website: the studio where you write a brief, watch the film come together and edit it, and a library of finished films.</li>
+            <li>The public receipt pages, where anyone can check a film&rsquo;s sources without signing in.</li>
+            <li>The connection to Claude and ChatGPT: the sign-in, the consent page and the tools an assistant uses to quote, make and fetch a film.</li>
+            <li>Credits and payments: the price list, purchases through Stripe, and automatic refunds when a step fails.</li>
+            <li>Cue and the song analysis behind it, which splits a song into stems, finds its beats and times the lyrics to the singing.</li>
+            <li>The tests that let one person change all of this safely: several thousand on the server and a few hundred in a real browser.</li>
+          </ul>
+          <p>I did not build the models (language, image, voice, video, music), which come from OpenAI, Anthropic, Google, Alibaba, ByteDance and others. Nor Backblaze&rsquo;s SDK that seals each run, nor ffmpeg.</p>
+        </div>
+      </div>
+
+      <div class="qa">
+        <h3>What happened when it was used</h3>
+        <div class="a">
+          <p>It is small: a few dozen people have signed up. Most of what I learned came from them and from running it in production myself.</p>
+          <ul class="dated">
+            <li><time datetime="2026-07-04">Jul 4</time><span>On my second day I hit three bugs in Backblaze&rsquo;s SDK and reported each with a repro: <a href="https://github.com/backblaze-labs/genblaze/issues/125">#125</a>, <a href="https://github.com/backblaze-labs/genblaze/issues/126">#126</a> and <a href="https://github.com/backblaze-labs/genblaze/issues/127">#127</a>, all since closed.</span></li>
+            <li><time datetime="2026-08-07">Aug 7</time><span>I found every plain video job going to Google&rsquo;s video model, which made a complete clip that a bug then threw away. The job fell through to a second model: two provider bills for one clip. I traced it to two bugs in the SDK&rsquo;s Google connector and patched both.</span></li>
+            <li><time datetime="2026-10-06">Oct 6</time><span>I found that some of the first strangers had been farming it. From late July to late September, several accounts on a disposable-inbox service spent the free sign-up credits, about a dollar of my provider cost each.</span></li>
+            <li><time datetime="2026-10-07">Oct 7</time><span>The fix was an emailed six-digit code at sign-up. Its launch deploy broke every new sign-up: a file the feature needed never reached the server image. I fixed it the next day, and the build now refuses to finish without that file, so the same mistake fails the deploy and not the person signing up.</span></li>
+            <li><time datetime="2026-10-16">Oct 16</time><span>The welcome credits do not cover a typical 30-second film. I added a $0.99 first-film pack, once per account, sized so that the two together do.</span></li>
+            <li><time datetime="2026-11-15">Nov 15</time><span>On Cue&rsquo;s first evening in production I tried it, and every portrait it looked at was refused. My evals were green because they handed the model the picture directly, while production handed it a link the model provider&rsquo;s servers were not allowed to fetch. The evals now take the same path as production.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="qa">
+        <h3>How I use AI coding tools</h3>
+        <div class="a">
+          <p>Claude Code wrote most of this code with me: 886 of the 940 commits since July carry its co-author line. What I own is what it may do and what it has to prove.</p>
+          <ul class="plain">
+            <li><strong>Nothing ships on its say-so.</strong> A deploy, a merge or a push waits until I type the word in that turn. A plan or an earlier message does not count.</li>
+            <li><strong>Tests cannot spend money or reach the network.</strong> The suite blanks every credential and blocks every outside connection. It also fails when the public docs or the prices fall behind what the server does.</li>
+            <li><strong>The AI parts are measured, not trusted.</strong> A change to a prompt gets a paid eval before and after, and a failing case is fixed in the prompt, never by loosening the check. Cue has a second model that reviews each filmed take. Scored on 90 takes whose fate I knew, its first version sent back 15 of the 85 good ones and caught none of the 5 bad ones. After two rounds of tuning it sends back 2 of 85 and catches 1 of the 2 faults a contact sheet can show. That is written down, and Cue stays in private testing.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="more wrap" aria-labelledby="more">
+      <h2 id="more">Three shorter ones</h2>
+      <p class="sub">Each is here for one reason.</p>
+      <div class="cards">
+        <article class="card">
+          <img src="./img/shunlu.webp" alt="Shunlu's search screen: I need a ride, from Irvine to LAX" width="960" height="720">
+          <div class="body">
+            <h3>Shunlu 顺路</h3>
+            <p class="kind">iOS app, on the App Store</p>
+            <p>A free carpool board for people already going the same way across California. Drivers post trips they are making anyway, and riders post where they need to go. I built the Expo app and its backend on Cloudflare Workers and Supabase.</p>
+            <p><strong>Why it is here:</strong> a consumer app shipped end to end, and a choice made for the person using it. People will not post a trip that exposes them, so the server hands over contact details only once both sides agree, and stores an approximate location, never the exact pin.</p>
+            <p class="links">
+              <a href="https://shunlu.app/">shunlu.app</a>
+              <a href="https://apps.apple.com/us/app/shunlu-%E9%A1%BA%E8%B7%AF/id6832735584">App Store</a>
+            </p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="./img/cocktail.webp" alt="CocktailSteps home page: turn the bottles you have into a cocktail you can make tonight" width="900" height="675">
+          <div class="body">
+            <h3>CocktailSteps</h3>
+            <p class="kind">Web app, live. Built for OpenAI Build Week</p>
+            <p>Photograph your bar shelf and get cocktails you can actually make, each with a short video demonstration per pour.</p>
+            <p><strong>Why it is here:</strong> its shape. A camera reads the real world and the reading is uncertain, so you confirm what the model saw before anything is recommended. After that, ranking, quantities and serving math stay in deterministic TypeScript, so the model can never invent a recipe. It reads one still photo, not motion.</p>
+            <p class="links">
+              <a href="https://cocktailsteps.com/">cocktailsteps.com</a>
+              <a href="https://devpost.com/software/cocktailsteps">Devpost</a>
+            </p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="./img/suns.webp" alt="Ten Thousand Suns: a 3D gallery corridor with Han rubbings on the left and contemporary paintings on the right" width="1067" height="800">
+          <div class="body">
+            <h3>Two 3D exhibitions</h3>
+            <p class="kind">WebGL, in the browser</p>
+            <p>Ten Thousand Suns pairs 2,000-year-old Han dynasty rubbings with responses from young autistic artists: 22 works to walk through, guided or free-roam, presented at the United Nations. The second, for the Lu Xun Cultural Foundation, carries one camera along a scroll-driven path through seven halls.</p>
+            <p><strong>Why it is here:</strong> it is the real-time 3D work I have shipped, built with three.js and WebGL to run in a browser. It is rendering, not reconstruction.</p>
+            <p class="links">
+              <a href="https://luqlabs.com/ten_thousand_suns/">Ten Thousand Suns</a>
+              <a href="https://luqlabs.com/luxun_hanhua/">Lu Xun and Han Pictorial Art</a>
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="fit">
+        <h2>Where this meets Benchmark</h2>
+        <div class="a">
+          <p>I have not worked on motion capture, simulation or robots, and I would be learning those from your team. What I can bring from the first week is the part the posting describes at most length: owning a piece of the product from the problem to the release, working on the next milestone with you directly, and using Claude Code hard without taking its word for anything.</p>
+          <p>I studied informatics at UC Irvine, so the neighborhood is familiar. If any of this is worth a conversation, I would like to walk you through the product live.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="end">
+    <div class="wrap">
+      <p class="name">Mark Qiu</p>
+      <nav aria-label="Contact">
+        <a href="mailto:mark24680617@gmail.com">mark24680617@gmail.com</a>
+        <a href="https://markqiu.me/">markqiu.me</a>
+        <a href="https://github.com/mark24680617">github.com/mark24680617</a>
+        <a href="https://www.linkedin.com/in/mark-q-4a1901237/">LinkedIn</a>
+      </nav>
+    </div>
+  </footer>
+
+</body>
+</html>
