@@ -78,6 +78,7 @@ const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img',
 const ALLOWED = new Set(['MQ.', '← MQ.', 'LUQ LABS', 'LUQ LABS ↗', 'GitHub ↗',
   'GitHub', 'LinkedIn', 'Devpost ↗', 'cocktailsteps.com ↗', 'luqlabs.com ↗', '0%',
   'Ten Thousand Suns', 'CitizenReady AI', 'Rental Note', 'Make Me a Movie',
+  'Shunlu 顺路', 'shunlu.app ↗', 'Cloudflare Workers',
   'CocktailSteps', 'Find a Job', 'LineCanary', 'LicenseLink',
   'WFC — WorkFlow_Customize',
   // the product-card h3 "Lu Xun &amp; Han Pictorial Art" is intentionally

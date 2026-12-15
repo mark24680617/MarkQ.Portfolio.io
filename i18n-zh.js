@@ -55,6 +55,8 @@ window.MQ_I18N_ZH = {
   "luqlabs.rental.tag.mobile": "移动端",
   "luqlabs.rental.tag.finance": "财务",
   "luqlabs.rental.tag.tracking": "记录",
+  "luqlabs.shunlu.badge": "iOS 应用",
+  "luqlabs.shunlu.desc": "免费的同路拼车信息板，给本来就要走同一段路的人用。车主发布自己本来就要开的行程，覆盖加州以及往返邻近各州；想同行的人发布要去的地方，也可以几个人合拼一辆 Uber。双方都同意后才交换联系方式，系统只保存模糊位置。已上架 App Store，支持中文和英文。",
 
   /* exp */
   "exp.heading": "工作经历",
@@ -63,7 +65,8 @@ window.MQ_I18N_ZH = {
   "exp.luqlabs.b1": "为鲁迅文化基金会交付 <strong>Lu Xun &amp; Han Pictorial Art</strong>——一个双语 WebGL 展览，七个展厅重建了鲁迅拟定二十三年却从未付印的汉画像石图录",
   "exp.luqlabs.b2": "开发并上线 <strong>CitizenReady AI</strong>——由 AI 驱动的入籍考试备考工具，包含模拟面试、SM-2 间隔重复和 9 种语言支持",
   "exp.luqlabs.b3": "开发 <strong>Rental Note</strong>，一款供房东与租客记录付款、租约与维修的移动应用",
-  "exp.luqlabs.b4": "负责端到端的产品生命周期：架构、开发、App Store 上架，以及通过 StoreKit 和 S2S 接入应用内购买",
+  "exp.luqlabs.b4": "将 <strong>顺路 Shunlu</strong> 上架 App Store——免费的中英双语加州同路拼车信息板，Expo 客户端搭配 Cloudflare Workers 与 Supabase 后端",
+  "exp.luqlabs.b5": "负责端到端的产品生命周期：架构、开发、App Store 上架，以及通过 StoreKit 和 S2S 接入应用内购买",
   "exp.luqlabs.tag.mobile": "移动应用",
   "exp.luqlabs.tag.agents": "AI 智能体",
   "exp.phoenix.title": "IT 专员",
