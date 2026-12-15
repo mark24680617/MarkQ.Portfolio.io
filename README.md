@@ -5,8 +5,8 @@ A single-page portfolio for myself.
 ## Highlights
 
 - **LUQ LABS products** — Ten Thousand Suns (3D exhibition), Lu Xun & Han Pictorial Art (client exhibition), CitizenReady AI, and Rental Note
-- **Experience & projects** — work history plus notable projects (VeriStudio, CocktailSteps, Find a Job, LineCanary, LicenseLink, WFC)
-- **Education** — B.S. Informatics, UC Irvine
+- **Experience & projects** — work history plus notable projects (Make Me a Movie, CocktailSteps, Find a Job, LineCanary, LicenseLink, WFC)
+- **Education** — B.S. Informatics, UC Irvine; Harvard Business School Foundry
 - **Photography** — an interactive globe and a full gallery of landscapes across 20+ destinations
 - **Bilingual** — an EN/中文 switch on both pages; English is the default and `?lang=zh` is shareable
 

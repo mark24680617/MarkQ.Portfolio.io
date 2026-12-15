@@ -77,7 +77,7 @@ const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img',
 // Text that stays English by policy.
 const ALLOWED = new Set(['MQ.', '← MQ.', 'LUQ LABS', 'LUQ LABS ↗', 'GitHub ↗',
   'GitHub', 'LinkedIn', 'Devpost ↗', 'cocktailsteps.com ↗', 'luqlabs.com ↗', '0%',
-  'Ten Thousand Suns', 'CitizenReady AI', 'Rental Note', 'VeriStudio',
+  'Ten Thousand Suns', 'CitizenReady AI', 'Rental Note', 'Make Me a Movie',
   'CocktailSteps', 'Find a Job', 'LineCanary', 'LicenseLink',
   'WFC — WorkFlow_Customize',
   // the product-card h3 "Lu Xun &amp; Han Pictorial Art" is intentionally
@@ -88,7 +88,7 @@ const ALLOWED = new Set(['MQ.', '← MQ.', 'LUQ LABS', 'LUQ LABS ↗', 'GitHub �
   '<!doctype html>',
   'Python', 'C++', 'Go', 'TypeScript', 'Expo', 'StoreKit', 'S2S', 'Supabase',
   'Firebase', 'Vercel', 'Godot', 'Three.js', 'WebGL', 'AI/ML', 'SM-2',
-  'Docker', 'Bun', 'Tauri', 'FastAPI', 'Next.js', 'OpenAI', 'Backblaze B2',
+  'Docker', 'Bun', 'Tauri', 'FastAPI', 'Next.js', 'OpenAI', 'Backblaze B2', 'MCP',
   'MySQL', 'Redis', 'Hive', 'Kratos', 'Gemini', 'Cloud Run', 'Node.js',
   'CALL-E']);
 
