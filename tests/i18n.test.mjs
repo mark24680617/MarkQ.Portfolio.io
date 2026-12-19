@@ -75,20 +75,20 @@ const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img',
   'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 
 // Text that stays English by policy.
-const ALLOWED = new Set(['MQ.', '← MQ.', 'LUQ LABS', 'LUQ LABS ↗', 'GitHub ↗',
+const ALLOWED = new Set(['MQ.', '← MQ.', 'LUQ LABS', 'GitHub ↗',
   'GitHub', 'LinkedIn', 'Devpost ↗', 'cocktailsteps.com ↗', 'luqlabs.com ↗', '0%',
   'Ten Thousand Suns', 'CitizenReady AI', 'Rental Note', 'Make Me a Movie',
-  'Shunlu 顺路', 'shunlu.app ↗', 'Cloudflare Workers',
+  'Shunlu', 'shunlu.app ↗', 'Cloudflare Workers', 'LAX', 'Cue',
   'CocktailSteps', 'Find a Job', 'LineCanary', 'LicenseLink',
   'WFC — WorkFlow_Customize',
-  // the product-card h3 "Lu Xun &amp; Han Pictorial Art" is intentionally
+  // the guide block h4 "Lu Xun &amp; Han Pictorial Art" is intentionally
   // unmarked; unmarkedText() decodes &amp; to a literal "&" before comparing.
   'Lu Xun & Han Pictorial Art',
   // the doctype declaration precedes the first real tag match, so it is
   // never inside a stack frame and always counts as loose text.
   '<!doctype html>',
-  'Python', 'C++', 'Go', 'TypeScript', 'Expo', 'StoreKit', 'S2S', 'Supabase',
-  'Firebase', 'Vercel', 'Godot', 'Three.js', 'WebGL', 'AI/ML', 'SM-2',
+  'Python', 'Go', 'TypeScript', 'Expo', 'StoreKit', 'S2S', 'Supabase',
+  'Vercel', 'Three.js', 'WebGL', 'AI/ML', 'SM-2',
   'Docker', 'Bun', 'Tauri', 'FastAPI', 'Next.js', 'OpenAI', 'Backblaze B2', 'MCP',
   'MySQL', 'Redis', 'Hive', 'Kratos', 'Gemini', 'Cloud Run', 'Node.js',
   'CALL-E']);

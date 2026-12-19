@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { clamp, ease, mix, progress, activeChannel } from '../station/js/maths.js';
 import { layWall } from '../station/js/wall.js';
 import { CUTS, FALLBACK, total, findCut, mmss, seatFraction, locate } from '../station/js/cuts.js';
+import { LEGACY, resolveHash } from '../station/js/anchors.js';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 test('ease is smoothstep on a clamped input', () => {
   assert.equal(ease(-1), 0);
@@ -85,4 +88,226 @@ test('time helpers', () => {
   assert.deepEqual(locate(CUTS[0], 0), { i: 0, at: 0 });
   assert.deepEqual(locate(CUTS[0], 14), { i: 1, at: 0 });
   assert.deepEqual(locate(CUTS[0], 30), { i: 3, at: 0 });
+});
+
+/* ───────── The page: structure every later task styles and scripts ───────── */
+
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
+const PAGE = readFileSync(ROOT + 'index.html', 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+
+/** Every start tag in a piece of HTML, with its attributes (a bare attribute reads as ''). */
+function startTags(src) {
+  const tags = [];
+  for (const m of src.matchAll(/<([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g)) {
+    const attrs = {};
+    for (const a of m[2].matchAll(/([^\s="'/]+)(?:\s*=\s*"([^"]*)")?/g)) attrs[a[1]] = a[2] ?? '';
+    tags.push({ tag: m[1].toLowerCase(), attrs, at: m.index, end: m.index + m[0].length });
+  }
+  return tags;
+}
+const TAGS = startTags(PAGE);
+const hasClass = (t, c) => (t.attrs.class || '').split(/\s+/).includes(c);
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+/** The keys index.html hands to the translation engine, as tests/i18n.test.mjs reads them. */
+function keysIn(src) {
+  const keys = [...src.matchAll(/data-i18n(?:-html)?="([^"]+)"/g)].map((m) => m[1]);
+  for (const m of src.matchAll(/data-i18n-attr="([^"]+)"/g)) {
+    for (const pair of m[1].split(',')) keys.push(pair.split(':')[1].trim());
+  }
+  return keys;
+}
+
+// [tag, id, classes, --len, --c, --ink], from "Shared contracts"
+const CHANNELS = [
+  ['header', 'test-card', 'ch card', '3.3'],
+  ['section', 'make-me-a-movie', 'ch movie', '3.8', '#ECE658', '#000'],
+  ['section', 'shunlu', 'ch shunlu', '3.4', '#C4321C', '#fff'],
+  ['section', 'cocktailsteps', 'ch cock', '3.4', '#C69856', '#000'],
+  ['section', 'ten-thousand-suns', 'ch suns', '3.4', '#050407', '#F5C56A'],
+  ['section', 'guide', 'ch guide', '3', '#2EC4B6', '#000'],
+  ['section', 'outside', 'ch out', '2.6', '#2B59E0', '#fff'],
+  ['footer', 'say-hello', 'off'],
+];
+const CH = TAGS.filter((t) => own(t.attrs, 'data-ch') && t.tag !== 'body');
+const channelHtml = (n) => PAGE.slice(CH[n].at, n + 1 < CH.length ? CH[n + 1].at : PAGE.length);
+const styleVar = (t, name) => {
+  const m = (t.attrs.style || '').match(new RegExp(`(?:^|;)\\s*${name}\\s*:\\s*([^;]+)`));
+  return m && m[1].trim();
+};
+
+test('the eight channels appear in order 0 to 7 with their ids, tags and classes', () => {
+  assert.equal(CH.length, 8);
+  CHANNELS.forEach(([tag, id, cls, len, c, ink], n) => {
+    const t = CH[n];
+    assert.equal(t.attrs['data-ch'], String(n));
+    assert.equal(t.tag, tag, `channel ${n}`);
+    assert.equal(t.attrs.id, id, `channel ${n}`);
+    assert.equal(t.attrs.class, cls, `channel ${n}`);
+    if (n === 5) assert.ok(Number(styleVar(t, '--len')) >= 3, 'the guide is at least 3 screens');
+    else if (len) assert.equal(styleVar(t, '--len'), len, `channel ${n} --len`);
+    if (c) assert.equal(styleVar(t, '--c'), c, `channel ${n} --c`);
+    if (ink) assert.equal(styleVar(t, '--ink'), ink, `channel ${n} --ink`);
+  });
+});
+
+test('every pinned channel holds a stage with an ident (number, name, status) and a world', () => {
+  for (let n = 1; n <= 6; n++) {
+    const tags = startTags(channelHtml(n));
+    for (const cls of ['stage', 'ident', 'n', 'st', 'world']) {
+      assert.ok(tags.some((t) => hasClass(t, cls)), `channel ${n} has no .${cls}`);
+    }
+    assert.ok(tags.some((t) => t.tag === 'h2'), `channel ${n} ident has no h2`);
+  }
+});
+
+test('nav.rail has seven links, data-go 1 to 7, each naming its channel in .nm', () => {
+  const rail = TAGS.find((t) => t.tag === 'nav' && hasClass(t, 'rail'));
+  assert.ok(rail, 'no nav.rail');
+  const inner = PAGE.slice(rail.end, PAGE.indexOf('</nav>', rail.end));
+  const links = startTags(inner).filter((t) => t.tag === 'a');
+  assert.deepEqual(links.map((a) => a.attrs['data-go']), ['1', '2', '3', '4', '5', '6', '7']);
+  links.forEach((a, i) => assert.equal(a.attrs.href, '#' + CHANNELS[i + 1][1]));
+  assert.equal(startTags(inner).filter((t) => hasClass(t, 'nm')).length, 7);
+});
+
+const STRING_KEYS = ['sub.1', 'sub.2', 'sub.3', 'sub.4', 'sub.5', 'sub.6', 'sub.7', 'next', 'next.cut',
+  'od.quote', 'od.nomatch', 'od.still', 'od.sec', 'od.2min', 'tx.cut', 'tx.left', 'tx.pause', 'tx.resume',
+  'tx.stop', 'tx.paused', 'tx.over', 'tx.again', 'tx.close', 'live.now', 'live.over', 'still.pause',
+  'still.play', 'title.ch', 'movie.brief'];
+
+test('#strings holds every script-written string, each marked for translation', () => {
+  const box = TAGS.find((t) => t.attrs.id === 'strings');
+  assert.ok(box && own(box.attrs, 'hidden'), '#strings is missing or not hidden');
+  const inner = PAGE.slice(box.end, PAGE.indexOf('</div>', box.end));
+  const found = new Map(startTags(inner).filter((t) => own(t.attrs, 'data-s')).map((t) => [t.attrs['data-s'], t.attrs['data-i18n']]));
+  for (const k of STRING_KEYS) assert.equal(found.get(k), 's.' + k, `#strings has no data-s="${k}" data-i18n="s.${k}"`);
+});
+
+test('the guide has 15 blocks in three rows; every block but Cue opens an info card', () => {
+  const g = channelHtml(5);
+  const tags = startTags(g);
+  const rows = tags.filter((t) => hasClass(t, 'g-row')).map((t) => t.at);
+  assert.equal(rows.length, 3);
+  const blocks = tags.filter((t) => t.tag === 'article' && hasClass(t, 'g-b'));
+  const rowOf = (b) => rows.filter((at) => at < b.at).length - 1;
+  assert.deepEqual([0, 1, 2].map((r) => blocks.filter((b) => rowOf(b) === r).length), [4, 8, 3]);
+  assert.equal(tags.filter((t) => t.tag === 'details' && hasClass(t, 'info')).length, 14);
+  for (const b of blocks) {
+    const html = g.slice(b.at, g.indexOf('</article>', b.at));
+    const cards = startTags(html).filter((t) => t.tag === 'details' && hasClass(t, 'info')).length;
+    const isCue = /<h4[^>]*>Cue<\/h4>/.test(html);
+    assert.equal(cards, isCue ? 0 : 1, html.slice(0, 120));
+  }
+});
+
+test('channels 1 to 4 each carry one info card', () => {
+  for (let n = 1; n <= 4; n++) {
+    const cards = startTags(channelHtml(n)).filter((t) => t.tag === 'details' && hasClass(t, 'info'));
+    assert.equal(cards.length, 1, `channel ${n}`);
+  }
+});
+
+test('fixed chrome is present, and script-dependent controls start hidden', () => {
+  const byId = new Map(TAGS.filter((t) => t.attrs.id).map((t) => [t.attrs.id, t]));
+  for (const id of ['odb', 'chb', 'snd', 'still', 'sub', 'next', 'od', 'chd', 'tx', 'tx-bar', 'live', 'strings', 'ask0', 'q0']) {
+    assert.ok(byId.has(id), `#${id} is missing`);
+  }
+  for (const id of ['ask0', 'odb', 'snd', 'chb', 'still']) assert.ok(own(byId.get(id).attrs, 'hidden'), `#${id} must start hidden`);
+  assert.equal(byId.get('od').tag, 'dialog');
+  assert.equal(byId.get('chd').tag, 'dialog');
+  assert.equal(byId.get('live').attrs['aria-live'], 'polite');
+  const ctl = TAGS.find((t) => hasClass(t, 'ctl'));
+  const inCtl = startTags(PAGE.slice(ctl.end, PAGE.indexOf('</div>', ctl.end)));
+  for (const id of ['odb', 'chb', 'snd', 'still']) assert.ok(inCtl.some((t) => t.attrs.id === id), `.ctl lacks #${id}`);
+  const toggle = inCtl.find((t) => hasClass(t, 'lang-toggle'));
+  assert.equal(toggle && toggle.attrs['aria-label'], '中文 / Chinese');
+  assert.deepEqual(inCtl.filter((t) => own(t.attrs, 'data-lang')).map((t) => t.attrs['data-lang']), ['en', 'zh']);
+  assert.deepEqual(TAGS.filter((t) => own(t.attrs, 'data-cut')).map((t) => t.attrs['data-cut']), ['0', '1', '2', '3']);
+});
+
+// Step 1 snapshot: every key in today's i18n-zh.js under exp., luqlabs., edu., photos., contact. and footer.
+const KEEP = ['luqlabs.tagline', 'luqlabs.products.label', 'luqlabs.suns.badge', 'luqlabs.suns.desc',
+  'luqlabs.suns.tag.gallery', 'luqlabs.suns.tag.interactive', 'luqlabs.suns.link', 'luqlabs.luxun.badge',
+  'luqlabs.luxun.desc', 'luqlabs.luxun.tag.bilingual', 'luqlabs.luxun.link', 'luqlabs.citizenready.badge',
+  'luqlabs.citizenready.desc', 'luqlabs.citizenready.tag.languages', 'luqlabs.rental.badge', 'luqlabs.rental.desc',
+  'luqlabs.rental.tag.mobile', 'luqlabs.rental.tag.finance', 'luqlabs.rental.tag.tracking', 'luqlabs.shunlu.badge',
+  'luqlabs.shunlu.desc', 'exp.heading', 'exp.luqlabs.title', 'exp.luqlabs.meta', 'exp.luqlabs.b1', 'exp.luqlabs.b2',
+  'exp.luqlabs.b3', 'exp.luqlabs.b4', 'exp.luqlabs.b5', 'exp.luqlabs.tag.mobile', 'exp.luqlabs.tag.agents',
+  'exp.phoenix.title', 'exp.phoenix.meta', 'exp.phoenix.b1', 'exp.phoenix.b2', 'exp.phoenix.b3', 'exp.bilibili.title',
+  'exp.bilibili.meta', 'exp.bilibili.b1', 'exp.bilibili.b2', 'exp.bilibili.b3', 'exp.bilibili.b4', 'exp.socccd.title',
+  'exp.socccd.meta', 'exp.socccd.b1', 'exp.socccd.b2', 'exp.socccd.b3', 'exp.projects.heading', 'exp.makemeamovie.badge',
+  'exp.makemeamovie.desc', 'exp.makemeamovie.link.live', 'exp.cocktailsteps.desc', 'exp.findajob.desc',
+  'exp.findajob.link.live', 'exp.linecanary.desc', 'exp.linecanary.link.demo', 'exp.linecanary.link.registry',
+  'exp.licenselink.desc', 'exp.licenselink.tag.copilot', 'exp.wfc.desc', 'exp.wfc.link.repo', 'edu.heading',
+  'edu.uci.logoalt', 'edu.uci.name', 'edu.uci.degree', 'edu.uci.courses', 'edu.foundry.logoalt', 'edu.foundry.name',
+  'edu.foundry.degree', 'edu.foundry.body', 'edu.wchs.logoalt', 'edu.wchs.name', 'edu.wchs.body', 'photos.heading',
+  'photos.stat', 'photos.yosemite.alt', 'photos.yosemite.caption', 'photos.osaka.alt', 'photos.osaka.caption',
+  'photos.dali.alt', 'photos.dali.caption', 'photos.cancun.alt', 'photos.cancun.caption', 'photos.lijiang.alt',
+  'photos.lijiang.caption', 'photos.dunhuang.alt', 'photos.dunhuang.caption', 'photos.multnomah.alt',
+  'photos.multnomah.caption', 'photos.joshua.alt', 'photos.joshua.caption', 'photos.cta', 'contact.heading',
+  'contact.email', 'footer.copyright'];
+
+// The only KEEP keys not carried over, each with its reason (the spec's "Dropped" list, plus
+// headings and labels of sections that no longer exist).
+const DROPPED = {
+  'luqlabs.products.label': 'Label of the LUQ LABS products grid, which no longer exists.',
+  'exp.heading': 'Heading of the Experience section; the guide row "Where I\'ve worked" replaces it.',
+  'exp.projects.heading': 'Heading of the Notable Projects grid; channels 1 and 3 and the row "Also shipped" replace it.',
+  'edu.heading': 'Heading of the Education section; the guide row "School" replaces it.',
+  'edu.uci.courses': 'The UC Irvine coursework line, dropped by the spec; degree, year and GPA stay.',
+  'photos.heading': 'Heading of the Photography section; channel 6 is named "Outside".',
+  'contact.heading': 'Heading of the contact section; channel 7 is named "Say hello".',
+};
+
+test("every kept key from today's page has a home on the new page; dropped keys are gone", () => {
+  const used = new Set(keysIn(PAGE));
+  for (const k of Object.keys(DROPPED)) {
+    assert.ok(KEEP.includes(k), `${k} is dropped but was never kept`);
+    assert.ok(!used.has(k), `${k} is listed as dropped but the page still uses it`);
+  }
+  for (const k of KEEP) if (!own(DROPPED, k)) assert.ok(used.has(k), `${k} has no home on the new page`);
+});
+
+test('resolveHash maps old anchors and channel ids, and nothing else', () => {
+  for (const h of ['#about', '#hero']) assert.equal(resolveHash(h), 'test-card', h);
+  for (const h of ['#luqlabs', '#experience', '#education']) assert.equal(resolveHash(h), 'guide', h);
+  assert.equal(resolveHash('#photos'), 'outside');
+  assert.equal(resolveHash('#contact'), 'say-hello');
+  for (const [, id] of CHANNELS) assert.equal(resolveHash('#' + id), id);
+  for (const h of ['', '#', '#nope', '#__proto__', '#constructor', '#toString', '#hasOwnProperty']) {
+    assert.equal(resolveHash(h), null, JSON.stringify(h));
+  }
+});
+
+test('every LEGACY target is an id on the page', () => {
+  const ids = new Set(TAGS.map((t) => t.attrs.id).filter(Boolean));
+  for (const [name, id] of Object.entries(LEGACY)) assert.ok(ids.has(id), `#${name} maps to #${id}, which is not on the page`);
+});
+
+test('the globe prints are small local copies with their sizes, loaded lazily', () => {
+  const prints = [];
+  const tags = TAGS.filter((t) => hasClass(t, 'polaroid') || t.tag === 'img');
+  tags.forEach((t, i) => { if (hasClass(t, 'polaroid')) prints.push(tags[i + 1]); });
+  assert.equal(prints.length, 8);
+  for (const img of prints) {
+    assert.equal(img.tag, 'img');
+    assert.match(img.attrs.src, /^station\/img\/prints\/[\w-]+\.webp$/);
+    assert.ok(Number(img.attrs.width) > 0 && Number(img.attrs.height) > 0, `${img.attrs.src} has no size`);
+    assert.equal(img.attrs.loading, 'lazy', img.attrs.src);
+    assert.ok(statSync(ROOT + img.attrs.src).size <= 45 * 1024, `${img.attrs.src} is over 45 KB`);
+  }
+});
+
+test('the page references no missing file except the two stylesheets and main.js', () => {
+  const LATER = new Set(['station/station.css', 'station/channels.css', 'station/js/main.js']);
+  for (const t of TAGS) {
+    for (const a of ['src', 'href']) {
+      const v = t.attrs[a];
+      if (!v || /^(#|https?:|mailto:)/.test(v)) continue;
+      assert.ok(!/^(\.\/)?(benchmark|docs)\//.test(v), `${t.tag} ${a}="${v}" reaches into ${v.split('/')[0]}/`);
+      const path = v.split(/[?#]/)[0].replace(/^\.\//, '');
+      if (!LATER.has(path)) assert.ok(existsSync(ROOT + path), `${t.tag} ${a}="${v}" points to a missing file`);
+    }
+  }
 });
