@@ -261,6 +261,80 @@ html.motion .stage { position: sticky; top: 0; height: 100vh; height: 100svh; ov
 .clock { display: flex; align-items: center; gap: 9px; font: 700 15px/1 var(--display); font-stretch: 85%; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .clock i { width: 11px; height: 11px; border-radius: 50%; background: #FF3B1F; }
 
+/* ───────── Channel 0 in motion: the bars fly into the monitor wall of a master control room, then channel 1
+   is taken to air. scene-card.js writes --m (card to wall) and --t (the take) on the card, each bar's own --m
+   and box (--x --y --w --h, in px), and the classes .moving, .walled and .pvw (the preview light). */
+.tally, .bar .feed { display: none; }
+.card.moving .bars { inset: 0; display: block; }
+.card.moving .bar {
+  --tally: #3A3A3F;
+  position: absolute; left: 0; top: 0; z-index: 1;
+  width: calc(var(--w) * 1px); height: calc(var(--h) * 1px);
+  transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px));
+  padding: calc(64px - var(--m) * 54px) calc(14px - var(--m) * 4px) calc(18px - var(--m) * 8px);
+  transition: none; container-type: size;
+}
+/* A small monitor has room for its number and name only. */
+@container (max-height: 120px) { .card.walled .umd .s { display: none; } }
+.card.moving .bar:not(.b1) { opacity: calc(1 - var(--t) * 2.5); }
+.card.moving .b1 { z-index: 2; --tally: #FF3B1F; }
+.card.moving .pvw, .card.moving .bar:not(.b1):focus-visible { --tally: #2BD66B; }
+@media (hover: hover) { .card.moving .bar:not(.b1):hover { --tally: #2BD66B; } }
+/* The tally border: red on air, green on preview. */
+.card.moving .bar::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  border: 3px solid var(--tally); opacity: calc(var(--m) - var(--t) * 3);
+}
+.card.moving :is(.b1, .pvw) .tally {
+  display: block; position: absolute; z-index: 2; right: 8px; top: 8px; padding: 5px 7px;
+  background: var(--tally); color: #000; font: 700 12px/1 var(--display); font-stretch: 85%; letter-spacing: .03em;
+  opacity: calc((var(--m) - .7) * 4 - var(--t) * 4);
+}
+/* Each monitor shows its channel: the pictures the bars preview, and channel 1's clip. */
+.card.moving .bar :is(.peek, .mini) { opacity: var(--m); transition: none; }
+.card.moving [data-go="2"] .peek { background-image: url(img/shunlu.webp); }
+.card.moving [data-go="3"] .peek { background-image: url(img/cocktail.webp); }
+.card.moving [data-go="4"] .peek { background-image: url(img/suns.webp); }
+.card.moving [data-go="6"] .peek { background-image: url(img/prints/multnomah.webp); }
+.card.moving .bar .feed { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+/* At the end of the take channel 1's picture gives way to its yellow, which is channel 1's ident. */
+.card.moving .b1 :is(.peek, .feed) { opacity: calc(var(--m) * (1 - clamp(0, (var(--t) - .8) * 5, 1))); }
+.card.moving .bar b {
+  font-size: calc(var(--bf) - var(--m) * (var(--bf) - 28px));
+  padding: calc(var(--m) * 5px) calc(var(--m) * 8px);
+  background: color-mix(in srgb, #000 calc(var(--m) * 100%), transparent);
+  color: color-mix(in srgb, #fff calc(var(--m) * 100%), var(--ink, #000));
+  mix-blend-mode: normal;
+}
+.card.moving .bar :is(b, .umd) { opacity: calc(1 - var(--t) * 3); }
+/* A monitor reached by keyboard during the take comes back, so focus is never invisible. */
+.card.moving .bar:focus-visible { z-index: 3; }
+.card.moving .bar:focus-visible, .card.moving .bar:focus-visible :is(b, .umd) { opacity: 1; }
+
+.card.moving .wclock {
+  position: absolute; left: 0; top: 0; display: grid; place-items: center; overflow: hidden; pointer-events: none;
+  width: calc(var(--w) * 1px); height: calc(var(--h) * 1px);
+  transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px));
+  background: #000; border: 3px solid #3A3A3F;
+  opacity: calc(var(--m) * 3 - 2 - var(--t) * 3);
+}
+.wclock svg { width: auto; height: 80%; aspect-ratio: 1; }
+.wclock .umd { position: absolute; left: 10px; bottom: 10px; }
+
+.card.moving .name { transform: translateY(calc(-50% - var(--m) * 100vh)); font-stretch: calc(150% - var(--m) * 100%); }
+.card.moving .strip { transform: translateY(calc(var(--t) * 100%)); }
+.card.moving :is(.who, .strip .mid) { opacity: calc(1 - var(--m) * 3); }
+.card.moving .mcr {
+  position: absolute; left: 28px; right: 250px; top: 0; bottom: 0;
+  display: flex; align-items: center; gap: 26px; pointer-events: none;
+  opacity: calc(var(--m) * 2 - 1);
+}
+.mcr b { font: 900 24px/1 var(--display); font-stretch: 125%; text-transform: uppercase; white-space: nowrap; }
+.mcr .l { font-size: 15px; color: #C9C7C0; }
+.mcr .pv { margin-left: auto; display: flex; align-items: center; gap: 10px; font: 600 17px/1.2 var(--text); white-space: nowrap; }
+.mcr .pv i { padding: 5px 7px; background: #2BD66B; color: #000; font: 700 12px/1 var(--display); font-stretch: 85%; letter-spacing: .03em; }
+@media (max-width: 1200px) { .mcr .l { display: none; } }
+
 /* ───────── Channel 7: the sign-off, on test-card grey. */
 .off {
   position: relative; min-height: 100vh; min-height: 100svh;
@@ -399,6 +473,7 @@ html.motion .stage { position: sticky; top: 0; height: 100vh; height: 100svh; ov
 /* ───────── Tablets: the guide and long names need a little less. */
 @media (max-width: 1000px) {
   .tx, .next { bottom: 96px; }
+  .card.moving .mcr { flex-wrap: wrap; align-content: center; gap: 8px 14px; }
 }
 
 /* ───────── Phones: the test card's bars become seven bands with the name across the middle. */
@@ -434,6 +509,21 @@ html.motion .stage { position: sticky; top: 0; height: 100vh; height: 100svh; ov
   .ask label { padding: 0 6px; font-size: 12px; }
   .ask input { padding: 0 8px; }
   .ask button { padding: 0 10px; }
+
+  /* In motion the bands fly into the phone wall: channel 1 across the top, the others in two columns.
+     The labels fade out while a band turns into a monitor, then come back laid out for it. */
+  .card.moving .bar { padding: calc(var(--m) * 6px) calc(16px - var(--m) * 10px); }
+  .card.walled .bar { flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 4px; }
+  .card.moving .bar b { font-size: calc(30px - var(--m) * 14px); padding: calc(var(--m) * 4px) calc(var(--m) * 6px); }
+  .card.walled .bar b { width: auto; }
+  .card.moving .bar :is(b, .umd) { opacity: max(calc(1 - var(--m) * 8), calc((var(--m) - .6) * 3 - var(--t) * 3)); }
+  .card.walled .umd span { font-size: 12px; }
+  .card.walled .umd > span { padding: 4px 6px; }
+  .card.moving :is(.b1, .pvw) .tally { right: 5px; top: 5px; padding: 4px 5px; font-size: 11px; }
+  .card.moving .wclock { display: none; }
+  .card.moving .name { transform: translateY(calc(var(--m) * -100vh)); font-stretch: calc(105% - var(--m) * 55%); }
+  .card.moving .mcr { left: 16px; right: 16px; bottom: 40px; }
+  .mcr b { font-size: 20px; }
 
   .off .note { padding-bottom: 80px; }
   .off li a { padding: 15px 18px; }

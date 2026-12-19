@@ -5,6 +5,7 @@
 import { resolveHash } from './anchors.js';
 import { start, go, jump, setPaused, screenHeight } from './driver.js';
 import { motionAllowed } from './maths.js';
+import { initCard } from './scene-card.js';
 import { on } from './state.js';
 import { s } from './strings.js';
 
@@ -45,6 +46,7 @@ function goToHash() {
 
 wireStill();
 wireGo();
+initCard();
 start();
 // After start(), so the jump is measured in the layout the visitor will see.
 goToHash();
