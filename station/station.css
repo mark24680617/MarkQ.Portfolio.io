@@ -162,7 +162,10 @@ a.skip:focus { transform: none; }
 /* ───────── Every channel: a full-width band in its colour, opened by its ident. */
 .ch { position: relative; }
 .stage { position: relative; }
-.world { position: relative; overflow: clip; min-height: 100vh; min-height: 100svh; }
+.world { position: relative; overflow: hidden; overflow: clip; min-height: 100vh; min-height: 100svh; }
+/* Where the ident and the world share a colour, the stage carries it too, so no dark hairline shows
+   where the two boxes meet on a fractional pixel. */
+:is(.shunlu, .suns, .guide, .out) .stage { background: var(--c); }
 
 .ident {
   position: relative; display: grid; gap: 3vh; padding: 6vh var(--pad) 5vh;
@@ -248,10 +251,10 @@ a.skip:focus { transform: none; }
 .ask button { padding: 0 16px; background: #000; color: #fff; border: 2px solid #fff; font: 700 15px/1 var(--text); }
 @media (hover: hover) { .ask button:hover { background: #fff; color: #000; } }
 .ask :focus-visible { outline-color: var(--blue); outline-offset: -3px; box-shadow: none; }
-/* The clock reads "On air 9:41 Pacific" once script has set the time; until then it is not shown. */
+/* The clock reads "On air 9:41 Pacific". It starts `hidden` in the markup, like the script-dependent controls;
+   the script that starts the clock removes `hidden`. Styled here so it is ready then. */
 .clock { display: flex; align-items: center; gap: 9px; font: 700 15px/1 var(--display); font-stretch: 85%; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .clock i { width: 11px; height: 11px; border-radius: 50%; background: #FF3B1F; }
-.clock:has(#clock:empty) { display: none; }
 
 /* ───────── Channel 7: the sign-off, on test-card grey. */
 .off {
@@ -282,7 +285,7 @@ a.skip:focus { transform: none; }
 .ctl button { padding: 10px 11px; font: 700 13px/1 var(--display); font-stretch: 85%; letter-spacing: .03em; }
 .ctl button[aria-pressed="true"]:not(.lang-toggle) { background: #fff; color: #000; }
 @media (hover: hover) { .ctl button:not(.lang-toggle):hover { background: #fff; color: #000; } }
-.lang-toggle { display: inline-flex; padding: 0 !important; }
+.ctl .lang-toggle { display: inline-flex; padding: 0; }
 .lang-toggle span { padding: 10px 10px; color: #C9C7C0; }
 .lang-toggle span[data-lang="zh"] { font-family: var(--han); font-weight: 600; }
 .lang-toggle span.active { background: #fff; color: #000; }
@@ -381,7 +384,7 @@ a.skip:focus { transform: none; }
 :is(.umd span, .rail .nm, .ctl button, .credits > span:first-child, .badge):lang(zh) { letter-spacing: .04em; }
 
 /* ───────── Without script the language button cannot do anything, so it is not shown. */
-@media (scripting: none) { .lang-toggle { display: none; } }
+@media (scripting: none) { .ctl .lang-toggle { display: none; } }
 
 /* ───────── Reduced motion: hover and focus answer at once. */
 @media (prefers-reduced-motion: reduce) {

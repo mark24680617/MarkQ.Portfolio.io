@@ -313,6 +313,7 @@ test('the page references no missing file except the two stylesheets and main.js
 });
 
 test('every url() in the two stylesheets points to a file in the repo', () => {
+  let checked = 0;
   for (const sheet of ['station/station.css', 'station/channels.css']) {
     const css = readFileSync(ROOT + sheet, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     for (const m of css.matchAll(/url\(\s*(['"]?)([^'")]*)\1\s*\)/g)) {
@@ -321,6 +322,8 @@ test('every url() in the two stylesheets points to a file in the repo', () => {
       assert.ok(!/^([a-z][\w+.-]*:|\/\/)/i.test(ref), `${sheet}: url(${ref}) leaves the repo`);
       const file = fileURLToPath(new URL(ref.split(/[?#]/)[0], pathToFileURL(ROOT + sheet)));
       assert.ok(file.startsWith(ROOT) && existsSync(file), `${sheet}: url(${ref}) points to a missing file`);
+      checked++;
     }
   }
+  assert.ok(checked > 0, 'no url() found in the two stylesheets');
 });

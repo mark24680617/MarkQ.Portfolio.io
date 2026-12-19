@@ -42,7 +42,7 @@
   display: grid; grid-template-columns: minmax(0, 1fr) min(390px, 30vw); gap: 4vw; align-items: center;
   padding: 11vh var(--pad) 12vh 3vw; background: var(--red);
 }
-.shunlu .world > :not(.s-han) { position: relative; }
+.s-map, .s-side { position: relative; }
 .s-han {
   position: absolute; right: -3vw; top: 46%; transform: translate(-9vw, -50%); pointer-events: none;
   font: 600 46vw/1 var(--han); letter-spacing: -.06em; white-space: nowrap; color: #AD2B17;
@@ -81,7 +81,7 @@
   padding: calc(5vh + 14vw) var(--pad) 10vh 4vw;
   color: var(--cream); background: radial-gradient(60% 55% at 34% 62%, #2A1608 0%, #0A0507 75%);
 }
-.cock .world > :not(.c-marq) { position: relative; }
+.c-art, .c-copy { position: relative; }
 .c-marq {
   position: absolute; left: 0; top: 5vh; pointer-events: none; white-space: nowrap;
   font: 500 15vw/1 var(--serif); text-transform: uppercase; color: transparent; -webkit-text-stroke: 1px #6B5330;
@@ -89,7 +89,7 @@
 .c-art { width: 100%; height: auto; overflow: visible; }
 .c-art .bot path { fill: var(--gold); fill-opacity: .3; stroke: var(--gold); stroke-width: 2.5; stroke-linejoin: round; }
 .c-art .bot text { font: 500 19px var(--text); fill: var(--cream); text-anchor: middle; }
-.c-art .bot.skip text { fill: #A08A6B; }
+.c-art .skip text { fill: #A08A6B; }
 .c-art .glass { fill: none; stroke: var(--cream); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 .c-art .drink { fill: #A4411C; }
 .c-art .cherry { fill: #8A1226; }
@@ -109,14 +109,16 @@
 
 /* ───────── Channel 4: Ten Thousand Suns. The hall, lit; the copy in its lower left. */
 .suns .ident { background-image: radial-gradient(#E9C46A 1px, transparent 1.6px); background-size: 15px 15px; }
-.suns .ident .st { text-shadow: 0 0 3px var(--night), 0 0 6px var(--night), 0 0 9px var(--night); }
+/* The status line sits on a plain night plate, so no dot shows through or touches a letter. The plate's
+   rim is a shadow, so the words wrap and sit exactly where they did without it. */
+.suns .st { background: var(--night); box-shadow: 0 0 0 8px var(--night); }
 .suns .world {
   --fg: #F1E4C3; --muted: #CDBD95; --go: #F5C56A;
   display: grid; align-content: end; padding: 16vh var(--pad) 12vh;
   background: var(--night); color: #F1E4C3;
 }
 .u-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.8); }
-#suns { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: screen; opacity: .25; pointer-events: none; }
+.suns canvas { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: screen; opacity: .25; pointer-events: none; }
 .suns .world::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(to top right, rgba(5, 4, 7, .95) 14%, rgba(5, 4, 7, .7) 42%, rgba(5, 4, 7, 0) 70%);
@@ -207,6 +209,8 @@
 
 /* ───────── Info cards: on the plain page an ordinary expandable section, one per item. */
 .info { --line: color-mix(in srgb, currentColor 35%, transparent); border-top: 1.5px solid var(--line); }
+/* Below the credits the details sit as far down as in channel 1, where the chat's grid gap spaces them (13px; 10px on phones). */
+:is(.s-copy, .c-copy, .u-copy) > .info { margin-top: 13px; }
 .info summary {
   display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none;
   font: 700 14px/1 var(--display); font-stretch: 85%; letter-spacing: .05em; text-transform: uppercase;
@@ -283,17 +287,18 @@
   .c-marq { top: 3vh; }
   /* At phone width the drawing's own labels would render under 10px, so they go; the skipped bottle reads as skipped by its dashed outline. */
   .c-art :is(.bot text, .made-s) { display: none; }
-  .c-art .bot.skip path { fill-opacity: .06; stroke-dasharray: 7 6; }
+  .c-art .skip path { fill-opacity: .06; stroke-dasharray: 7 6; }
   .c-art .made { font-size: 56px; }
   .c-copy h3 { margin-bottom: 14px; }
   .c-steps li { font-size: 16px; }
 
   .suns .world { display: block; min-height: 0; padding: 0 0 56px; }
   .u-shot { position: relative; height: auto; }
-  #suns { bottom: auto; height: auto; aspect-ratio: 1067 / 800; }
+  .suns canvas { bottom: auto; height: auto; aspect-ratio: 1067 / 800; }
   .suns .world::after { display: none; }
   .u-copy { padding: 28px var(--pad) 0; }
   .u-copy > p:not(.credits) { font-size: 16px; }
+  :is(.s-copy, .c-copy, .u-copy) > .info { margin-top: 10px; }
 
   .guide .world { gap: 40px; padding: 48px 0 64px; }
   .g-row { gap: 16px; }
