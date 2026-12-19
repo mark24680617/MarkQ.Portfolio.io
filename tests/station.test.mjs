@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { clamp, ease, mix, progress, activeChannel } from '../station/js/maths.js';
 import { layWall } from '../station/js/wall.js';
+import { CUTS, FALLBACK, total, findCut, mmss, seatFraction, locate } from '../station/js/cuts.js';
 
 test('ease is smoothstep on a clamped input', () => {
   assert.equal(ease(-1), 0);
@@ -61,3 +62,27 @@ for (const [W, H, strip] of [[1440, 900, 112], [1920, 1080, 112], [1024, 768, 11
     }
   });
 }
+
+test('each cut adds up to the time it quotes', () => {
+  assert.deepEqual(CUTS.map(total), [30, 60, 45, 120]);
+  assert.deepEqual(CUTS.map((c) => c.segs.map((s) => s[0])), [[1, 5, 7], [1, 3, 5, 7], [2, 5, 7], [1, 2, 3, 4, 5, 6, 7]]);
+  assert.equal(total(CUTS[FALLBACK]), 120);
+});
+test('findCut matches by keyword in both languages, first cut in order wins', () => {
+  const hit = { 'The 30-second version': 0, 'The AI work, in a minute': 1, 'The App Store apps': 2,
+    'Everything, in two minutes': 3, 'show me the AI agent work': 1, 'AI作品': 1, 'iphone apps': 2,
+    'everything': 3, '快一点': 0, '智能体': 1, '手机应用': 2, '全部': 3, 'quick AI tour': 0 };
+  for (const [text, want] of Object.entries(hit)) assert.equal(findCut(text), want, text);
+});
+test('findCut refuses empty, unrelated and look-alike input', () => {
+  for (const text of ['', '   ', 'blockchain', 'happy', 'small', 'curious', 'breakfast',
+    '<img src=x onerror=alert(1)>', 'z'.repeat(5000)]) assert.equal(findCut(text), -1, text.slice(0, 20));
+});
+test('time helpers', () => {
+  assert.equal(mmss(30), '0:30'); assert.equal(mmss(61), '1:01'); assert.equal(mmss(120), '2:00');
+  assert.equal(seatFraction(0, 14), 0); assert.equal(seatFraction(14, 14), 1);
+  assert.ok(Math.abs(seatFraction(6.44, 14) - 0.5) < 1e-9);
+  assert.deepEqual(locate(CUTS[0], 0), { i: 0, at: 0 });
+  assert.deepEqual(locate(CUTS[0], 14), { i: 1, at: 0 });
+  assert.deepEqual(locate(CUTS[0], 30), { i: 3, at: 0 });
+});
