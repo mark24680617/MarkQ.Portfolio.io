@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clamp, ease, mix, progress, activeChannel } from '../station/js/maths.js';
+import { clamp, ease, mix, progress, activeChannel, motionAllowed } from '../station/js/maths.js';
+import { fill } from '../station/js/strings.js';
 import { layWall } from '../station/js/wall.js';
 import { CUTS, FALLBACK, total, findCut, mmss, seatFraction, locate } from '../station/js/cuts.js';
 import { LEGACY, resolveHash } from '../station/js/anchors.js';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createContext, runInContext } from 'node:vm';
 
 test('ease is smoothstep on a clamped input', () => {
   assert.equal(ease(-1), 0);
@@ -30,6 +32,19 @@ test('activeChannel is the last section whose top is above mid-screen', () => {
   assert.equal(activeChannel(2519, 900, tops), 0);
   assert.equal(activeChannel(2520, 900, tops), 1);
   assert.equal(activeChannel(99999, 900, tops), 2);
+});
+
+test('fill replaces named placeholders and leaves unknown ones alone', () => {
+  assert.equal(fill("That's about {t}. Go ahead?", { t: '60 seconds' }), "That's about 60 seconds. Go ahead?");
+  assert.equal(fill('{n} {name}, Mark Qiu', { n: 3, name: 'CocktailSteps' }), '3 CocktailSteps, Mark Qiu');
+  assert.equal(fill('{missing} stays', {}), '{missing} stays');
+});
+test('motion is off for reduced motion, short screens and after Pause motion', () => {
+  assert.equal(motionAllowed({ reduced: false, vh: 900, paused: false }), true);
+  assert.equal(motionAllowed({ reduced: true, vh: 900, paused: false }), false);
+  assert.equal(motionAllowed({ reduced: false, vh: 519, paused: false }), false);
+  assert.equal(motionAllowed({ reduced: false, vh: 520, paused: false }), true);
+  assert.equal(motionAllowed({ reduced: false, vh: 900, paused: true }), false);
 });
 
 const near = (r, tol) => Math.abs(r[2] / r[3] - 16 / 9) / (16 / 9) <= tol;
@@ -161,6 +176,38 @@ test('every pinned channel holds a stage with an ident (number, name, status) an
   }
 });
 
+/** Every start tag in order, with the tags still open around it (void and self-closed tags open nothing). */
+function withAncestors(src) {
+  const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+  const open = [], out = [];
+  for (const m of src.matchAll(/<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g)) {
+    const name = m[2].toLowerCase();
+    if (m[1]) {
+      const i = open.map((o) => o.tag).lastIndexOf(name);
+      if (i >= 0) open.length = i;
+      continue;
+    }
+    const [tag] = startTags(m[0]);
+    out.push({ ...tag, ancestors: open.slice() });
+    if (!VOID.has(name) && !m[3].trimEnd().endsWith('/')) open.push(tag);
+  }
+  return out;
+}
+
+test('in every pinned channel the ident and the world sit inside that channel\'s stage', () => {
+  for (let n = 0; n <= 6; n++) {
+    const tags = withAncestors(channelHtml(n));
+    const stages = tags.filter((t) => hasClass(t, 'stage'));
+    assert.equal(stages.length, 1, `channel ${n} has ${stages.length} .stage`);
+    assert.ok(hasClass(tags[0], 'ch'), `channel ${n} does not start with .ch`);
+    for (const cls of ['ident', 'world']) {
+      const found = tags.filter((t) => hasClass(t, cls));
+      if (n > 0) assert.ok(found.length >= 1, `channel ${n} has no .${cls}`); // the test card has neither
+      for (const t of found) assert.ok(t.ancestors.some((a) => hasClass(a, 'stage')), `channel ${n}: .${cls} is outside .stage`);
+    }
+  }
+});
+
 test('nav.rail has seven links, data-go 1 to 7, each naming its channel in .nm', () => {
   const rail = TAGS.find((t) => t.tag === 'nav' && hasClass(t, 'rail'));
   assert.ok(rail, 'no nav.rail');
@@ -182,6 +229,25 @@ test('#strings holds every script-written string, each marked for translation', 
   const inner = PAGE.slice(box.end, PAGE.indexOf('</div>', box.end));
   const found = new Map(startTags(inner).filter((t) => own(t.attrs, 'data-s')).map((t) => [t.attrs['data-s'], t.attrs['data-i18n']]));
   for (const k of STRING_KEYS) assert.equal(found.get(k), 's.' + k, `#strings has no data-s="${k}" data-i18n="s.${k}"`);
+});
+
+test('every #strings entry has the same {placeholders} in English and in Chinese', () => {
+  const box = TAGS.find((t) => t.attrs.id === 'strings');
+  const inner = PAGE.slice(box.end, PAGE.indexOf('</div>', box.end));
+  const ctx = createContext({ window: {} });
+  runInContext(readFileSync(ROOT + 'i18n-zh.js', 'utf8'), ctx);
+  const zh = ctx.window.MQ_I18N_ZH;
+  const names = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+  let entries = 0, withPlaceholders = 0;
+  for (const m of inner.matchAll(/<span\b[^>]*\bdata-s="([^"]+)"[^>]*\bdata-i18n="([^"]+)"[^>]*>([^<]*)<\/span>/g)) {
+    entries++;
+    assert.ok(own(zh, m[2]), `${m[2]} has no Chinese value`);
+    const en = names(m[3]);
+    assert.equal(names(zh[m[2]]), en, `${m[1]}: placeholders differ between English and Chinese`);
+    if (en) withPlaceholders++;
+  }
+  assert.ok(entries >= STRING_KEYS.length, `only ${entries} entries read from #strings`);
+  assert.ok(withPlaceholders > 0, 'no placeholder found: the check reads nothing');
 });
 
 test('the guide has 15 blocks in three rows; every block but Cue opens an info card', () => {
@@ -299,15 +365,14 @@ test('the globe prints are small local copies with their sizes, loaded lazily', 
   }
 });
 
-test('the page references no missing file except the two stylesheets and main.js', () => {
-  const LATER = new Set(['station/station.css', 'station/channels.css', 'station/js/main.js']);
+test('every src and href on the page points to an existing file', () => {
   for (const t of TAGS) {
     for (const a of ['src', 'href']) {
       const v = t.attrs[a];
       if (!v || /^(#|https?:|mailto:)/.test(v)) continue;
       assert.ok(!/^(\.\/)?(benchmark|docs)\//.test(v), `${t.tag} ${a}="${v}" reaches into ${v.split('/')[0]}/`);
       const path = v.split(/[?#]/)[0].replace(/^\.\//, '');
-      if (!LATER.has(path)) assert.ok(existsSync(ROOT + path), `${t.tag} ${a}="${v}" points to a missing file`);
+      assert.ok(existsSync(ROOT + path), `${t.tag} ${a}="${v}" points to a missing file`);
     }
   }
 });

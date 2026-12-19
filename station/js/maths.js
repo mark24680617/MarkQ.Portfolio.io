@@ -22,3 +22,7 @@ export const activeChannel = (scrollY, vh, tops) => {
   });
   return active;
 };
+
+// Motion runs unless the system asks for reduced motion (and the visitor has not pressed Play motion),
+// the screen is shorter than 520px, or the visitor pressed Pause motion.
+export const motionAllowed = ({ reduced, vh, paused }) => !reduced && !paused && vh >= 520;

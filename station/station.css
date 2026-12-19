@@ -162,6 +162,9 @@ a.skip:focus { transform: none; }
 /* ───────── Every channel: a full-width band in its colour, opened by its ident. */
 .ch { position: relative; }
 .stage { position: relative; }
+/* Motion on (script adds html.motion): each channel is --len screens tall and its stage pins for the length. */
+html.motion .ch { height: calc(var(--len) * 100vh); height: calc(var(--len) * 100svh); }
+html.motion .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .world { position: relative; overflow: hidden; overflow: clip; min-height: 100vh; min-height: 100svh; }
 /* Where the ident and the world share a colour, the stage carries it too, so no dark hairline shows
    where the two boxes meet on a fractional pixel. */
