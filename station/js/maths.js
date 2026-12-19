@@ -26,3 +26,17 @@ export const activeChannel = (scrollY, vh, tops) => {
 // Motion runs unless the system asks for reduced motion (and the visitor has not pressed Play motion),
 // the screen is shorter than 520px, or the visitor pressed Pause motion.
 export const motionAllowed = ({ reduced, vh, paused }) => !reduced && !paused && vh >= 520;
+
+// A place on the page that survives a change of layout: the section holding the top edge of the
+// screen and how far through it the edge is. Above the first section is { n: 0, f: 0 }.
+export const placeOf = (scrollY, tops, heights) => {
+  let n = 0;
+  tops.forEach((top, i) => {
+    if (scrollY >= top) n = i;
+  });
+  const f = heights[n] > 0 ? clamp((scrollY - tops[n]) / heights[n]) : 0;
+  return { n, f };
+};
+
+// The scroll position of a place in the layout the tops and heights describe.
+export const placeTop = ({ n, f }, tops, heights) => tops[n] + f * heights[n];

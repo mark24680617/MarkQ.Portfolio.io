@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clamp, ease, mix, progress, activeChannel, motionAllowed } from '../station/js/maths.js';
+import { clamp, ease, mix, progress, activeChannel, motionAllowed, placeOf, placeTop } from '../station/js/maths.js';
 import { fill } from '../station/js/strings.js';
+import { on, emit } from '../station/js/state.js';
 import { layWall } from '../station/js/wall.js';
 import { CUTS, FALLBACK, total, findCut, mmss, seatFraction, locate } from '../station/js/cuts.js';
 import { LEGACY, resolveHash } from '../station/js/anchors.js';
@@ -45,6 +46,40 @@ test('motion is off for reduced motion, short screens and after Pause motion', (
   assert.equal(motionAllowed({ reduced: false, vh: 519, paused: false }), false);
   assert.equal(motionAllowed({ reduced: false, vh: 520, paused: false }), true);
   assert.equal(motionAllowed({ reduced: false, vh: 900, paused: true }), false);
+});
+
+test('a place survives a change of layout and keeps its place', () => {
+  const tops = [0, 3000, 6400], heights = [3000, 3400, 2000];
+  assert.deepEqual(placeOf(0, tops, heights), { n: 0, f: 0 });
+  assert.deepEqual(placeOf(-50, tops, heights), { n: 0, f: 0 });
+  assert.deepEqual(placeOf(3000, tops, heights), { n: 1, f: 0 });
+  assert.equal(placeTop({ n: 1, f: 0 }, tops, heights), 3000);
+  assert.deepEqual(placeOf(99999, tops, heights), { n: 2, f: 1 });
+  assert.deepEqual(placeOf(7, [0, 5], [5, 0]), { n: 1, f: 0 }); // zero height
+  const p = placeOf(4700, tops, heights);
+  assert.deepEqual(p, { n: 1, f: 0.5 });
+  const tops2 = [0, 1000, 2100], heights2 = [1000, 1100, 700]; // the plain page, much shorter
+  const y2 = placeTop(p, tops2, heights2);
+  assert.equal(y2, 1550);
+  assert.deepEqual(placeOf(y2, tops2, heights2), p);
+  assert.equal(placeTop(placeOf(4700, tops, heights), tops, heights), 4700);
+});
+test('emit isolates listeners: a throwing one does not stop the next, a late one waits for the next emit', () => {
+  const seen = [];
+  const realError = console.error;
+  const errors = [];
+  console.error = (...a) => errors.push(a);
+  const realReport = globalThis.reportError;
+  globalThis.reportError = undefined;
+  try {
+    on('t', () => { throw new Error('boom'); });
+    on('t', () => { seen.push('second'); on('t', () => seen.push('late')); });
+    emit('t');
+    assert.deepEqual(seen, ['second']);
+    assert.equal(errors.length, 1, 'the error still surfaces');
+    emit('t');
+    assert.ok(seen.includes('late'));
+  } finally { console.error = realError; globalThis.reportError = realReport; }
 });
 
 const near = (r, tol) => Math.abs(r[2] / r[3] - 16 / 9) / (16 / 9) <= tol;
@@ -200,6 +235,9 @@ test('in every pinned channel the ident and the world sit inside that channel\'s
     const stages = tags.filter((t) => hasClass(t, 'stage'));
     assert.equal(stages.length, 1, `channel ${n} has ${stages.length} .stage`);
     assert.ok(hasClass(tags[0], 'ch'), `channel ${n} does not start with .ch`);
+    // sticky pins only inside its parent: the stage must be a direct child of the tall .ch
+    assert.equal(stages[0].ancestors.length, 1, `channel ${n}: .stage is not a direct child of .ch`);
+    assert.ok(hasClass(stages[0].ancestors[0], 'ch'), `channel ${n}: .stage parent is not .ch`);
     for (const cls of ['ident', 'world']) {
       const found = tags.filter((t) => hasClass(t, cls));
       if (n > 0) assert.ok(found.length >= 1, `channel ${n} has no .${cls}`); // the test card has neither
@@ -238,6 +276,7 @@ test('every #strings entry has the same {placeholders} in English and in Chinese
   runInContext(readFileSync(ROOT + 'i18n-zh.js', 'utf8'), ctx);
   const zh = ctx.window.MQ_I18N_ZH;
   const names = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+  const declared = (inner.match(/data-s=/g) || []).length;
   let entries = 0, withPlaceholders = 0;
   for (const m of inner.matchAll(/<span\b[^>]*\bdata-s="([^"]+)"[^>]*\bdata-i18n="([^"]+)"[^>]*>([^<]*)<\/span>/g)) {
     entries++;
@@ -246,7 +285,8 @@ test('every #strings entry has the same {placeholders} in English and in Chinese
     assert.equal(names(zh[m[2]]), en, `${m[1]}: placeholders differ between English and Chinese`);
     if (en) withPlaceholders++;
   }
-  assert.ok(entries >= STRING_KEYS.length, `only ${entries} entries read from #strings`);
+  assert.equal(entries, declared, `read ${entries} of ${declared} data-s entries from #strings`);
+  assert.ok(entries >= STRING_KEYS.length);
   assert.ok(withPlaceholders > 0, 'no placeholder found: the check reads nothing');
 });
 

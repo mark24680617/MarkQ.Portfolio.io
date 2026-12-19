@@ -9,6 +9,15 @@ export function on(type, fn) {
   listeners.get(type).push(fn);
 }
 
+// Walks a copy of the list, so a listener added during an emit waits for the next one, and a listener
+// that throws is reported without stopping the others.
 export function emit(type, ...args) {
-  for (const fn of listeners.get(type) || []) fn(...args);
+  for (const fn of [...(listeners.get(type) || [])]) {
+    try {
+      fn(...args);
+    } catch (err) {
+      if (typeof reportError === 'function') reportError(err);
+      else console.error(err);
+    }
+  }
 }
