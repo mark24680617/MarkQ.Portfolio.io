@@ -1,0 +1,307 @@
+/* Channels 1 to 6 on the plain page: each scene in its finished state, laid out as an ordinary section,
+   then the info cards and the globe. The scenes' motion is added later, under html.motion, by each scene's task. */
+
+/* ───────── Channel 1: Make Me a Movie. A cinema: the brief, the quote, the seven steps, the finished film. */
+.movie .world {
+  --fg: #fff; --muted: #C2BCC8; --go: var(--yellow);
+  display: grid; grid-template-columns: minmax(300px, 32fr) 68fr; gap: 4vw; align-items: center;
+  padding: calc(8vh + 48px) 7vw calc(8vh + 48px) var(--pad);
+  background: radial-gradient(80% 70% at 68% 46%, #2B2117 0%, #0E0C10 72%);
+}
+.movie .world::before, .movie .world::after { content: ""; position: absolute; left: 0; right: 0; height: 8vh; background: #000; }
+.movie .world::before { top: 0; }
+.movie .world::after { bottom: 0; }
+.m-chat, .m-fig { position: relative; }
+.m-chat { display: grid; gap: 13px; max-width: 460px; }
+.m-chat h3 { margin-bottom: 10px; font: 800 var(--fs-h3)/1.02 var(--display); font-stretch: 112%; letter-spacing: -.01em; }
+.m-ask {
+  justify-self: end; max-width: 92%; padding: 12px 16px; border-radius: 14px 14px 4px 14px;
+  background: var(--yellow); color: #000; font: 600 18px/1.35 var(--text);
+}
+.m-quote {
+  justify-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  padding: 11px 14px; border-radius: 14px 14px 14px 4px; background: #221F26; border: 1px solid #3F3A46;
+}
+.m-quote b { padding: 5px 14px; border-radius: 99px; background: var(--yellow); color: #000; }
+.m-steps { display: grid; gap: 5px; margin-top: 6px; }
+.m-steps li { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.m-steps li::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--yellow); }
+.m-fact { margin-top: 8px; font-size: 16px; line-height: 1.5; color: #D8D3DD; }
+.m-fact .go { margin-top: 14px; }
+.m-fig { display: grid; gap: 12px; }
+.m-screen { position: relative; aspect-ratio: 1600 / 672; overflow: hidden; background: #17141A; box-shadow: 0 0 0 1px #3F3A46, 0 40px 80px -30px #000; }
+.m-screen > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.m-screen img { object-fit: cover; }
+.m-fig figcaption { font: 500 15px/1.4 var(--text); color: #D8D3DD; }
+/* Finished: the film is made. "Nothing filmed yet", the wipe's edge and the typing caret belong to the scene in motion. */
+.m-empty, .m-edge, .m-ask i { display: none; }
+
+/* ───────── Channel 2: Shunlu. A road from Irvine to LAX; the rider is picked up, both sides agreed. */
+.shunlu .world {
+  --fg: #fff; --muted: #fff; --go: #fff;
+  display: grid; grid-template-columns: minmax(0, 1fr) min(390px, 30vw); gap: 4vw; align-items: center;
+  padding: 11vh var(--pad) 12vh 3vw; background: var(--red);
+}
+.shunlu .world > :not(.s-han) { position: relative; }
+.s-han {
+  position: absolute; right: -3vw; top: 46%; transform: translate(-9vw, -50%); pointer-events: none;
+  font: 600 46vw/1 var(--han); letter-spacing: -.06em; white-space: nowrap; color: #AD2B17;
+}
+.s-map { width: 100%; height: auto; overflow: visible; }
+.s-map .road { fill: none; stroke: #8E2110; stroke-width: 30; stroke-linecap: round; }
+.s-map .route { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; }
+.s-map text { font: 700 24px var(--text); fill: #fff; }
+.s-map .pin circle { fill: var(--red); stroke: #fff; stroke-width: 5; }
+.s-side { display: grid; gap: 26px; }
+.s-card {
+  display: grid; gap: 14px; padding: 18px; border-radius: 22px;
+  background: #fff; color: #16110F; box-shadow: 0 34px 60px -22px rgba(0, 0, 0, .45);
+}
+.s-tog { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 12px; background: #F3DAD4; font: 600 15px/1.2 var(--text); text-align: center; }
+.s-tog span { padding: 11px 4px; border-radius: 9px; color: #8E2110; }
+.s-tog .on { background: var(--red); color: #fff; }
+.s-trip { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.s-trip small { display: block; font-size: 13px; color: #77665F; }
+.s-trip strong { display: block; font: 800 25px/1.1 var(--text); }
+.s-trip div:last-child { text-align: right; }
+.s-trip svg { flex: none; }
+.s-when { padding-top: 12px; border-top: 1px solid #EADFDB; font-size: 15px; }
+.s-lock { display: grid; font: 600 15px/1.3 var(--text); }
+.s-lock .open { display: flex; align-items: center; min-height: 48px; padding: 8px 14px; border-radius: 12px; background: #16110F; color: #fff; }
+/* Finished: both sides agreed, so the "still hidden" line is not shown. */
+.s-lock .shut { display: none; }
+.s-copy h3 { margin-bottom: 12px; font: 900 var(--fs-h3)/1.02 var(--display); font-stretch: 115%; }
+.s-copy > p:not(.credits) { margin-bottom: 16px; font-size: 17px; line-height: 1.45; }
+.s-copy .credits { margin-top: 18px; }
+
+/* ───────── Channel 3: CocktailSteps. A bar at night: the shelf scanned, the Manhattan poured. */
+.cock .world {
+  --fg: var(--cream); --muted: #CBBBA2; --go: var(--gold);
+  display: grid; grid-template-columns: minmax(0, 57fr) minmax(0, 31fr); gap: 5vw; align-items: center;
+  padding: calc(5vh + 14vw) var(--pad) 10vh 4vw;
+  color: var(--cream); background: radial-gradient(60% 55% at 34% 62%, #2A1608 0%, #0A0507 75%);
+}
+.cock .world > :not(.c-marq) { position: relative; }
+.c-marq {
+  position: absolute; left: 0; top: 5vh; pointer-events: none; white-space: nowrap;
+  font: 500 15vw/1 var(--serif); text-transform: uppercase; color: transparent; -webkit-text-stroke: 1px #6B5330;
+}
+.c-art { width: 100%; height: auto; overflow: visible; }
+.c-art .bot path { fill: var(--gold); fill-opacity: .3; stroke: var(--gold); stroke-width: 2.5; stroke-linejoin: round; }
+.c-art .bot text { font: 500 19px var(--text); fill: var(--cream); text-anchor: middle; }
+.c-art .bot.skip text { fill: #A08A6B; }
+.c-art .glass { fill: none; stroke: var(--cream); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.c-art .drink { fill: #A4411C; }
+.c-art .cherry { fill: #8A1226; }
+.c-art .made { font: italic 400 44px var(--serif); fill: var(--gold); text-anchor: middle; }
+.c-art .made-s { font: 500 18px var(--text); fill: var(--cream); text-anchor: middle; }
+/* Finished: the scan has passed and the pour is done. */
+.c-art .scan, .c-art .pour { display: none; }
+.c-copy h3 { margin-bottom: 22px; font: 400 var(--fs-h3)/1.12 var(--serif); font-variation-settings: "opsz" 30; }
+.c-steps { display: grid; gap: 9px; margin-bottom: 22px; counter-reset: s; }
+.c-steps li { display: flex; align-items: baseline; gap: 12px; font-size: 17px; counter-increment: s; }
+.c-steps li::before {
+  content: counter(s); flex: none; display: grid; place-items: center; width: 1.7em; height: 1.7em;
+  border: 1.5px solid var(--gold); border-radius: 50%; color: var(--gold); font: 600 14px/1 var(--text);
+}
+.c-copy > p:not(.credits) { margin-bottom: 16px; font-size: 16px; line-height: 1.5; color: #CBBBA2; }
+.c-copy .credits { margin-top: 18px; }
+
+/* ───────── Channel 4: Ten Thousand Suns. The hall, lit; the copy in its lower left. */
+.suns .ident { background-image: radial-gradient(#E9C46A 1px, transparent 1.6px); background-size: 15px 15px; }
+.suns .ident .st { text-shadow: 0 0 3px var(--night), 0 0 6px var(--night), 0 0 9px var(--night); }
+.suns .world {
+  --fg: #F1E4C3; --muted: #CDBD95; --go: #F5C56A;
+  display: grid; align-content: end; padding: 16vh var(--pad) 12vh;
+  background: var(--night); color: #F1E4C3;
+}
+.u-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.8); }
+#suns { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: screen; opacity: .25; pointer-events: none; }
+.suns .world::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top right, rgba(5, 4, 7, .95) 14%, rgba(5, 4, 7, .7) 42%, rgba(5, 4, 7, 0) 70%);
+}
+.u-copy { position: relative; z-index: 1; max-width: 560px; }
+.u-copy h3 { margin-bottom: 14px; font: 600 var(--fs-h3)/1.08 var(--text); letter-spacing: -.01em; }
+.u-copy > p:not(.credits) { margin-bottom: 16px; font-size: 17px; line-height: 1.5; }
+.u-copy small { display: block; margin-top: 14px; font-size: var(--fs-small); color: #CDBD95; }
+.u-copy .credits { margin-top: 18px; }
+
+/* ───────── Channel 5: the guide. Three rows, each a black header and a grid of programme blocks. */
+.guide .world { display: grid; align-content: center; gap: 6vh; padding: 12vh 0; background: var(--teal); color: #000; }
+.g-row {
+  position: relative; display: grid; gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  padding: 0 var(--pad) 0 calc(var(--pad) + 256px);
+}
+.g-h {
+  position: absolute; left: var(--pad); top: 0; bottom: 0; width: 236px;
+  display: flex; align-items: flex-end; padding: 18px;
+  background: #000; color: #fff; font: 900 34px/.95 var(--display); font-stretch: 125%; text-transform: uppercase;
+}
+.g-b {
+  --fg: #000; --muted: #4A4843;
+  display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 18px 20px 10px;
+  background: #fff; border: 3px solid #000; box-shadow: 6px 6px 0 #000;
+}
+.g-b .when { align-self: flex-start; padding: 6px 8px; background: #000; color: #fff; font: 700 13px/1 var(--display); font-stretch: 85%; letter-spacing: .02em; }
+.g-b h4 { font: 800 var(--fs-h4)/1.08 var(--display); font-stretch: 110%; overflow-wrap: anywhere; }
+.g-b > p { font-size: 16.5px; line-height: 1.4; }
+.g-b .info { margin-top: auto; }
+.g-b.test { --fg: #fff; --muted: #C9C7C0; background: #000; color: #fff; padding-bottom: 18px; }
+.g-b.test .when { background: #fff; color: #000; }
+
+/* ───────── Channel 6: Outside. The line, the globe with its eight prints, the gallery link. */
+.out .world {
+  --go: #fff;
+  display: grid; grid-template-columns: minmax(0, 1fr) min(700px, 54vw); grid-template-rows: 1fr 1fr; column-gap: 4vw; align-items: center;
+  padding: 8vh var(--pad); background: var(--blue); color: #fff;
+}
+.o-copy { grid-column: 1; grid-row: 1; align-self: end; margin-bottom: 26px; max-width: 14em; font: 800 var(--fs-h3)/1.08 var(--display); font-stretch: 112%; }
+.out .go { grid-column: 1; grid-row: 2; align-self: start; justify-self: start; }
+.out .globe-container { grid-column: 2; grid-row: 1 / span 2; margin: 0 auto; }
+
+/* Ported from style.css (the globe and its prints). globe.js places the prints and adds the pins and stems.
+   Changes: captions use the text face at 11px or more and sit below the picture, so they can wrap;
+   the pins take globe.js's own marker orange. */
+.globe-container { position: relative; width: 700px; max-width: 100%; aspect-ratio: 1; margin-left: auto; margin-right: auto; overflow: visible; display: block; }
+.polaroid {
+  position: absolute; left: 0; top: 0; z-index: 2; padding: 6px 6px 5px; background: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .35), 0 1px 3px rgba(0, 0, 0, .2);
+  pointer-events: none; opacity: 0; transition: opacity .3s, filter .3s; will-change: transform, opacity;
+}
+.polaroid img { display: block; width: 96px; height: 96px; object-fit: cover; }
+.polaroid span {
+  display: block; max-width: 96px; padding-top: 4px; text-align: center;
+  font: 500 11px/1.15 var(--text); color: #333; letter-spacing: .02em;
+}
+/* The pin sits on the photo's exact spot and stays above every card, so a dot is never hidden;
+   the stem runs from it to the card it carries. */
+.globe-pin, .globe-stem { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; will-change: transform, opacity; }
+.globe-pin { z-index: 3; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #FF6B35; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #000; }
+.globe-stem { z-index: 1; width: 2px; margin-left: -1px; background: #FF6B35; transform-origin: 50% 0; }
+@media (max-width: 768px) {
+  .globe-container { width: 480px; }
+  .polaroid img { width: 68px; height: 68px; }
+  .polaroid { padding: 5px 5px 4px; }
+  .polaroid span { max-width: 68px; }
+}
+@media (max-width: 480px) {
+  .globe-container { width: 320px; }
+  .polaroid img { width: 48px; height: 48px; }
+  .polaroid { padding: 4px 4px 3px; }
+  .polaroid span { max-width: 56px; font-size: 11px; letter-spacing: 0; }
+  .globe-pin { width: 6px; height: 6px; margin: -3px 0 0 -3px; box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px #000; }
+}
+@media (prefers-reduced-motion: reduce) { .polaroid { transition: none; } }
+/* With no script there is no globe: the eight prints are laid out as a contact sheet. */
+@media (scripting: none) {
+  #globe-canvas { display: none; }
+  .out .globe-container { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 16px; align-content: center; aspect-ratio: auto; }
+  .polaroid { position: relative; opacity: 1; padding: 7px 7px 8px; }
+  .polaroid img { width: 100%; height: auto; aspect-ratio: 1; }
+  .polaroid span { max-width: none; padding-top: 7px; font-size: 13px; }
+  .polaroid:nth-of-type(odd) { rotate: -2deg; }
+  .polaroid:nth-of-type(even) { rotate: 2deg; }
+}
+
+/* ───────── Info cards: on the plain page an ordinary expandable section, one per item. */
+.info { --line: color-mix(in srgb, currentColor 35%, transparent); border-top: 1.5px solid var(--line); }
+.info summary {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none;
+  font: 700 14px/1 var(--display); font-stretch: 85%; letter-spacing: .05em; text-transform: uppercase;
+}
+.info summary::-webkit-details-marker { display: none; }
+/* The marker is drawn, not written, so it adds nothing to the summary's spoken name: + closed, − open. */
+.info summary::before {
+  content: ""; flex: none; width: 22px; height: 22px; border: 2px solid currentColor;
+  background:
+    linear-gradient(currentColor, currentColor) center / 10px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 10px no-repeat;
+}
+.info[open] > summary::before { background: linear-gradient(currentColor, currentColor) center / 10px 2px no-repeat; }
+@media (hover: hover) { .info summary:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.info-body { display: grid; gap: 10px; max-width: 62ch; padding: 6px 0 16px; font-size: 16px; line-height: 1.5; }
+.info-body .lbl { font: 700 14px/1.3 var(--display); font-stretch: 90%; letter-spacing: .02em; color: var(--fg, currentColor); }
+.info-body h5 { margin-top: 4px; font: 700 var(--fs-h5)/1.2 var(--text); }
+.info-body .meta { margin-top: -6px; font-size: var(--fs-small); color: var(--muted, currentColor); }
+.info-body ul { display: grid; gap: 7px; }
+.info-body li { position: relative; padding-left: 18px; }
+.info-body li::before { content: ""; position: absolute; left: 1px; top: .62em; width: 7px; height: 7px; background: currentColor; }
+.info-body img { width: auto; height: 56px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { padding: 5px 8px; border: 1.5px solid currentColor; font: 600 13px/1 var(--text); }
+.links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-underline-offset: 3px; }
+
+/* ───────── Chinese: product faces carry no Han glyphs; the system face takes over, set to suit it. */
+:is(.m-fact, .s-copy > p, .c-copy > p, .u-copy > p, .g-b > p, .info-body, .m-steps, .c-steps):lang(zh) { line-height: 1.65; }
+:is(.c-marq, .s-han):lang(zh) { letter-spacing: 0; }
+.c-marq:lang(zh) { font-size: 11vw; }
+.g-h:lang(zh) { font-size: 30px; letter-spacing: .04em; }
+:is(.g-b .when, .info summary, .info-body .lbl):lang(zh) { letter-spacing: .04em; }
+
+/* ───────── Tablets: two-column scenes stack where the side column would be too narrow. */
+@media (max-width: 1000px) {
+  .shunlu .world { grid-template-columns: minmax(0, 1fr); padding: 9vh var(--pad) 10vh; }
+  .shunlu .s-side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .cock .world { grid-template-columns: minmax(0, 1fr); padding-left: var(--pad); }
+  .c-copy { max-width: 560px; }
+  .out .world { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; align-content: center; row-gap: 22px; }
+  .o-copy, .out .go, .out .globe-container { grid-column: 1; grid-row: auto; }
+  .o-copy { margin-bottom: 0; }
+  .out .globe-container { order: 2; margin-top: 10px; }
+  .out .go { order: 1; }
+}
+@media (max-width: 900px) {
+  .movie .world { grid-template-columns: minmax(0, 1fr); padding-right: var(--pad); }
+  .m-fig { order: -1; }
+  .m-chat { max-width: 560px; }
+  .g-row { padding: 0 var(--pad); }
+  .g-h { position: static; grid-column: 1 / -1; width: auto; padding: 16px 18px; }
+}
+
+/* ───────── Phones. */
+@media (max-width: 760px) {
+  .movie .world { gap: 22px; padding: calc(4vh + 28px) var(--pad) calc(4vh + 36px); }
+  .movie .world::before, .movie .world::after { height: 4vh; }
+  .m-chat { gap: 10px; max-width: none; }
+  .m-chat h3 { margin-bottom: 2px; }
+  .m-ask { font-size: 16px; }
+  .m-steps { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 4px 12px; }
+  .m-steps li { font-size: 14px; }
+
+  .shunlu .world { gap: 28px; padding: 40px var(--pad) 56px; }
+  .s-han { font-size: 70vw; top: 22%; }
+  .shunlu .s-side { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .s-map text { font-size: 38px; }
+  .s-card { padding: 14px; gap: 11px; border-radius: 18px; }
+  .s-trip strong { font-size: 22px; }
+  .s-copy > p:not(.credits) { font-size: 16px; }
+
+  .cock .world { gap: 28px; padding: calc(3vh + 18vw) var(--pad) 56px; }
+  .c-marq { top: 3vh; }
+  /* At phone width the drawing's own labels would render under 10px, so they go; the skipped bottle reads as skipped by its dashed outline. */
+  .c-art :is(.bot text, .made-s) { display: none; }
+  .c-art .bot.skip path { fill-opacity: .06; stroke-dasharray: 7 6; }
+  .c-art .made { font-size: 56px; }
+  .c-copy h3 { margin-bottom: 14px; }
+  .c-steps li { font-size: 16px; }
+
+  .suns .world { display: block; min-height: 0; padding: 0 0 56px; }
+  .u-shot { position: relative; height: auto; }
+  #suns { bottom: auto; height: auto; aspect-ratio: 1067 / 800; }
+  .suns .world::after { display: none; }
+  .u-copy { padding: 28px var(--pad) 0; }
+  .u-copy > p:not(.credits) { font-size: 16px; }
+
+  .guide .world { gap: 40px; padding: 48px 0 64px; }
+  .g-row { gap: 16px; }
+  .g-h { font-size: 26px; padding: 14px 16px; }
+  .g-b { padding: 14px 16px 8px; }
+  .g-b > p { font-size: 15.5px; }
+
+  .out .world { padding: 48px var(--pad) 64px; }
+  .out .globe-container { margin-top: 6px; }
+  @media (scripting: none) { .out .globe-container { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+}

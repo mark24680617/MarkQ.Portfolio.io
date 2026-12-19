@@ -5,7 +5,7 @@ import { layWall } from '../station/js/wall.js';
 import { CUTS, FALLBACK, total, findCut, mmss, seatFraction, locate } from '../station/js/cuts.js';
 import { LEGACY, resolveHash } from '../station/js/anchors.js';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 test('ease is smoothstep on a clamped input', () => {
   assert.equal(ease(-1), 0);
@@ -308,6 +308,19 @@ test('the page references no missing file except the two stylesheets and main.js
       assert.ok(!/^(\.\/)?(benchmark|docs)\//.test(v), `${t.tag} ${a}="${v}" reaches into ${v.split('/')[0]}/`);
       const path = v.split(/[?#]/)[0].replace(/^\.\//, '');
       if (!LATER.has(path)) assert.ok(existsSync(ROOT + path), `${t.tag} ${a}="${v}" points to a missing file`);
+    }
+  }
+});
+
+test('every url() in the two stylesheets points to a file in the repo', () => {
+  for (const sheet of ['station/station.css', 'station/channels.css']) {
+    const css = readFileSync(ROOT + sheet, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of css.matchAll(/url\(\s*(['"]?)([^'")]*)\1\s*\)/g)) {
+      const ref = m[2].trim();
+      if (ref.startsWith('data:')) continue;
+      assert.ok(!/^([a-z][\w+.-]*:|\/\/)/i.test(ref), `${sheet}: url(${ref}) leaves the repo`);
+      const file = fileURLToPath(new URL(ref.split(/[?#]/)[0], pathToFileURL(ROOT + sheet)));
+      assert.ok(file.startsWith(ROOT) && existsSync(file), `${sheet}: url(${ref}) points to a missing file`);
     }
   }
 });

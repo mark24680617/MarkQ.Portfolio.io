@@ -1,0 +1,442 @@
+/* The station: tokens, fonts, the plain page, channel 0, channel 7, the fixed chrome and the dialogs.
+   This file is the plain page: HTML and CSS alone, every channel an ordinary section in its finished state.
+   Script adds html.motion later; motion rules live with the tasks that add them. Scenes 1 to 6 are in channels.css. */
+
+/* ───────── Fonts. Self-hosted latin subsets, SIL OFL 1.1 (fonts/LICENSES.md). */
+@font-face {
+  font-family: "Anybody";
+  src: url(fonts/anybody-latin-wdth-wght.woff2) format("woff2");
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url(fonts/figtree-latin-wght.woff2) format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Bodoni Moda is CocktailSteps' own face and is used on channel 3 only: upright 400 to 500 and italic 400. */
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url(fonts/bodoni-moda-latin-opsz-wght.woff2) format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url(fonts/bodoni-moda-italic-latin-400.woff2) format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Fallback faces with Anybody's and Figtree's metrics, so text keeps its size while the fonts load.
+   Arial Black cannot change width, so there is one face per band of font-stretch, each scaled to the
+   average advance Anybody has there (measured in Chromium); ascent and descent match Anybody's 0.79 and 0.24 em. */
+@font-face {
+  font-family: "Anybody Fallback";
+  src: local("Arial Black"), local("Arial-Black");
+  font-weight: 100 900; font-stretch: 50% 97%;
+  size-adjust: 80%; ascent-override: 98.75%; descent-override: 30%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Anybody Fallback";
+  src: local("Arial Black"), local("Arial-Black");
+  font-weight: 100 900; font-stretch: 98% 117%;
+  size-adjust: 109%; ascent-override: 72.5%; descent-override: 22%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Anybody Fallback";
+  src: local("Arial Black"), local("Arial-Black");
+  font-weight: 100 900; font-stretch: 118% 137%;
+  size-adjust: 116%; ascent-override: 68.1%; descent-override: 20.7%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Anybody Fallback";
+  src: local("Arial Black"), local("Arial-Black");
+  font-weight: 100 900; font-stretch: 138% 200%;
+  size-adjust: 139%; ascent-override: 56.8%; descent-override: 17.3%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 100 549;
+  size-adjust: 99.4%; ascent-override: 95.6%; descent-override: 25.2%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 550 900;
+  size-adjust: 94.4%; ascent-override: 100.6%; descent-override: 26.5%; line-gap-override: 0%;
+}
+
+/* ───────── Tokens. One colour per channel, each taken from the product it stands for. */
+:root {
+  --yellow: #ECE658;  /* Make Me a Movie's own button yellow */
+  --red: #C4321C;     /* Shunlu's brick red */
+  --gold: #C69856;    /* CocktailSteps' gold */
+  --night: #050407;   /* Ten Thousand Suns' hall */
+  --teal: #2EC4B6;    /* the teal of the current markqiu.me */
+  --blue: #2B59E0;    /* sky, for the photos */
+  --grey: #D9D7CF;    /* test-card grey */
+  --cream: #F3E9D8;
+
+  --han: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --han-serif: "Songti SC", "STSong", "Noto Serif SC", "Noto Serif CJK SC", "SimSun", serif;
+  --display: "Anybody", "Anybody Fallback", "Arial Black", var(--han);
+  --text: "Figtree", "Figtree Fallback", system-ui, -apple-system, "Segoe UI", var(--han);
+  --serif: "Bodoni Moda", "Didot", Georgia, var(--han-serif);
+
+  /* Type scale: each step at least 1.2 times the one below it. */
+  --fs-small: 14px;
+  --fs-body: 17px;
+  --fs-h5: 21px;
+  --fs-h4: 27px;
+  --fs-h3: clamp(34px, 2.8vw, 44px);
+  --fs-h2: clamp(48px, 7.2vw, 124px);
+  --fs-h1: 19.4vw;
+
+  --pad: 5vw;          /* side margin of every channel */
+  --strip: 112px;      /* height of the test card's black strip; the monitor wall reads it */
+  color-scheme: dark;
+}
+
+/* ───────── Reset. */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: #000; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: #000; color: #fff; font: 400 var(--fs-body)/1.5 var(--text); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, h5, p, ol, ul, figure { margin: 0; padding: 0; }
+h2, h3, h4, h5 { text-wrap: balance; }
+ol, ul { list-style: none; }
+a { color: inherit; }
+img, video, canvas, svg { display: block; max-width: 100%; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+.vh {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Focus: a white ring with a black halo reads on every channel colour. */
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px #000; }
+.off :focus-visible { outline-color: #000; box-shadow: 0 0 0 7px #fff; }
+
+/* a.skip: the gin bottle on channel 3 is also .skip ("not tonight"). */
+a.skip {
+  position: fixed; z-index: 60; left: 12px; top: 12px; padding: 12px 14px;
+  background: #fff; color: #000; font: 700 15px/1 var(--text); text-decoration: none;
+  transform: translateY(calc(-100% - 24px));
+}
+a.skip:focus { transform: none; }
+
+/* ───────── Shared pieces: the link out of each channel, the credits line, small labels. */
+.go {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+  font: 700 16px/1.1 var(--text); text-decoration: none;
+  color: var(--go, #fff); border: 2px solid var(--go, #fff);
+}
+@media (hover: hover) { .go:hover { background: var(--go, #fff); color: #000; } }
+
+.credits { font: 500 var(--fs-small)/1.5 var(--text); color: var(--muted, #C9C7C0); }
+.credits > span:first-child {
+  margin-right: 4px; font: 700 13px/1 var(--display); font-stretch: 85%;
+  letter-spacing: .04em; text-transform: uppercase; color: var(--fg, #fff);
+}
+.badge {
+  display: inline-block; padding: 5px 7px; margin-right: 4px; vertical-align: .1em;
+  background: var(--yellow); color: #000; font: 700 13px/1 var(--display); font-stretch: 85%; letter-spacing: .03em;
+}
+
+/* The test pattern: a row of channel colours (sign-off, the Cue card). */
+.tp { display: flex; height: 30px; border: 2px solid #fff; }
+.tp i { flex: 1; background: var(--c); }
+
+/* ───────── Every channel: a full-width band in its colour, opened by its ident. */
+.ch { position: relative; }
+.stage { position: relative; }
+.world { position: relative; overflow: clip; min-height: 100vh; min-height: 100svh; }
+
+.ident {
+  position: relative; display: grid; gap: 3vh; padding: 6vh var(--pad) 5vh;
+  background: var(--c); color: var(--ink);
+}
+.ident .n { font: 900 clamp(70px, 12vw, 160px)/.78 var(--display); font-stretch: 150%; letter-spacing: -.04em; }
+.ident .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 24px; }
+.ident h2 {
+  font: 900 var(--fs-h2)/.92 var(--display); font-stretch: 125%; letter-spacing: -.02em;
+  text-transform: uppercase; overflow-wrap: break-word; min-width: 0;
+}
+.ident h2 [lang] { font-family: var(--han); font-weight: 600; letter-spacing: 0; }
+.ident .st { font: 600 clamp(16px, 1.5vw, 22px)/1.3 var(--text); max-width: 22em; }
+
+/* ───────── Channel 0: the test card. Seven bars, one per channel; the name across them; a black strip below. */
+.card .stage { height: 100vh; height: 100svh; overflow: hidden; background: #000; }
+.bars { position: absolute; inset: 0 0 var(--strip) 0; display: flex; }
+.bar {
+  --bf: clamp(30px, 4.6vw, 72px);
+  position: relative; flex: 1 1 0; min-width: 0; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+  padding: 64px 14px 18px;
+  background: var(--c); color: var(--ink, #000); text-decoration: none;
+  transition: flex-grow .5s cubic-bezier(.2, .8, .2, 1);
+}
+.bar.speck { background-image: radial-gradient(#E9C46A 1px, transparent 1.6px); background-size: 15px 15px; }
+.bar b { position: relative; font: 900 var(--bf)/.8 var(--display); font-stretch: 150%; }
+.umd { position: relative; display: grid; gap: 4px; justify-items: start; }
+.umd span { background: #000; color: #fff; font: 700 13px/1.15 var(--display); font-stretch: 85%; letter-spacing: .02em; padding: 6px 8px; }
+.umd .s { font-weight: 500; background: #fff; color: #000; }
+.umd [lang] { padding: 0; background: none; color: inherit; font-family: var(--han); white-space: nowrap; }
+
+/* Each bar previews its channel on hover or keyboard focus. The picture is only fetched then,
+   so the first screen requests no image. */
+.bar .peek, .bar .mini { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .35s; }
+.bar .peek { background: center / cover no-repeat; }
+.bar:is(:hover, :focus-visible)[data-go="1"] .peek { background-image: url(img/film-frame.webp); }
+.bar:is(:hover, :focus-visible)[data-go="2"] .peek { background-image: url(img/shunlu.webp); }
+.bar:is(:hover, :focus-visible)[data-go="3"] .peek { background-image: url(img/cocktail.webp); }
+.bar:is(:hover, :focus-visible)[data-go="4"] .peek { background-image: url(img/suns.webp); }
+.bar:is(:hover, :focus-visible)[data-go="6"] .peek { background-image: url(img/prints/multnomah.webp); }
+.mini.g { display: flex; align-items: center; gap: 7%; padding: 0 9%; }
+.mini.g i { flex: none; width: 44%; height: 40%; background: #fff; border: 2px solid #000; box-shadow: 3px 3px 0 #000; }
+.mini.t { inset: 32% 13%; display: flex; border: 2px solid #000; }
+.mini.t i { flex: 1; background: var(--c); }
+@media (hover: hover) {
+  .bar:hover { flex-grow: 2.6; }
+  .bar:hover :is(.peek, .mini) { opacity: 1; }
+  .bar:hover b { color: #fff; mix-blend-mode: difference; }
+}
+/* The ring sits above the preview picture: black, white, black, so it reads on any picture or colour.
+   The transparent outline is what forced-colours mode shows in its place. */
+.bar:focus-visible { flex-grow: 2.6; outline: 3px solid transparent; outline-offset: -3px; box-shadow: none; }
+.bar:focus-visible::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  box-shadow: inset 0 0 0 5px #000, inset 0 0 0 9px #fff, inset 0 0 0 12px #000;
+}
+.bar:focus-visible :is(.peek, .mini) { opacity: 1; }
+.bar:focus-visible b { color: #fff; mix-blend-mode: difference; }
+
+/* The wall clock, the master-control line and the preview tally belong to the moving card, not the plain one. */
+.wclock, .mcr { display: none; }
+
+.name {
+  position: absolute; z-index: 3; left: 0; right: 0; top: calc(50% - var(--strip) / 2); transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; pointer-events: none;
+  font: 900 var(--fs-h1)/.82 var(--display); font-stretch: 150%; letter-spacing: -.03em; text-transform: uppercase;
+  color: #fff; -webkit-text-stroke: .034em #000; paint-order: stroke fill; text-shadow: .035em .035em 0 #000;
+}
+
+.strip {
+  position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: var(--strip);
+  display: grid; grid-template-columns: 1.25fr 1.15fr auto; align-items: center; gap: 36px; padding: 0 28px;
+  background: #000;
+}
+.who { font: 600 clamp(17px, 1.55vw, 23px)/1.3 var(--text); max-width: 34em; }
+.strip .mid { display: grid; gap: 7px; }
+.how { font-size: var(--fs-small); color: #C9C7C0; }
+.ask { display: grid; grid-template-columns: auto 1fr auto; }
+.ask label { display: grid; place-items: center; padding: 0 11px; background: var(--yellow); color: #000; font: 700 13px/1 var(--display); font-stretch: 85%; letter-spacing: .03em; }
+.ask input { min-width: 0; height: 44px; border: 0; border-radius: 0; padding: 0 12px; background: #fff; color: #000; font: 500 16px/1 var(--text); }
+.ask input::placeholder { color: #5B5952; opacity: 1; }
+.ask button { padding: 0 16px; background: #000; color: #fff; border: 2px solid #fff; font: 700 15px/1 var(--text); }
+@media (hover: hover) { .ask button:hover { background: #fff; color: #000; } }
+.ask :focus-visible { outline-color: var(--blue); outline-offset: -3px; box-shadow: none; }
+/* The clock reads "On air 9:41 Pacific" once script has set the time; until then it is not shown. */
+.clock { display: flex; align-items: center; gap: 9px; font: 700 15px/1 var(--display); font-stretch: 85%; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.clock i { width: 11px; height: 11px; border-radius: 50%; background: #FF3B1F; }
+.clock:has(#clock:empty) { display: none; }
+
+/* ───────── Channel 7: the sign-off, on test-card grey. */
+.off {
+  position: relative; min-height: 100vh; min-height: 100svh;
+  display: grid; grid-template-rows: auto 1fr auto;
+  background: var(--grey); color: #000;
+}
+.off .tp { height: 9vh; border: 0; }
+.off .mid { align-self: center; padding: 8vh var(--pad); }
+.off h2 {
+  margin-bottom: 5vh; font: 900 clamp(54px, 14vw, 230px)/.82 var(--display); font-stretch: 150%;
+  letter-spacing: -.03em; text-transform: uppercase;
+}
+.off ul { display: flex; flex-wrap: wrap; gap: 14px; }
+.off li a {
+  display: block; padding: 18px 22px; background: #000; color: #fff; border: 3px solid #000;
+  font: 800 clamp(20px, 2.4vw, 34px)/1 var(--display); font-stretch: 110%; text-decoration: none;
+}
+@media (hover: hover) { .off li a:hover { background: var(--yellow); color: #000; } }
+.guitar { margin-top: 5vh; font: 600 var(--fs-h5)/1.35 var(--text); }
+.off .note { padding: 0 var(--pad) 90px; font-size: var(--fs-small); color: #4A4843; }
+
+/* ───────── Fixed chrome: controls, channel rail, subtitle line, Next bumper, transport. */
+.ctl button, .rail .nm, .tx button, .od-x button, .od-chips button, .sub, .next, .tx {
+  background: #000; color: #fff; border: 1.5px solid #fff;
+}
+.ctl { position: fixed; z-index: 50; right: 18px; top: 16px; display: flex; gap: 8px; }
+.ctl button { padding: 10px 11px; font: 700 13px/1 var(--display); font-stretch: 85%; letter-spacing: .03em; }
+.ctl button[aria-pressed="true"]:not(.lang-toggle) { background: #fff; color: #000; }
+@media (hover: hover) { .ctl button:not(.lang-toggle):hover { background: #fff; color: #000; } }
+.lang-toggle { display: inline-flex; padding: 0 !important; }
+.lang-toggle span { padding: 10px 10px; color: #C9C7C0; }
+.lang-toggle span[data-lang="zh"] { font-family: var(--han); font-weight: 600; }
+.lang-toggle span.active { background: #fff; color: #000; }
+@media (hover: hover) { .lang-toggle:hover span:not(.active) { color: #fff; text-decoration: underline; text-underline-offset: 3px; } }
+
+.rail { position: fixed; z-index: 50; right: 18px; top: 50%; transform: translateY(-50%); display: grid; gap: 6px; justify-items: end; }
+.rail a {
+  position: relative; display: grid; place-items: center; width: 18px; height: 24px;
+  background: var(--c); color: var(--ink, #000); border: 1.5px solid #fff; text-decoration: none;
+  font: 900 0/1 var(--display); transition: width .25s, height .25s;
+}
+.rail a[aria-current] { width: 38px; height: 38px; font-size: 17px; }
+/* The name is the link's text; it shows beside the tab on hover or focus. */
+.rail .nm {
+  position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%);
+  padding: 7px 9px; white-space: nowrap; font: 700 13px/1 var(--display); font-stretch: 85%; letter-spacing: .03em;
+  opacity: 0; pointer-events: none;
+}
+.rail .nm [lang] { font-family: var(--han); }
+@media (hover: hover) { .rail a:hover .nm { opacity: 1; } }
+.rail a:focus-visible .nm { opacity: 1; }
+
+.sub {
+  position: fixed; z-index: 50; left: 50%; bottom: 20px; transform: translateX(-50%);
+  width: max-content; max-width: min(88vw, 860px); padding: 8px 14px; text-align: center;
+  font: 600 17px/1.35 var(--text); border: 0;
+}
+.sub:empty { display: none; }
+
+.next {
+  position: fixed; z-index: 50; left: 18px; bottom: 62px; display: flex; align-items: center; gap: 10px;
+  padding-right: 14px; text-decoration: none; font: 600 16px/1.2 var(--text);
+}
+.next b { display: grid; place-items: center; width: 38px; height: 38px; background: var(--c, var(--yellow)); color: var(--ink, #000); font: 900 17px/1 var(--display); }
+.next small { font: 700 12px/1 var(--display); font-stretch: 85%; letter-spacing: .03em; color: #C9C7C0; }
+
+.tx {
+  position: fixed; z-index: 50; right: 18px; bottom: 62px; display: flex; align-items: center; gap: 8px;
+  padding: 7px 8px 7px 13px; font: 600 15px/1.2 var(--text);
+}
+.tx b { margin: 0 6px 0 4px; font: 700 14px/1 var(--display); font-stretch: 85%; font-variant-numeric: tabular-nums; }
+.tx button { padding: 9px 10px; font: 700 13px/1 var(--display); font-stretch: 85%; letter-spacing: .03em; }
+@media (hover: hover) { .tx button:hover { background: #fff; color: #000; } }
+.tx-bar { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; height: 6px; display: flex; --f: 0%; }
+.tx-bar span { background: var(--c); }
+.tx-bar::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; left: var(--f); background: rgba(0, 0, 0, .7); }
+
+/* ───────── Dialogs: On demand, and the Channels list for phones. */
+.od, .chd {
+  width: min(580px, calc(100vw - 24px)); max-height: calc(100svh - 24px); overflow: auto;
+  padding: 26px 26px 22px; background: #000; color: #fff; border: 1.5px solid #fff;
+}
+.chd { width: min(440px, calc(100vw - 24px)); }
+.od::backdrop, .chd::backdrop { background: rgba(0, 0, 0, .62); }
+.od h2, .chd h2 { margin: 0 96px 12px 0; font: 900 clamp(30px, 4vw, 46px)/.9 var(--display); font-stretch: 125%; text-transform: uppercase; }
+.od-x { position: absolute; right: 14px; top: 14px; }
+.od-x button, .od-chips button { padding: 11px 12px; font: 700 13px/1 var(--display); font-stretch: 85%; letter-spacing: .03em; }
+@media (hover: hover) { :is(.od-x, .od-chips) button:hover { background: #fff; color: #000; } }
+.od-lead { max-width: 31em; margin-bottom: 16px; font-size: 16px; line-height: 1.45; color: #D9D7CF; }
+.od .ask { grid-template-columns: 1fr auto; margin-bottom: 12px; }
+.od-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.od-talk { display: grid; gap: 12px; margin-bottom: 16px; }
+.od-you { justify-self: end; max-width: 88%; padding: 10px 14px; border-radius: 14px 14px 4px 14px; background: var(--yellow); color: #000; font: 600 17px/1.35 var(--text); }
+.od-quote { justify-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: #221F26; border: 1px solid #3F3A46; }
+.od-quote button { padding: 10px 18px; border: 0; border-radius: 99px; background: var(--yellow); color: #000; font: 700 16px/1 var(--text); }
+.od-note { font-size: 14px; line-height: 1.4; color: #A9A7A0; }
+
+/* A row per channel: the number on its colour, then the name. On demand's rundown rows are written by script. */
+.chd ul { display: grid; }
+:is(.chd, .od-run) a {
+  display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0;
+  border-top: 1px solid #3A3A3F; text-decoration: none; font: 600 17px/1.2 var(--text);
+}
+@media (hover: hover) { :is(.chd, .od-run) a:hover span { text-decoration: underline; text-underline-offset: 3px; } }
+:is(.chd, .od-run) b { display: grid; place-items: center; height: 34px; background: var(--c); color: var(--ink, #000); font: 900 17px/1 var(--display); }
+.od-run .t { font: 700 14px/1 var(--display); font-stretch: 85%; font-variant-numeric: tabular-nums; color: #C9C7C0; }
+[data-go="1"] { --c: var(--yellow); --ink: #000; }
+[data-go="2"] { --c: var(--red); --ink: #fff; }
+[data-go="3"] { --c: var(--gold); --ink: #000; }
+[data-go="4"] { --c: var(--night); --ink: #F5C56A; }
+[data-go="5"] { --c: var(--teal); --ink: #000; }
+[data-go="6"] { --c: var(--blue); --ink: #fff; }
+[data-go="7"] { --c: var(--grey); --ink: #000; }
+.chd [data-go="4"] b, .od-run [data-go="4"] b { box-shadow: inset 0 0 0 1.5px #F5C56A; }
+
+/* ───────── Chinese. The display faces carry no Chinese, so headings fall back to the system CJK face.
+   That face is set on purpose: semibold (the heaviest PingFang has), no negative tracking, a little smaller
+   (Han glyphs fill the whole em), and room between lines. */
+:is(.ident h2, .g-h, .off h2, h3, h4, h5)[data-i18n]:lang(zh) {
+  font-weight: 700; letter-spacing: 0; line-height: 1.12;
+}
+.ident h2[data-i18n]:lang(zh) { font-size: calc(var(--fs-h2) * .82); }
+.off h2:lang(zh) { font-size: clamp(48px, 11vw, 180px); line-height: 1; }
+.name:lang(zh) { font-size: 16vw; font-weight: 700; line-height: 1; letter-spacing: .06em; }
+:is(.who, .how, .ident .st, .guitar):lang(zh) { line-height: 1.6; }
+:is(.umd span, .rail .nm, .ctl button, .credits > span:first-child, .badge):lang(zh) { letter-spacing: .04em; }
+
+/* ───────── Without script the language button cannot do anything, so it is not shown. */
+@media (scripting: none) { .lang-toggle { display: none; } }
+
+/* ───────── Reduced motion: hover and focus answer at once. */
+@media (prefers-reduced-motion: reduce) {
+  .bar, .bar .peek, .bar .mini, .rail a { transition: none; }
+}
+
+/* ───────── Tablets: the guide and long names need a little less. */
+@media (max-width: 1000px) {
+  .tx, .next { bottom: 96px; }
+}
+
+/* ───────── Phones: the test card's bars become seven bands with the name across the middle. */
+@media (max-width: 760px) {
+  :root {
+    --strip: 178px;
+    --fs-body: 16px; --fs-h5: 20px; --fs-h4: 24px; --fs-h3: 29px; --fs-h2: clamp(34px, 10.5vw, 56px);
+    --pad: 6vw;
+  }
+  .ident { padding: 64px var(--pad) 32px; gap: 18px; }
+  .ident h2 { font-stretch: 100%; }
+
+  /* Bands 1 to 3, the name, bands 4 to 7, then the strip. */
+  .card { --nh: calc(17vw * .82 + 22px); }
+  .bars { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)) var(--nh) repeat(4, minmax(0, 1fr)); }
+  .bar:nth-child(4) { grid-row: 5; }
+  .bar:nth-child(5) { grid-row: 6; }
+  .bar:nth-child(6) { grid-row: 7; }
+  .bar:nth-child(7) { grid-row: 8; }
+  .bar { flex-direction: row; justify-content: flex-start; align-items: center; gap: 14px; padding: 0 16px; }
+  .bar b { width: 1.15em; font-size: 30px; font-stretch: 125%; line-height: 1; }
+  .umd { display: flex; flex-wrap: wrap; gap: 4px; }
+  .umd span { font-size: 14px; padding: 6px 8px; }
+  .name {
+    top: calc((100% - var(--strip) - var(--nh)) * 3 / 7); height: var(--nh); transform: none;
+    flex-direction: row; justify-content: center; align-items: center; gap: .25em;
+    font-size: 17vw; font-stretch: 105%; line-height: .82;
+  }
+  .name:lang(zh) { font-size: 13vw; }
+  .strip { grid-template-columns: 1fr; gap: 9px; padding: 14px 16px; align-content: center; }
+  .who { font-size: 16px; }
+  .how { display: none; }
+  .ask label { padding: 0 6px; font-size: 12px; }
+  .ask input { padding: 0 8px; }
+  .ask button { padding: 0 10px; }
+
+  .off .note { padding-bottom: 80px; }
+  .off li a { padding: 15px 18px; }
+
+  .ctl { right: 10px; top: 10px; gap: 5px; }
+  .ctl button { padding: 9px 8px; font-size: 13px; }
+  .lang-toggle span { padding: 9px 8px; }
+  #snd { display: none; }
+  .rail { display: none; }
+  .sub { bottom: 12px; padding: 6px 10px; font-size: 14px; }
+  .tx { right: 10px; bottom: auto; top: 54px; }
+  .next { left: 10px; top: 100px; bottom: auto; }
+  .od, .chd { padding: 20px 16px 16px; }
+}
