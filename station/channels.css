@@ -197,6 +197,45 @@ html.motion .shunlu:not(.agreed) .s-lock .open, html.motion .shunlu.agreed .s-lo
 .c-copy > p:not(.credits) { margin-bottom: 16px; font-size: 16px; line-height: 1.5; color: #CBBBA2; }
 .c-copy .credits { margin-top: 18px; }
 
+/* Channel 3 in motion, from --p alone (no script). The shelf is scanned from p .14 (--scan), the Manhattan is
+   named at .42 (--mk), poured from .52 (--fill) and garnished at .86 (--gar). A bottle lights when the scan
+   line reaches it (--bx is its place on the shelf); the scan line and the pour fade in and out, so at p 1 the
+   picture is the plain page's finished one. */
+html.motion .cock { --scan: clamp(0, calc((var(--p, 0) - .14) / .26), 1); --mk: clamp(0, calc((var(--p, 0) - .42) / .06), 1); --fill: clamp(0, calc((var(--p, 0) - .52) / .3), 1); --gar: clamp(0, calc((var(--p, 0) - .86) / .06), 1); }
+html.motion .c-marq { transform: translateX(calc(var(--p, 0) * -50%)); }
+html.motion .c-art .bot { --on: clamp(0, calc((var(--scan) - var(--bx)) * 14), 1); }
+html.motion .c-art .bot path { fill-opacity: calc(var(--on) * .3); }
+html.motion .c-art .bot text { opacity: var(--on); }
+html.motion .c-art .scan { display: block; fill: var(--cream); transform: translateX(calc(var(--scan) * 470px)); opacity: calc(var(--scan) * (1 - var(--scan)) * 40); }
+html.motion .c-art .pour { display: block; stroke: #C9662B; stroke-width: 5; stroke-linecap: round; opacity: calc(var(--fill) * (1 - var(--fill)) * 30); }
+html.motion .c-art .drink { transform: translateY(calc((1 - var(--fill)) * 118px)); }
+html.motion .c-art .cherry { opacity: var(--gar); transform: translateY(calc((1 - var(--gar)) * -70px)); }
+html.motion .c-art :is(.made, .made-s) { opacity: var(--mk); }
+html.motion .c-steps li { --on: clamp(0, calc((var(--p, 0) - var(--at)) * 30), 1); opacity: calc(.55 + var(--on) * .45); }
+/* Two-column windows (1001px and up): every size follows the stage's height, tight at 680px and under, roomy
+   (the look the scene has on a tall screen) at 900px and over, so the copy column fits between the controls
+   and the subtitle at any height from 632px up. */
+@media (min-width: 1001px) {
+  html.motion .cock .world {
+    grid-template-columns: minmax(0, 1fr) max(380px, 30.2vw);
+    padding: min(calc(5vh + 14vw), clamp(88px, calc(88px + (100svh - 680px) * .72), 999px)) max(var(--pad), 64px) clamp(72px, calc(72px + (100svh - 680px) * .082), 10vh) 4vw;
+  }
+  html.motion .c-marq { font-size: min(15vw, 27svh); }
+  html.motion .c-marq:lang(zh) { font-size: min(11vw, 20svh); }
+  html.motion .c-art .bot text { font-size: calc(19px + clamp(0px, calc((1100px - 100vw) * .027), 2.5px)); }
+  html.motion .c-art .made-s { font-size: calc(18px + clamp(0px, calc((1100px - 100vw) * .035), 3.5px)); }
+  html.motion .c-copy h3 { margin-bottom: clamp(10px, calc(10px + (100svh - 680px) * .0545), 22px); font-size: clamp(28px, calc(28px + (100svh - 680px) * .0561), var(--fs-h3)); }
+  html.motion .c-steps { gap: clamp(6px, calc(6px + (100svh - 680px) * .0136), 9px); margin-bottom: clamp(10px, calc(10px + (100svh - 680px) * .0545), 22px); }
+  html.motion .c-steps li { font-size: clamp(15px, calc(15px + (100svh - 680px) * .0091), 17px); }
+  html.motion .c-copy > p:not(.credits) { margin-bottom: clamp(8px, calc(8px + (100svh - 680px) * .0364), 16px); font-size: clamp(15px, calc(15px + (100svh - 680px) * .0045), 16px); }
+  html.motion .c-copy .credits { margin-top: clamp(10px, calc(10px + (100svh - 680px) * .0364), 18px); }
+  html.motion .c-copy > .info { margin-top: clamp(6px, calc(6px + (100svh - 680px) * .0318), 13px); }
+}
+/* On a phone the labels are hidden, so the skipped bottle is told apart by its faint fill and dashed outline. */
+@media (max-width: 760px) {
+  html.motion .c-art .skip path { fill-opacity: calc(var(--on) * .06); }
+}
+
 /* ───────── Channel 4: Ten Thousand Suns. The hall, lit; the copy in its lower left. */
 .suns .ident { background-image: radial-gradient(#E9C46A 1px, transparent 1.6px); background-size: 15px 15px; }
 /* The status line sits on a plain night plate, so no dot shows through or touches a letter. The plate's
