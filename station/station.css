@@ -263,7 +263,8 @@ html.motion .stage { position: sticky; top: 0; height: 100vh; height: 100svh; ov
 
 /* ───────── Channel 0 in motion: the bars fly into the monitor wall of a master control room, then channel 1
    is taken to air. scene-card.js writes --m (card to wall) and --t (the take) on the card, each bar's own --m
-   and box (--x --y --w --h, in px), and the classes .moving, .walled and .pvw (the preview light). */
+   and box (--x --y --w --h, in px), the classes .moving, .walled and .pvw (the preview light), and .held and
+   .still on a bar that was hovered or focused when the card left rest. */
 .tally, .bar .feed { display: none; }
 .card.moving .bars { inset: 0; display: block; }
 .card.moving .bar {
@@ -297,8 +298,12 @@ html.motion .stage { position: sticky; top: 0; height: 100vh; height: 100svh; ov
 .card.moving [data-go="4"] .peek { background-image: url(img/suns.webp); }
 .card.moving [data-go="6"] .peek { background-image: url(img/prints/multnomah.webp); }
 .card.moving .bar .feed { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+/* A bar that was previewing when the card left rest keeps its picture, and its number keeps the resting
+   look until the bar starts to move, so the first scroll changes nothing under the pointer. */
+.card.moving .held :is(.peek, .mini) { opacity: 1; }
 /* At the end of the take channel 1's picture gives way to its yellow, which is channel 1's ident. */
 .card.moving .b1 :is(.peek, .feed) { opacity: calc(var(--m) * (1 - clamp(0, (var(--t) - .8) * 5, 1))); }
+.card.moving .b1.held .peek { background-image: url(img/film-frame.webp); opacity: calc(1 - clamp(0, (var(--t) - .8) * 5, 1)); }
 .card.moving .bar b {
   font-size: calc(var(--bf) - var(--m) * (var(--bf) - 28px));
   padding: calc(var(--m) * 5px) calc(var(--m) * 8px);
@@ -307,6 +312,7 @@ html.motion .stage { position: sticky; top: 0; height: 100vh; height: 100svh; ov
   mix-blend-mode: normal;
 }
 .card.moving .bar :is(b, .umd) { opacity: calc(1 - var(--t) * 3); }
+.card.moving .still b { color: #fff; mix-blend-mode: difference; }
 /* A monitor reached by keyboard during the take comes back, so focus is never invisible. */
 .card.moving .bar:focus-visible { z-index: 3; }
 .card.moving .bar:focus-visible, .card.moving .bar:focus-visible :is(b, .umd) { opacity: 1; }

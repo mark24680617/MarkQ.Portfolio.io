@@ -1,12 +1,14 @@
 // Where each colour bar starts and where each monitor sits, for a stage W by H with a strip of height `strip` under the bars.
 // Rects are [x, y, w, h] in CSS pixels, channel 1 first. No DOM access.
-export function layWall(W, H, strip) {
-  const phone = W <= 760, g = phone ? 8 : 14, top = phone ? 56 : 74;
+// `phone` says which layout the page shows (the caller passes the page's own media rule; W <= 760 if left out).
+// `nameRow` is the height of the name's own row between bands 3 and 4 on a phone's plain card (0: no such row).
+export function layWall(W, H, strip, { phone = W <= 760, nameRow = 0 } = {}) {
+  const g = phone ? 8 : 14, top = phone ? 56 : 74;
   const aw = W - 2 * (phone ? 12 : W * 0.045), ah = H - strip - top - (phone ? 10 : 24);
   const full = [0, 0, W, H];
   let from, wall, clock = null;
   if (phone) {   // channel 1 across the top, the other six in two columns under it; every screen is 16:9
-    from = Array.from({ length: 7 }, (_, i) => [0, i * (H - strip) / 7, W, (H - strip) / 7]);
+    from = Array.from({ length: 7 }, (_, i) => [0, i * (H - strip - nameRow) / 7 + (i > 2 ? nameRow : 0), W, (H - strip - nameRow) / 7]);
     const w = Math.min(aw, (ah - g * 69 / 32) * 32 / 45), bh = w * 9 / 16, ws = (w - g) / 2, hs = ws * 9 / 16;
     const x = (W - w) / 2, y = top + (ah - (bh + 3 * g + 3 * hs)) / 2;
     wall = Array.from({ length: 7 }, (_, i) => i ? [x + ((i - 1) % 2) * (ws + g), y + bh + g + Math.floor((i - 1) / 2) * (hs + g), ws, hs] : [x, y, w, bh]);

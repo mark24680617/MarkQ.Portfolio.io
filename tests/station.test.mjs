@@ -116,6 +116,33 @@ for (const [W, H, strip] of [[1440, 900, 112], [1920, 1080, 112], [1024, 768, 11
   });
 }
 
+test('layWall follows the phone rule it is given: a 753-wide stage in a desktop window gets the desktop wall', () => {
+  const W = 753, H = 1024, strip = 112;
+  const d = layWall(W, H, strip, { phone: false });
+  assert.equal(d.phone, false);
+  assert.ok(Array.isArray(d.clock) && d.clock.length === 4 && d.clock[2] > 0 && d.clock[3] > 0);
+  d.from.forEach((r, i) => assert.deepEqual(r, [i * W / 7, 0, W / 7, H - strip]));
+  assert.ok(d.wall[0][2] >= 2.9 * d.wall[1][2]);
+  const left = layWall(W, H, strip);   // left out, the rule is still W <= 760
+  assert.equal(left.phone, true);
+  assert.equal(left.clock, null);
+});
+
+test("layWall leaves a phone's name row between bands 3 and 4", () => {
+  const W = 390, H = 844, strip = 178, nameRow = 76, eps = 1e-9;
+  const { from } = layWall(W, H, strip, { nameRow });
+  const bh = (H - strip - nameRow) / 7;
+  from.forEach(([x, y, w, h], i) => {
+    assert.equal(x, 0);
+    assert.equal(w, W);
+    assert.ok(Math.abs(h - bh) < eps);
+    assert.ok(Math.abs(y - (i * bh + (i > 2 ? nameRow : 0))) < eps, `band ${i + 1} starts at ${y}`);
+  });
+  assert.ok(Math.abs(from[3][1] - (from[2][1] + from[2][3] + nameRow)) < eps);   // the row sits between bands 3 and 4
+  assert.ok(Math.abs(from[6][1] + from[6][3] - (H - strip)) < eps);              // bands and row fill the space exactly
+  assert.deepEqual(layWall(W, H, strip, { nameRow: 0 }), layWall(W, H, strip));
+});
+
 test('each cut adds up to the time it quotes', () => {
   assert.deepEqual(CUTS.map(total), [30, 60, 45, 120]);
   assert.deepEqual(CUTS.map((c) => c.segs.map((s) => s[0])), [[1, 5, 7], [1, 3, 5, 7], [2, 5, 7], [1, 2, 3, 4, 5, 6, 7]]);

@@ -1,7 +1,8 @@
 // Channel 0: scrolling turns the seven bars of the test card into a monitor wall, then takes channel 1
 // to air. CSS draws the scene from what this writes: --m (card to wall) and --t (the take) on the card,
-// each bar's own --m and box (--x --y --w --h), the classes .moving and .walled, and .pvw, the
-// preview light. A pure function of progress: at progress 0, or with motion off, it leaves nothing behind.
+// each bar's own --m and box (--x --y --w --h), the classes .moving and .walled, .pvw, the preview light,
+// and .held and .still on a bar that was hovered or focused when the card left rest. At progress 0, or with
+// motion off, it leaves nothing behind.
 import { layWall } from './wall.js';
 import { clamp, ease, mix } from './maths.js';
 import { state, on } from './state.js';
@@ -21,7 +22,10 @@ export function initCard() {
   const ask = document.getElementById('ask0');
   const pv = document.getElementById('pv');
   const pvn = document.getElementById('pvn');
-  let lay, lit = -1;
+  const narrow = matchMedia('(max-width: 760px)'), hover = matchMedia('(hover: hover)'); // station.css's own rules
+  // start: where the bars stood when this move left rest; held: the bar that was hovered or focused then.
+  // resting: the card has been drawn at rest since the last measure, so start can be read from the page.
+  let lay, lit = -1, start = null, held = null, resting = false;
 
   const put = (el, r) => r.forEach((v, k) => el.style.setProperty(BOX[k], v.toFixed(1)));
   const drop = (el, props) => props.forEach((k) => el.style.removeProperty(k));
@@ -35,8 +39,15 @@ export function initCard() {
     if (i > 0) pvn.textContent = `${i + 1} ${channelName(i + 1)}`;
   };
 
+  const forget = () => {
+    held?.classList.remove('held', 'still');
+    start = held = null;
+  };
+
   // The plain test card: no class, no inline value, no light, the form usable, the clip paused.
   const rest = () => {
+    forget();
+    resting = true;
     card.classList.remove('moving', 'walled');
     drop(card, ['--m', '--t']);
     bars.forEach((b) => drop(b, ['--m', ...BOX]));
@@ -48,6 +59,18 @@ export function initCard() {
 
   const render = (p) => {
     if (!state.motion || p <= 0.004) return rest();
+    // Leaving rest: start from where the bars stand now (a hovered or focused bar is wider than the others),
+    // read once, before .moving takes them out of the row. A page that loads part-way down starts from lay.from.
+    if (resting) {
+      resting = false;
+      const s = stage.getBoundingClientRect();
+      start = bars.map((b) => {
+        const r = b.getBoundingClientRect();
+        return [r.left - s.left, r.top - s.top, r.width, r.height];
+      });
+      held = bars.find((b) => b.matches(':focus-visible') || (hover.matches && b.matches(':hover'))) || null;
+      held?.classList.add('held');
+    }
     const m = ease((p - 0.02) / 0.3), t = ease((p - 0.7) / 0.27);
     card.classList.add('moving');
     video.poster ||= video.dataset.poster; // not in the markup, so the first screen requests no picture
@@ -57,9 +80,10 @@ export function initCard() {
     card.style.setProperty('--t', t.toFixed(4));
     bars.forEach((b, i) => {
       const mi = ease((p - 0.02 - i * 0.012) / 0.26); // each bar leaves a beat after the one before it
-      let r = lay.from[i].map((v, k) => mix(v, lay.wall[i][k], mi));
+      let r = (start || lay.from)[i].map((v, k) => mix(v, lay.wall[i][k], mi));
       if (!i) r = r.map((v, k) => mix(v, lay.full[k], t)); // the take: channel 1 grows to the full screen
       b.style.setProperty('--m', mi.toFixed(4));
+      if (b === held) b.classList.toggle('still', !mi); // its number keeps the resting look until it moves
       put(b, r);
     });
     if (lay.clock) put(clock, lay.clock);
@@ -69,16 +93,15 @@ export function initCard() {
   };
 
   // Sizes changed, or motion turned on or off (measure fires for both): lay the wall out again and redraw.
+  // Phone or desktop is the page's own media rule, not the stage width, which leaves out a scrollbar.
+  // A phone's plain card gives the name its own row between bands 3 and 4; the bands start around it.
   const measure = () => {
-    const W = stage.clientWidth, H = stage.clientHeight;
+    const phone = narrow.matches;
     const strip = parseFloat(getComputedStyle(card).getPropertyValue('--strip'));
-    lay = layWall(W, H, strip);
-    // A phone's plain card gives the name its own row between bands 3 and 4. Start the bands where
-    // that row leaves them, so nothing jumps when the card starts to move.
-    if (lay.phone) {
-      const nh = parseFloat(getComputedStyle(name).height), bh = (H - strip - nh) / 7;
-      lay.from = lay.from.map((_, i) => [0, i * bh + (i > 2 ? nh : 0), W, bh]);
-    }
+    const nameRow = phone ? parseFloat(getComputedStyle(name).height) : 0;
+    lay = layWall(stage.clientWidth, stage.clientHeight, strip, { phone, nameRow });
+    forget(); // rects read at an older size
+    resting = false;
     render(progressOf(0));
   };
 
