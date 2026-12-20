@@ -8,6 +8,7 @@ import { CUTS, FALLBACK, total, findCut, mmss, seatFraction, locate } from '../s
 import { LEGACY, resolveHash } from '../station/js/anchors.js';
 import { syncVideo } from '../station/js/video.js';
 import { typed } from '../station/js/scene-movie.js';
+import { carAt, agreeAt, riderAt } from '../station/js/scene-shunlu.js';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createContext, runInContext } from 'node:vm';
@@ -182,6 +183,22 @@ test('the brief types from p 0.06 to 0.21, one character at a time in either lan
   // A character outside the basic plane is two UTF-16 units: it appears whole, never half of it.
   assert.equal(typed('龙𠀀龙', 0.135), '龙𠀀');
   assert.equal(typed('龙𠀀龙', 0.16), '龙𠀀');
+});
+
+test('Shunlu: the car drives 0.4 of the route by p 0.42, waits, then finishes at p 0.9', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
+  near(carAt(0), 0); near(carAt(0.12), 0); near(carAt(0.27), 0.2); near(carAt(0.42), 0.4);
+  near(carAt(0.5), 0.4); near(carAt(0.58), 0.4); near(carAt(0.74), 0.7); near(carAt(0.9), 1); near(carAt(1), 1);
+});
+test('Shunlu: both sides agree between p 0.44 and 0.54', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
+  near(agreeAt(0), 0); near(agreeAt(0.4), 0); near(agreeAt(0.44), 0); near(agreeAt(0.49), 0.5);
+  near(agreeAt(0.54), 1); near(agreeAt(0.6), 1); near(agreeAt(1), 1);
+});
+test('Shunlu: the rider waits at 0.4 of the route, then rides just behind the car', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
+  near(riderAt(0), 0.4); near(riderAt(0.5), 0.4); near(riderAt(0.539), 0.4);
+  near(riderAt(0.54), 0.365); near(riderAt(0.74), 0.665); near(riderAt(1), 0.965);
 });
 
 /* syncVideo with a stand-in for the browser: a navigator that may ask to save data, and a duck-typed video. */

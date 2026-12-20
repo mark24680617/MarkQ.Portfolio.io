@@ -8,6 +8,7 @@ import { motionAllowed } from './maths.js';
 import { initFurniture } from './furniture.js';
 import { initCard } from './scene-card.js';
 import { initMovie } from './scene-movie.js';
+import { initShunlu } from './scene-shunlu.js';
 import { on } from './state.js';
 import { s } from './strings.js';
 
@@ -50,6 +51,7 @@ wireStill();
 wireGo();
 initCard();
 initMovie();
+initShunlu();
 initFurniture();
 start();
 // After start(), so the jump is measured in the layout the visitor will see.

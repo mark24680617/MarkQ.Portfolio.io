@@ -123,6 +123,22 @@ html.motion .m-fig figcaption { opacity: var(--s1); }
 .s-copy > p:not(.credits) { margin-bottom: 16px; font-size: 17px; line-height: 1.45; }
 .s-copy .credits { margin-top: 18px; }
 
+/* Channel 2 in motion. scene-shunlu.js writes --d (how far the car has driven) and --agree (0 to 1, both
+   sides agreed) on the section and moves the two dots; CSS draws the rest from them and from --p. The route
+   is drawn as far as the car, the card comes up once the shared ident has lifted, the ring at the pick-up
+   point fades as the two agree, and the card's two sentences cross-fade in one place. */
+html.motion .shunlu { --in: clamp(0, calc((var(--p, 0) - .1) / .08), 1); }
+html.motion .s-han { transform: translate(calc(var(--p, 0) * -9vw), -50%); }
+html.motion .s-map .route { stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--d, 0)); }
+html.motion #s-pick { opacity: calc(1 - var(--agree, 0)); }
+html.motion .s-card { opacity: var(--in); transform: translateY(calc((1 - var(--in)) * 44px)) rotate(calc((1 - var(--in)) * 3deg)); }
+/* The two sentences contradict each other, so only one is ever exposed to a screen reader: the other is
+   visibility: hidden, switched by .agreed (set by the script) at the midpoint of the cross-fade. */
+html.motion .s-lock > span { grid-area: 1 / 1; display: flex; align-items: center; min-height: 48px; padding: 8px 14px; border-radius: 12px; }
+html.motion .s-lock .shut { background: #F1EDEB; color: #5E514C; opacity: calc(1 - var(--agree, 0) * 2.5); }
+html.motion .s-lock .open { opacity: calc(var(--agree, 0) * 2.5 - 1.5); }
+html.motion .shunlu:not(.agreed) .s-lock .open, html.motion .shunlu.agreed .s-lock .shut { visibility: hidden; }
+
 /* ───────── Channel 3: CocktailSteps. A bar at night: the shelf scanned, the Manhattan poured. */
 .cock .world {
   --fg: var(--cream); --muted: #CBBBA2; --go: var(--gold);
