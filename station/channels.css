@@ -138,33 +138,30 @@ html.motion .s-lock > span { grid-area: 1 / 1; display: flex; align-items: cente
 html.motion .s-lock .shut { background: #F1EDEB; color: #5E514C; opacity: calc(1 - var(--agree, 0) * 2.5); }
 html.motion .s-lock .open { opacity: calc(var(--agree, 0) * 2.5 - 1.5); }
 html.motion .shunlu:not(.agreed) .s-lock .open, html.motion .shunlu.agreed .s-lock .shut { visibility: hidden; }
-/* A wide, not very tall window (1920x953): the map would grow taller than the stage lets it and put the
-   Irvine label under the Next bumper, so its height is held to what the stage leaves. */
-@media (min-width: 1600px) and (max-height: 1000px) {
-  html.motion .s-map { max-height: calc(100svh - 300px); }
-}
-/* Laptop-sized windows (two columns, but a stage under about 760px tall, or under 800px in a narrow one):
-   the right column would run past the stage and under the subtitle. The map is held to the stage's height
-   above the bumper, and the column is set closer: less padding, smaller gaps, the heading and the copy a
-   size down. Nothing is dropped; the windows taller than this keep the scene as it is. */
-@media (min-width: 1001px) and (max-height: 760px), (min-width: 1001px) and (max-width: 1200px) and (max-height: 800px) {
+/* Two-column windows (1001px and up). Every size here follows the stage's height, from a tight set at
+   680px and under to the roomy one at 900px and over (the values the scene has on a tall screen), so the
+   right column fits between the controls and the subtitle at any height from 632px up, and nothing is
+   decided by a breakpoint. Each value is clamp(tight, tight + (100svh - 680px) * slope, roomy).
+   The map's height is held to what the stage leaves, so the Irvine label stays above the Next bumper.
+   The right padding clears the rail, and the column is no narrower than 340px (plus up to 40px when the
+   stage is short, to save lines). */
+@media (min-width: 1001px) {
   html.motion .shunlu .world {
-    grid-template-columns: minmax(0, 1fr) min(430px, 36vw); gap: 3vw; align-items: start;
-    padding: 64px max(var(--pad), 64px) 0 3vw;
+    grid-template-columns: minmax(0, 1fr) calc(min(390px, max(30vw, 340px)) + clamp(0px, calc((900px - 100svh) * .18), 40px));
+    padding: clamp(64px, calc(64px + (100svh - 680px) * .16), 11svh) max(var(--pad), 64px) clamp(72px, calc(72px + (100svh - 680px) * .164), 12svh) 3vw;
   }
-  html.motion .s-map { max-height: calc(100svh - 64px - 112px); }
-  html.motion .s-side { gap: 14px; }
-  html.motion .s-card { padding: 12px; gap: 8px; border-radius: 18px; }
-  html.motion .s-tog { font-size: 14px; }
-  html.motion .s-tog span { padding: 8px 4px; }
-  html.motion .s-trip strong { font-size: 22px; }
-  html.motion .s-when { padding-top: 8px; font-size: 14px; }
-  html.motion .s-lock > span { min-height: 44px; padding: 6px 12px; }
-  html.motion .s-copy h3 { margin-bottom: 6px; font-size: 28px; }
-  html.motion .s-copy > p:not(.credits) { margin-bottom: 8px; font-size: 15px; line-height: 1.4; }
-  html.motion .s-copy .go { padding-block: 8px; }
-  html.motion .s-copy .credits { margin-top: 10px; }
-  html.motion .s-copy > .info { margin-top: 6px; }
+  html.motion .s-map { max-height: calc(100svh - 270px); }
+  html.motion .s-side { gap: clamp(14px, calc(14px + (100svh - 680px) * 0.0545), 26px); }
+  html.motion .s-card { padding: clamp(12px, calc(12px + (100svh - 680px) * 0.0273), 18px); gap: clamp(8px, calc(8px + (100svh - 680px) * 0.0273), 14px); }
+  html.motion .s-tog span { padding-block: clamp(8px, calc(8px + (100svh - 680px) * 0.0136), 11px); }
+  html.motion .s-trip strong { font-size: clamp(22px, calc(22px + (100svh - 680px) * 0.0136), 25px); }
+  html.motion .s-when { padding-top: clamp(8px, calc(8px + (100svh - 680px) * 0.0182), 12px); font-size: clamp(14px, calc(14px + (100svh - 680px) * 0.0045), 15px); }
+  html.motion .s-lock > span { min-height: clamp(44px, calc(44px + (100svh - 680px) * 0.0182), 48px); padding-block: clamp(6px, calc(6px + (100svh - 680px) * 0.0091), 8px); }
+  html.motion .s-copy h3 { margin-bottom: clamp(6px, calc(6px + (100svh - 680px) * 0.0273), 12px); font-size: clamp(28px, calc(28px + (100svh - 680px) * .0561), var(--fs-h3)); }
+  html.motion .s-copy > p:not(.credits) { margin-bottom: clamp(8px, calc(8px + (100svh - 680px) * 0.0364), 16px); font-size: clamp(15px, calc(15px + (100svh - 680px) * 0.0091), 17px); line-height: 1.45; }
+  html.motion .s-copy > p:not(.credits):lang(zh) { line-height: 1.65; }
+  html.motion .s-copy .credits { margin-top: clamp(10px, calc(10px + (100svh - 680px) * 0.0364), 18px); }
+  html.motion .s-copy > .info { margin-top: clamp(6px, calc(6px + (100svh - 680px) * 0.0318), 13px); }
 }
 
 /* ───────── Channel 3: CocktailSteps. A bar at night: the shelf scanned, the Manhattan poured. */
