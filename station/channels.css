@@ -62,9 +62,10 @@ html.motion .m-talk { opacity: calc(1 - var(--e)); }
 /* The card lies over the chat, so the chat (a layer of its own while it fades) never takes the card's clicks. */
 html.motion .m-out { z-index: 1; opacity: var(--f); pointer-events: none; }
 html.motion .movie.made .m-out { pointer-events: auto; }
-/* A keyboard visitor who reaches the card's link or details early sees the card at once. */
-html.motion .m-out:focus-within { opacity: 1; pointer-events: auto; }
-html.motion .m-chat:has(.m-out:focus-within) .m-talk { opacity: 0; }
+/* A keyboard visitor who reaches the card's link or details early sees the card at once. Only keyboard
+   focus holds it: a click inside the card leaves the scene drawn by --p alone. */
+html.motion .m-out:has(:focus-visible) { opacity: 1; pointer-events: auto; }
+html.motion .m-chat:has(.m-out :focus-visible) .m-talk { opacity: 0; }
 /* The caret is an empty inline with no advance, so it never moves a line break; it goes once the brief is sent. */
 html.motion .m-ask i { display: inline; margin-right: -2px; border-left: 2px solid; opacity: calc(1 - var(--q)); }
 html.motion .m-rest { opacity: 0; }

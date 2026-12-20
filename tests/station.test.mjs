@@ -574,6 +574,17 @@ test('the lifting ident is one shared motion rule in station.css, not a channel\
   assert.match(station, /html\.motion \.ch \.ident \{[^}]*position: absolute[^}]*transform: translateY\(calc\(var\(--k\)/,
     'station.css lacks the full-stage ident that lifts with --k');
   assert.match(station, /html\.motion \.ch:has\(\.world :focus-visible\) \.ident/, 'station.css lacks the focus rule');
+  assert.match(station, /html\.motion \.ch \.world \{[^}]*isolation: isolate/,
+    'the scene under the ident is not a stacking layer of its own, so its z-indexes can paint over the ident');
   assert.doesNotMatch(sheet('station/channels.css'), /\.ident \{[^}]*(transform|position)|--k:/,
     'channels.css moves an ident or sets --k itself');
+});
+
+test('only keyboard focus holds channel 1\'s card up, never a mouse click', () => {
+  const css = readFileSync(ROOT + 'station/channels.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const selectors = css.split('}').map((r) => r.slice(0, r.lastIndexOf('{'))).filter((s) => /\.m-(out|talk)\b/.test(s));
+  assert.ok(selectors.length > 0, 'no card or chat rules found');
+  for (const s of selectors) assert.doesNotMatch(s, /:focus-within|:focus\b(?!-)/, `mouse focus can hold the card: ${s.trim()}`);
+  assert.match(css, /html\.motion \.m-out:has\(:focus-visible\) \{[^}]*opacity: 1/, 'keyboard focus no longer shows the card');
+  assert.match(css, /html\.motion \.m-chat:has\(\.m-out :focus-visible\) \.m-talk \{[^}]*opacity: 0/, 'keyboard focus no longer hides the chat');
 });

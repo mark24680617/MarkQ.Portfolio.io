@@ -185,8 +185,10 @@ html.motion .stage { position: sticky; top: 0; height: 100vh; height: 100svh; ov
 .ident h2 [lang] { font-family: var(--han); font-weight: 600; letter-spacing: 0; }
 .ident .st { font: 600 clamp(16px, 1.5vw, 22px)/1.3 var(--text); max-width: 22em; }
 /* Motion on: each take opens on the channel's ident filling the stage, which lifts off the scene (k).
-   Focus inside the scene lifts it at once, so a Tab never lands under it. */
+   The scene is a stacking layer of its own, so nothing in it paints over the ident, whatever its z-index.
+   Focus inside the scene lifts the ident at once, so a Tab never lands under it. */
 html.motion .ch { --k: clamp(0, calc((var(--p, 0) - .025) / .085), 1); }
+html.motion .ch .world { isolation: isolate; }
 html.motion .ch .ident {
   position: absolute; inset: 0; z-index: 2;
   grid-template-rows: 1fr auto; padding: 9vh var(--pad) 15vh;
