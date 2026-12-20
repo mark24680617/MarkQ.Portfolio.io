@@ -6,6 +6,8 @@ import { on, emit } from '../station/js/state.js';
 import { layWall } from '../station/js/wall.js';
 import { CUTS, FALLBACK, total, findCut, mmss, seatFraction, locate } from '../station/js/cuts.js';
 import { LEGACY, resolveHash } from '../station/js/anchors.js';
+import { syncVideo } from '../station/js/video.js';
+import { typed } from '../station/js/scene-movie.js';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createContext, runInContext } from 'node:vm';
@@ -165,6 +167,90 @@ test('time helpers', () => {
   assert.deepEqual(locate(CUTS[0], 0), { i: 0, at: 0 });
   assert.deepEqual(locate(CUTS[0], 14), { i: 1, at: 0 });
   assert.deepEqual(locate(CUTS[0], 30), { i: 3, at: 0 });
+});
+
+test('the brief types from p 0.06 to 0.21, one character at a time in either language', () => {
+  const en = 'Make a 30-second film about a shy dragon and a wise old tortoise.';
+  assert.equal(typed(en, 0), '');
+  assert.equal(typed(en, 0.06), '');
+  assert.equal(typed(en, 0.135), en.slice(0, Math.round(en.length / 2)));
+  assert.equal(typed(en, 0.21), en);
+  assert.equal(typed(en, 1), en);
+  const zh = '做一部 30 秒的短片，讲一条害羞的小龙和一只睿智的老乌龟。';
+  assert.equal(typed(zh, 0.135), [...zh].slice(0, Math.round([...zh].length / 2)).join(''));
+  assert.equal(typed(zh, 0.21), zh);
+  // A character outside the basic plane is two UTF-16 units: it appears whole, never half of it.
+  assert.equal(typed('龙𠀀龙', 0.135), '龙𠀀');
+  assert.equal(typed('龙𠀀龙', 0.16), '龙𠀀');
+});
+
+/* syncVideo with a stand-in for the browser: a navigator that may ask to save data, and a duck-typed video. */
+function withNavigator(nav, fn) {
+  const saved = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { value: nav, configurable: true, writable: true });
+  try {
+    return fn();
+  } finally {
+    if (saved) Object.defineProperty(globalThis, 'navigator', saved);
+    else delete globalThis.navigator;
+  }
+}
+function fakeVideo({ paused = true, play = () => Promise.resolve() } = {}) {
+  return {
+    paused, loop: false, plays: 0, pauses: 0,
+    play() { this.plays++; this.paused = false; return play(); },
+    pause() { this.pauses++; this.paused = true; },
+  };
+}
+
+test('syncVideo never plays when the visitor asks to save data', () => {
+  withNavigator({ connection: { saveData: true } }, () => {
+    const idle = fakeVideo();
+    syncVideo(idle, true);
+    assert.equal(idle.plays, 0);
+    const running = fakeVideo({ paused: false });
+    syncVideo(running, true);
+    assert.equal(running.pauses, 1, 'a clip already playing is stopped');
+  });
+});
+
+test('syncVideo plays a paused clip once, looping, and leaves a playing one alone', () => {
+  withNavigator({}, () => {
+    const v = fakeVideo();
+    syncVideo(v, true);
+    assert.equal(v.plays, 1);
+    assert.equal(v.loop, true);
+    syncVideo(v, true);
+    assert.equal(v.plays, 1);
+    assert.equal(v.pauses, 0);
+  });
+});
+
+test('syncVideo calls pause() only on a clip that is playing', () => {
+  withNavigator({}, () => {
+    const idle = fakeVideo();
+    syncVideo(idle, false);
+    assert.equal(idle.pauses, 0);
+    const running = fakeVideo({ paused: false });
+    syncVideo(running, false);
+    assert.equal(running.pauses, 1);
+  });
+});
+
+test('a refused play() leaves no unhandled rejection', async () => {
+  const seen = [];
+  const note = (reason) => seen.push(reason);
+  process.on('unhandledRejection', note);
+  try {
+    withNavigator({ connection: { saveData: false } }, () => {
+      const refusal = Object.assign(new Error('play() was refused'), { name: 'NotAllowedError' });
+      syncVideo(fakeVideo({ play: () => Promise.reject(refusal) }), true);
+    });
+    for (let i = 0; i < 3; i++) await new Promise((r) => setImmediate(r));
+  } finally {
+    process.off('unhandledRejection', note);
+  }
+  assert.deepEqual(seen, []);
 });
 
 /* ───────── The page: structure every later task styles and scripts ───────── */
@@ -430,6 +516,27 @@ test('the globe prints are small local copies with their sizes, loaded lazily', 
     assert.equal(img.attrs.loading, 'lazy', img.attrs.src);
     assert.ok(statSync(ROOT + img.attrs.src).size <= 45 * 1024, `${img.attrs.src} is over 45 KB`);
   }
+});
+
+test("channel 1's stage pictures and clip wait for motion: no src or poster in the markup, small files with sizes", () => {
+  const tags = startTags(channelHtml(1));
+  const stages = tags.filter((t) => t.tag === 'img' && hasClass(t, 'm-stage'));
+  assert.deepEqual(stages.map((t) => t.attrs['data-src']),
+    ['station/img/movie-storyboard.webp', 'station/img/movie-cast.webp', 'station/img/movie-keyframes.webp']);
+  for (const img of stages) {
+    const file = img.attrs['data-src'];
+    assert.ok(!own(img.attrs, 'src'), `${file} must not load with the page`);
+    assert.equal(img.attrs.alt, '', `${file} is decorative`);
+    assert.ok(Number(img.attrs.width) > 0 && Number(img.attrs.height) > 0, `${file} has no size`);
+    assert.ok(statSync(ROOT + file).size <= 60 * 1024, `${file} is over 60 KB`);
+  }
+  const clips = tags.filter((t) => t.tag === 'video');
+  assert.equal(clips.length, 1);
+  const v = clips[0].attrs;
+  assert.equal(v.src, 'station/media/wall.mp4', 'channel 1 plays the one clip');
+  assert.equal(v.preload, 'none');
+  for (const a of ['muted', 'playsinline']) assert.ok(own(v, a), `the clip lacks ${a}`);
+  assert.ok(!own(v, 'poster') && existsSync(ROOT + v['data-poster']), 'the poster is set by script from data-poster');
 });
 
 test('every src and href on the page points to an existing file', () => {

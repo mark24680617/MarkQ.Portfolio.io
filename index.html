@@ -70,31 +70,39 @@
     <div class="world">
       <div class="m-chat">
         <h3 data-i18n="movie.h">One sentence. A whole movie.</h3>
-        <p class="m-ask"><span id="typed" data-i18n="s.movie.brief">Make a 30-second film about a shy dragon and a wise old tortoise.</span><i aria-hidden="true"></i></p>
-        <p class="m-quote" data-i18n-html="movie.quote">That's about 610 credits. Go ahead? <b>Yes</b></p>
-        <ol class="m-steps">
-          <li style="--at:.34" data-i18n="movie.step.1">Writing the script</li>
-          <li style="--at:.39" data-i18n="movie.step.2">Casting the characters</li>
-          <li style="--at:.44" data-i18n="movie.step.3">Drawing each shot</li>
-          <li style="--at:.50" data-i18n="movie.step.4">Recording the voices</li>
-          <li style="--at:.56" data-i18n="movie.step.5">Filming</li>
-          <li style="--at:.64" data-i18n="movie.step.6">Scoring</li>
-          <li style="--at:.70" data-i18n="movie.step.7">Cutting the film</li>
-        </ol>
-        <p class="m-fact"><span class="badge" data-i18n="exp.makemeamovie.badge">Hackathon Winner</span> <span data-i18n="movie.copy">Connect it once in ChatGPT or Claude, ask in the chat, and a written brief comes back as a finished short film, quoted first and never charged past what you approved.</span><br><a class="go" href="https://makemeamovie.app/" target="_blank" rel="noopener" data-i18n="movie.go">Open makemeamovie.app</a></p>
-        <p class="credits"><span data-i18n="credits">Built with</span> <span>Python</span> · <span>FastAPI</span> · <span>Next.js</span> · <span>MCP</span> · <span>Backblaze B2</span></p>
-        <details class="info">
-          <summary><span data-i18n="info.more">Details</span> <span class="vh">Make Me a Movie</span></summary>
-          <div class="info-body">
-            <p data-i18n="exp.makemeamovie.desc">A chat-based AI agent for video and music. Making a film should feel like talking to ChatGPT or Claude, so it works right inside them: connect it once, ask in the chat, and a written brief comes back as a finished short film — script, voices, music, final cut — quoted first and never charged past what you approved. On the site, a chat agent for making a music video from your own song is in private testing. Every shot keeps a receipt anyone can check, without signing in. Formerly VeriStudio.</p>
-            <p class="links"><a href="https://makemeamovie.app/" target="_blank" rel="noopener" data-i18n="exp.makemeamovie.link.live">Live App ↗</a> <a href="https://devpost.com/software/veristudio" target="_blank" rel="noopener">Devpost ↗</a></p>
-          </div>
-        </details>
+        <div class="m-talk">
+          <p class="m-ask"><span id="typed" data-i18n="s.movie.brief">Make a 30-second film about a shy dragon and a wise old tortoise.</span><i aria-hidden="true"></i><span class="m-rest"></span></p>
+          <p class="m-quote" data-i18n-html="movie.quote">That's about 610 credits. Go ahead? <b>Yes</b></p>
+          <ol class="m-steps">
+            <li style="--at:.34" data-i18n="movie.step.1">Writing the script</li>
+            <li style="--at:.39" data-i18n="movie.step.2">Casting the characters</li>
+            <li style="--at:.44" data-i18n="movie.step.3">Drawing each shot</li>
+            <li style="--at:.50" data-i18n="movie.step.4">Recording the voices</li>
+            <li style="--at:.56" data-i18n="movie.step.5">Filming</li>
+            <li style="--at:.64" data-i18n="movie.step.6">Scoring</li>
+            <li style="--at:.70" data-i18n="movie.step.7">Cutting the film</li>
+          </ol>
+        </div>
+        <div class="m-out">
+          <p class="m-fact"><span class="badge" data-i18n="exp.makemeamovie.badge">Hackathon Winner</span> <span data-i18n="movie.copy">Connect it once in ChatGPT or Claude, ask in the chat, and a written brief comes back as a finished short film, quoted first and never charged past what you approved.</span><br><a class="go" href="https://makemeamovie.app/" target="_blank" rel="noopener" data-i18n="movie.go">Open makemeamovie.app</a></p>
+          <p class="credits"><span data-i18n="credits">Built with</span> <span>Python</span> · <span>FastAPI</span> · <span>Next.js</span> · <span>MCP</span> · <span>Backblaze B2</span></p>
+          <details class="info">
+            <summary><span data-i18n="info.more">Details</span> <span class="vh">Make Me a Movie</span></summary>
+            <div class="info-body">
+              <p data-i18n="exp.makemeamovie.desc">A chat-based AI agent for video and music. Making a film should feel like talking to ChatGPT or Claude, so it works right inside them: connect it once, ask in the chat, and a written brief comes back as a finished short film — script, voices, music, final cut — quoted first and never charged past what you approved. On the site, a chat agent for making a music video from your own song is in private testing. Every shot keeps a receipt anyone can check, without signing in. Formerly VeriStudio.</p>
+              <p class="links"><a href="https://makemeamovie.app/" target="_blank" rel="noopener" data-i18n="exp.makemeamovie.link.live">Live App ↗</a> <a href="https://devpost.com/software/veristudio" target="_blank" rel="noopener">Devpost ↗</a></p>
+            </div>
+          </details>
+        </div>
       </div>
       <figure class="m-fig">
         <div class="m-screen">
           <p class="m-empty" data-i18n="movie.empty">Nothing filmed yet.</p>
+          <img class="m-stage m-story" data-src="station/img/movie-storyboard.webp" width="854" height="358" alt="">
+          <img class="m-stage m-cast" data-src="station/img/movie-cast.webp" width="382" height="278" alt="">
+          <img class="m-stage m-keys" data-src="station/img/movie-keyframes.webp" width="812" height="340" alt="">
           <img class="m-colour" src="station/img/film-frame.webp" width="1600" height="672" loading="lazy" alt="A frame of the film: a small blue dragon holding a flame, and an old tortoise with a staff, beside a river." data-i18n-attr="alt:movie.alt">
+          <video class="m-film" src="station/media/wall.mp4" data-poster="station/img/wall-poster.webp" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
           <span class="m-edge" aria-hidden="true"></span>
         </div>
         <figcaption data-i18n="movie.cap">Lumi Finds Her Flame, the film from the product demo.</figcaption>

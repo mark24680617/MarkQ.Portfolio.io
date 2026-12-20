@@ -33,8 +33,66 @@
 .m-screen > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .m-screen img { object-fit: cover; }
 .m-fig figcaption { font: 500 15px/1.4 var(--text); color: #D8D3DD; }
-/* Finished: the film is made. "Nothing filmed yet", the wipe's edge and the typing caret belong to the scene in motion. */
-.m-empty, .m-edge, .m-ask i { display: none; }
+/* Finished: the film is made. "Nothing filmed yet", the stage pictures, the clip, the wipe's edge and the
+   typing caret belong to the scene in motion. The chat's two groups only matter there too. */
+.m-empty, .m-stage, .m-film, .m-edge, .m-ask i { display: none; }
+.m-talk, .m-out { display: contents; }
+
+/* Channel 1 in motion, drawn from the section's --p. The ident lifts (k); scene-movie.js types the brief;
+   the quote and its Yes come up (q, y); each step ticks at its own --at; the frame fills stage by stage
+   with the product's own pictures, storyboard, cast and keyframes (s1 to s3), then the film wipes in (w)
+   and plays (v). Last, the chat gives way to the product card (e out, f in), in the same place, so the
+   column keeps its height and nothing moves. */
+html.motion .movie {
+  --k: clamp(0, calc((var(--p, 0) - .025) / .085), 1);
+  --q: clamp(0, calc((var(--p, 0) - .22) / .06), 1);
+  --y: clamp(0, calc((var(--p, 0) - .29) / .04), 1);
+  --s1: clamp(0, calc((var(--p, 0) - .34) / .04), 1);
+  --s2: clamp(0, calc((var(--p, 0) - .39) / .04), 1);
+  --s3: clamp(0, calc((var(--p, 0) - .44) / .04), 1);
+  --w: clamp(0, calc((var(--p, 0) - .56) / .14), 1);
+  --v: clamp(0, calc((var(--p, 0) - .76) / .05), 1);
+  --e: clamp(0, calc((var(--p, 0) - .73) / .04), 1);
+  --f: clamp(0, calc((var(--p, 0) - .77) / .04), 1);
+}
+/* The take ends on channel 1's yellow: the ident fills the stage, then lifts off the scene. */
+html.motion .movie .ident {
+  position: absolute; inset: 0; z-index: 2;
+  grid-template-rows: 1fr auto; padding: 9vh var(--pad) 15vh;
+  transform: translateY(calc(var(--k) * -101%));
+}
+html.motion .movie .ident .n { font-size: min(50vh, 32vw); }
+/* Focus in the scene lifts the ident at once, so a Tab from the heading never lands under it. */
+html.motion .movie:has(.world :focus-visible) .ident { transform: translateY(-101%); }
+/* The letterbox bars stay; on a short screen the scene may meet them, so it is drawn over them. */
+html.motion .movie .world { padding-top: calc(8vh + 16px); padding-bottom: calc(8vh + 16px); }
+html.motion .movie :is(.m-chat, .m-fig) { z-index: 1; }
+html.motion .m-talk, html.motion .m-out { display: grid; grid-area: 2 / 1; align-content: start; gap: inherit; }
+html.motion .m-talk { opacity: calc(1 - var(--e)); }
+/* The card lies over the chat, so the chat (a layer of its own while it fades) never takes the card's clicks. */
+html.motion .m-out { z-index: 1; opacity: var(--f); pointer-events: none; }
+html.motion .movie.made .m-out { pointer-events: auto; }
+/* A keyboard visitor who reaches the card's link or details early sees the card at once. */
+html.motion .m-out:focus-within { opacity: 1; pointer-events: auto; }
+html.motion .m-chat:has(.m-out:focus-within) .m-talk { opacity: 0; }
+/* The caret is an empty inline with no advance, so it never moves a line break; it goes once the brief is sent. */
+html.motion .m-ask i { display: inline; margin-right: -2px; border-left: 2px solid; opacity: calc(1 - var(--q)); }
+html.motion .m-rest { opacity: 0; }
+html.motion .m-quote { opacity: var(--q); transform: translateY(calc((1 - var(--q)) * 12px)); }
+html.motion .m-quote b { transform: scale(var(--y)); }
+html.motion .m-steps { opacity: var(--y); }
+html.motion .m-steps li { --on: clamp(0, calc((var(--p, 0) - var(--at)) * 40), 1); opacity: calc(.55 + var(--on) * .45); }
+html.motion .m-steps li::before { background: color-mix(in srgb, var(--yellow) calc(var(--on) * 100%), #57525E); }
+html.motion .m-empty { display: grid; place-items: center; padding: 24px; text-align: center; color: #8F8996; font-size: 15px; opacity: calc(1 - var(--s1)); }
+html.motion .m-stage { display: block; }
+html.motion .m-story { opacity: var(--s1); }
+/* The two character sheets are taller than the frame: shown whole, on the demo's own backdrop. */
+html.motion .m-cast { opacity: var(--s2); object-fit: contain; background: #302721; }
+html.motion .m-keys { opacity: var(--s3); }
+html.motion .m-colour { clip-path: inset(0 calc(100% - var(--w) * 100%) 0 0); }
+html.motion .m-screen .m-edge { display: block; left: calc(var(--w) * 100%); width: 3px; background: var(--yellow); opacity: calc(var(--w) * (1 - var(--w)) * 60); }
+html.motion .m-film { display: block; object-fit: cover; opacity: var(--v); }
+html.motion .m-fig figcaption { opacity: var(--s1); }
 
 /* ───────── Channel 2: Shunlu. A road from Irvine to LAX; the rider is picked up, both sides agreed. */
 .shunlu .world {
@@ -261,6 +319,7 @@
   .movie .world { grid-template-columns: minmax(0, 1fr); padding-right: var(--pad); }
   .m-fig { order: -1; }
   .m-chat { max-width: 560px; }
+  html.motion .movie .world { align-content: center; }
   .g-row { padding: 0 var(--pad); }
   .g-h { position: static; grid-column: 1 / -1; width: auto; padding: 16px 18px; }
 }
@@ -274,6 +333,8 @@
   .m-ask { font-size: 16px; }
   .m-steps { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 4px 12px; }
   .m-steps li { font-size: 14px; }
+  html.motion .movie .world { padding-top: calc(4vh + 12px); padding-bottom: calc(4vh + 12px); }
+  html.motion .movie .ident { padding: 11vh var(--pad) 13vh; }
 
   .shunlu .world { gap: 28px; padding: 40px var(--pad) 56px; }
   .s-han { font-size: 70vw; top: 22%; }
@@ -309,4 +370,14 @@
   .out .world { padding: 48px var(--pad) 64px; }
   .out .globe-container { margin-top: 6px; }
   @media (scripting: none) { .out .globe-container { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+}
+
+/* Short screens in motion: channel 1's seven steps take two columns and its scene keeps close to the bars. */
+@media (max-height: 640px) {
+  html.motion .m-steps { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 4px 12px; }
+  html.motion .movie .world { padding-top: calc(8vh + 6px); padding-bottom: calc(8vh + 6px); }
+  @media (max-width: 760px) {
+    html.motion .movie .world { gap: 14px; padding-top: calc(4vh + 4px); padding-bottom: calc(4vh + 4px); }
+    html.motion .m-chat { gap: 8px; }
+  }
 }
