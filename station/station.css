@@ -184,6 +184,16 @@ html.motion .stage { position: sticky; top: 0; height: 100vh; height: 100svh; ov
 }
 .ident h2 [lang] { font-family: var(--han); font-weight: 600; letter-spacing: 0; }
 .ident .st { font: 600 clamp(16px, 1.5vw, 22px)/1.3 var(--text); max-width: 22em; }
+/* Motion on: each take opens on the channel's ident filling the stage, which lifts off the scene (k).
+   Focus inside the scene lifts it at once, so a Tab never lands under it. */
+html.motion .ch { --k: clamp(0, calc((var(--p, 0) - .025) / .085), 1); }
+html.motion .ch .ident {
+  position: absolute; inset: 0; z-index: 2;
+  grid-template-rows: 1fr auto; padding: 9vh var(--pad) 15vh;
+  transform: translateY(calc(var(--k) * -101%));
+}
+html.motion .ch .ident .n { font-size: min(50vh, 32vw); }
+html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%); }
 
 /* ───────── Channel 0: the test card. Seven bars, one per channel; the name across them; a black strip below. */
 .card .stage { height: 100vh; height: 100svh; overflow: hidden; overflow: clip; background: #000; }
@@ -491,6 +501,7 @@ html.motion .stage { position: sticky; top: 0; height: 100vh; height: 100svh; ov
   }
   .ident { padding: 64px var(--pad) 32px; gap: 18px; }
   .ident h2 { font-stretch: 100%; }
+  html.motion .ch .ident { padding: 11vh var(--pad) 13vh; }
 
   /* Bands 1 to 3, the name, bands 4 to 7, then the strip. */
   .card { --nh: calc(17vw * .82 + 22px); }

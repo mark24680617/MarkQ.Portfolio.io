@@ -38,13 +38,12 @@
 .m-empty, .m-stage, .m-film, .m-edge, .m-ask i { display: none; }
 .m-talk, .m-out { display: contents; }
 
-/* Channel 1 in motion, drawn from the section's --p. The ident lifts (k); scene-movie.js types the brief;
-   the quote and its Yes come up (q, y); each step ticks at its own --at; the frame fills stage by stage
-   with the product's own pictures, storyboard, cast and keyframes (s1 to s3), then the film wipes in (w)
-   and plays (v). Last, the chat gives way to the product card (e out, f in), in the same place, so the
-   column keeps its height and nothing moves. */
+/* Channel 1 in motion, drawn from the section's --p. Once the shared ident has lifted (station.css),
+   scene-movie.js types the brief; the quote and its Yes come up (q, y); each step ticks at its own --at;
+   the frame fills stage by stage with the product's own pictures, storyboard, cast and keyframes (s1 to
+   s3), then the film wipes in (w) and plays (v). Last, the chat gives way to the product card (e out,
+   f in), in the same place, so the column keeps its height and nothing moves. */
 html.motion .movie {
-  --k: clamp(0, calc((var(--p, 0) - .025) / .085), 1);
   --q: clamp(0, calc((var(--p, 0) - .22) / .06), 1);
   --y: clamp(0, calc((var(--p, 0) - .29) / .04), 1);
   --s1: clamp(0, calc((var(--p, 0) - .34) / .04), 1);
@@ -55,15 +54,6 @@ html.motion .movie {
   --e: clamp(0, calc((var(--p, 0) - .73) / .04), 1);
   --f: clamp(0, calc((var(--p, 0) - .77) / .04), 1);
 }
-/* The take ends on channel 1's yellow: the ident fills the stage, then lifts off the scene. */
-html.motion .movie .ident {
-  position: absolute; inset: 0; z-index: 2;
-  grid-template-rows: 1fr auto; padding: 9vh var(--pad) 15vh;
-  transform: translateY(calc(var(--k) * -101%));
-}
-html.motion .movie .ident .n { font-size: min(50vh, 32vw); }
-/* Focus in the scene lifts the ident at once, so a Tab from the heading never lands under it. */
-html.motion .movie:has(.world :focus-visible) .ident { transform: translateY(-101%); }
 /* The letterbox bars stay; on a short screen the scene may meet them, so it is drawn over them. */
 html.motion .movie .world { padding-top: calc(8vh + 16px); padding-bottom: calc(8vh + 16px); }
 html.motion .movie :is(.m-chat, .m-fig) { z-index: 1; }
@@ -334,7 +324,6 @@ html.motion .m-fig figcaption { opacity: var(--s1); }
   .m-steps { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 4px 12px; }
   .m-steps li { font-size: 14px; }
   html.motion .movie .world { padding-top: calc(4vh + 12px); padding-bottom: calc(4vh + 12px); }
-  html.motion .movie .ident { padding: 11vh var(--pad) 13vh; }
 
   .shunlu .world { gap: 28px; padding: 40px var(--pad) 56px; }
   .s-han { font-size: 70vw; top: 22%; }

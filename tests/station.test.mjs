@@ -566,3 +566,14 @@ test('every url() in the two stylesheets points to a file in the repo', () => {
   }
   assert.ok(checked > 0, 'no url() found in the two stylesheets');
 });
+
+test('the lifting ident is one shared motion rule in station.css, not a channel\'s own', () => {
+  const sheet = (f) => readFileSync(ROOT + f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const station = sheet('station/station.css');
+  assert.match(station, /html\.motion \.ch \{[^}]*--k:/, 'station.css lacks --k on every channel');
+  assert.match(station, /html\.motion \.ch \.ident \{[^}]*position: absolute[^}]*transform: translateY\(calc\(var\(--k\)/,
+    'station.css lacks the full-stage ident that lifts with --k');
+  assert.match(station, /html\.motion \.ch:has\(\.world :focus-visible\) \.ident/, 'station.css lacks the focus rule');
+  assert.doesNotMatch(sheet('station/channels.css'), /\.ident \{[^}]*(transform|position)|--k:/,
+    'channels.css moves an ident or sets --k itself');
+});
