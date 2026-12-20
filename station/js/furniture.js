@@ -15,30 +15,50 @@ const $ = (id) => document.getElementById(id);
 const railLink = (n) => document.querySelector(`nav.rail a[data-go="${n}"]`);
 const isSeam = (n, prev) => (n === 0 && prev === 1) || (n === 1 && prev === 0);
 
-// The Next bumper. `showNext(n, labelKey)` names channel n with the string `labelKey`; 0 hides it.
-// Task 16 calls it with 'next.cut' while a cut plays.
-let nextN = 0, nextKey = 'next';
+// The Next bumper has two owners. By default the furniture's own rule decides: channels 1 to 6, progress
+// over 0.88, label `next` (see `nextChannel`). An outside owner, Task 16's player, calls
+// `showNext(n, labelKey)` to show channel n with the string `labelKey` (or hide the bumper with n = 0);
+// that call TAKES the bumper, and the own rule stays off until `releaseNext()` gives it back and the own
+// rule decides again at once. With motion off the bumper is hidden, whoever holds it. Both may be called on
+// every frame: nothing touches the DOM while the number and the label key are unchanged.
+let held = false, wantN = 0, wantKey = 'next', shown = { n: 0, key: '' };
+
 export function showNext(n, labelKey = 'next') {
-  nextN = n;
-  nextKey = labelKey;
-  paintNext();
+  held = true;
+  wantN = n;
+  wantKey = labelKey;
+  paintNext(false);
 }
 
-function paintNext() {
+export function releaseNext() {
+  held = false;
+  refreshNext();
+}
+
+function refreshNext() {
+  if (held) return;
+  wantN = nextChannel(state.channel, progressOf(state.channel));
+  wantKey = 'next';
+  paintNext(false);
+}
+
+// Writes the bumper. `force` repaints the texts even when nothing else changed (a language change).
+function paintNext(force) {
+  const n = state.motion ? wantN : 0;
+  if (!force && n === shown.n && (!n || wantKey === shown.key)) return;
+  shown = { n, key: wantKey };
   const el = $('next');
-  el.hidden = !nextN;
-  if (!nextN) return;
-  const link = railLink(nextN);
-  el.dataset.go = nextN;
+  el.hidden = !n;
+  if (!n) return;
+  const link = railLink(n);
+  el.dataset.go = n;
   el.href = link.getAttribute('href');
   el.style.setProperty('--c', link.style.getPropertyValue('--c'));
   el.style.setProperty('--ink', link.style.getPropertyValue('--ink'));
-  el.children[0].textContent = nextN;
-  el.children[1].textContent = s(nextKey);
-  el.children[2].textContent = channelName(nextN);
+  el.children[0].textContent = n;
+  el.children[1].textContent = s(wantKey);
+  el.children[2].textContent = channelName(n);
 }
-
-const refreshNext = () => showNext(state.motion ? nextChannel(state.channel, progressOf(state.channel)) : 0);
 
 // The subtitle track and the rail's marker.
 function paintChannel(n) {
@@ -130,7 +150,6 @@ function sound() {
     if (!next) return;
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     ac.resume();
-    hiss();
   });
   return () => { if (ac && btn.getAttribute('aria-pressed') === 'true') hiss(); };
 }
@@ -215,10 +234,10 @@ export function initFurniture() {
     if (state.motion) flash();
   });
   on('progress', (n) => { if (n === state.channel) refreshNext(); });
-  on('motion', (isOn) => { setClock(isOn); refreshNext(); });
+  on('motion', (isOn) => { setClock(isOn); refreshNext(); paintNext(false); });
   document.addEventListener('langchange', () => {
     paintChannel(state.channel);
     setTab(state.channel, true);
-    paintNext();
+    paintNext(true);
   });
 }
