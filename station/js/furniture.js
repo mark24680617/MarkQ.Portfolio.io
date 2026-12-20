@@ -1,0 +1,224 @@
+// The station's furniture: the parts that follow the current channel everywhere. The subtitle, the rail
+// marker, the Next bumper, the tab's title and icon, the Pacific-time clock, the number keys, the optional
+// static sound and burst, and the Channels list.
+import { jump, progressOf } from './driver.js';
+import { state, on, emit } from './state.js';
+import { s, channelName } from './strings.js';
+
+// Degrees of the hour, minute and second hands for a clock showing h:m:sec.
+export const handAngles = (h, m, sec) => [(h % 12) * 30 + m / 2, m * 6 + sec / 10, sec * 6];
+
+// The furniture's own bumper rule: channel n at progress p is nearly over, so name channel n + 1. Else 0.
+export const nextChannel = (n, p) => (n >= 1 && n <= 6 && p > 0.88 ? n + 1 : 0);
+
+const $ = (id) => document.getElementById(id);
+const railLink = (n) => document.querySelector(`nav.rail a[data-go="${n}"]`);
+const isSeam = (n, prev) => (n === 0 && prev === 1) || (n === 1 && prev === 0);
+
+// The Next bumper. `showNext(n, labelKey)` names channel n with the string `labelKey`; 0 hides it.
+// Task 16 calls it with 'next.cut' while a cut plays.
+let nextN = 0, nextKey = 'next';
+export function showNext(n, labelKey = 'next') {
+  nextN = n;
+  nextKey = labelKey;
+  paintNext();
+}
+
+function paintNext() {
+  const el = $('next');
+  el.hidden = !nextN;
+  if (!nextN) return;
+  const link = railLink(nextN);
+  el.dataset.go = nextN;
+  el.href = link.getAttribute('href');
+  el.style.setProperty('--c', link.style.getPropertyValue('--c'));
+  el.style.setProperty('--ink', link.style.getPropertyValue('--ink'));
+  el.children[0].textContent = nextN;
+  el.children[1].textContent = s(nextKey);
+  el.children[2].textContent = channelName(nextN);
+}
+
+const refreshNext = () => showNext(state.motion ? nextChannel(state.channel, progressOf(state.channel)) : 0);
+
+// The subtitle track and the rail's marker.
+function paintChannel(n) {
+  const sub = $('sub');
+  sub.textContent = n ? s(`sub.${n}`) : '';
+  sub.hidden = !n;
+  document.querySelectorAll('nav.rail a').forEach((a) => {
+    if (Number(a.dataset.go) === n) a.setAttribute('aria-current', 'true');
+    else a.removeAttribute('aria-current');
+  });
+}
+
+// The tab: "3 CocktailSteps, Mark Qiu" and the channel's number on its colour, or the page's own title
+// and the static test card. The engine rewrites the title on each language change, so on channel 0 the
+// title is already the right one; `home` keeps it for when the visitor comes back to channel 0.
+function tab() {
+  let home = document.title;
+  const icon = document.querySelector('link[rel="icon"]');
+  const still = icon.getAttribute('href');
+  const stillType = icon.type;
+  return (n, reread) => {
+    if (reread) home = document.title;
+    document.title = n ? s('title.ch', { n, name: channelName(n) }) : home;
+    if (!n) {
+      icon.type = stillType;
+      icon.href = still;
+      return;
+    }
+    const c = document.createElement('canvas');
+    c.width = c.height = 32;
+    const x = c.getContext('2d');
+    const link = railLink(n);
+    x.fillStyle = link.style.getPropertyValue('--c');
+    x.fillRect(0, 0, 32, 32);
+    x.fillStyle = link.style.getPropertyValue('--ink');
+    x.font = '900 25px "Arial Black", sans-serif';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillText(n, 16, 18);
+    icon.type = 'image/png';
+    icon.href = c.toDataURL();
+  };
+}
+
+// Pacific time, as text and as the three hands of the wall clock. Runs only while motion is on.
+function clock() {
+  const text = $('clock');
+  const hands = ['hh', 'hm', 'hs'].map($);
+  const fmt = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+  });
+  let timer = 0;
+  // Each tick schedules the next one for the start of the next second, so the text never lags the clock.
+  const tick = () => {
+    const now = fmt.format(new Date());
+    const [h, m, sec] = now.split(':').map(Number);
+    text.textContent = now;
+    handAngles(h, m, sec).forEach((deg, k) => hands[k].setAttribute('transform', `rotate(${deg} 50 50)`));
+    timer = setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+  };
+  return (running) => {
+    document.querySelector('p.clock').hidden = !running;
+    clearTimeout(timer);
+    if (running) tick();
+  };
+}
+
+// Short static for a channel change. The AudioContext is made on the button's click, never before.
+function sound() {
+  const btn = $('snd');
+  let ac = null;
+  const hiss = () => {
+    const len = Math.floor(ac.sampleRate * 0.2);
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ac.createBufferSource(), band = ac.createBiquadFilter(), gain = ac.createGain();
+    src.buffer = buf;
+    band.type = 'bandpass';
+    band.frequency.value = 2600;
+    band.Q.value = 0.6;
+    gain.gain.value = 0.06;
+    src.connect(band).connect(gain).connect(ac.destination);
+    src.start();
+  };
+  btn.addEventListener('click', () => {
+    const next = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', String(next));
+    if (!next) return;
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    ac.resume();
+    hiss();
+  });
+  return () => { if (ac && btn.getAttribute('aria-pressed') === 'true') hiss(); };
+}
+
+// A third of a second of visual static over the page. Made the first time it is needed.
+function burst() {
+  let box = null, ctx = null, img = null;
+  return () => {
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'burst';
+      box.setAttribute('aria-hidden', 'true');
+      const c = document.createElement('canvas');
+      c.width = 160;
+      c.height = 90;
+      box.append(c);
+      box.addEventListener('animationend', () => box.classList.remove('on'));
+      document.body.append(box);
+      ctx = c.getContext('2d');
+      img = ctx.createImageData(c.width, c.height);
+    }
+    const t0 = performance.now();
+    const noise = () => {
+      for (let i = 0; i < img.data.length; i += 4) {
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = Math.random() * 255;
+        img.data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      if (performance.now() - t0 < 300) requestAnimationFrame(noise);
+    };
+    noise();
+    box.classList.remove('on');
+    void box.offsetWidth;
+    box.classList.add('on');
+  };
+}
+
+function keys() {
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input,dialog')) return;
+    if (/^[0-7]$/.test(e.key)) {
+      const n = Number(e.key);
+      jump(n);
+      history.replaceState(null, '', '#' + document.querySelector(`[data-ch="${n}"]`).id);
+    } else if (/^(Arrow|Page|Home|End)/.test(e.key) || (e.key === ' ' && !e.target.closest('button,a'))) {
+      emit('remote');
+    }
+  });
+}
+
+// #chb opens the list. A choice only has to close the dialog: the link's own click is routed to jump by
+// main.js, and closing first lets the dialog hand focus back before jump moves it to the heading.
+function channelsList() {
+  const dlg = $('chd');
+  $('chb').addEventListener('click', () => dlg.showModal());
+  dlg.addEventListener('click', (e) => {
+    if (e.target.closest('a[data-go]') && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) dlg.close();
+  });
+}
+
+// Wire in main.js before start(). Reads state.channel and state.motion now: a visitor who starts on
+// channel 0, or with motion off, gets no first `channel` or `motion` event.
+export function initFurniture() {
+  const setTab = tab();
+  const setClock = clock();
+  const hiss = sound();
+  const flash = burst();
+
+  $('snd').hidden = false;
+  $('chb').hidden = false;
+  keys();
+  channelsList();
+
+  const channelNow = () => { paintChannel(state.channel); setTab(state.channel, false); refreshNext(); };
+  channelNow();
+  setClock(state.motion);
+
+  on('channel', (n, prev) => {
+    channelNow();
+    if (isSeam(n, prev)) return;
+    hiss();
+    if (state.motion) flash();
+  });
+  on('progress', (n) => { if (n === state.channel) refreshNext(); });
+  on('motion', (isOn) => { setClock(isOn); refreshNext(); });
+  document.addEventListener('langchange', () => {
+    paintChannel(state.channel);
+    setTab(state.channel, true);
+    paintNext();
+  });
+}

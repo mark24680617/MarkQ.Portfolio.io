@@ -383,6 +383,7 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
 .ctl button[aria-pressed="true"]:not(.lang-toggle) { background: #fff; color: #000; }
 @media (hover: hover) { .ctl button:not(.lang-toggle):hover { background: #fff; color: #000; } }
 .ctl .lang-toggle { display: inline-flex; padding: 0; }
+#chb { display: none; }
 .lang-toggle span { padding: 10px 10px; color: #C9C7C0; }
 .lang-toggle span[data-lang="zh"] { font-family: var(--han); font-weight: 600; }
 .lang-toggle span.active { background: #fff; color: #000; }
@@ -418,6 +419,12 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
 }
 .next b { display: grid; place-items: center; width: 38px; height: 38px; background: var(--c, var(--yellow)); color: var(--ink, #000); font: 900 17px/1 var(--display); }
 .next small { font: 700 12px/1 var(--display); font-stretch: 85%; letter-spacing: .03em; color: #C9C7C0; }
+
+/* The burst: static over the page for a third of a second on a channel change. Script makes it. */
+.burst { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; }
+.burst canvas { width: 100%; height: 100%; image-rendering: pixelated; }
+.burst.on { animation: burst .3s steps(5) both; }
+@keyframes burst { 0% { opacity: 1; } 60% { opacity: .9; } 100% { opacity: 0; } }
 
 .tx {
   position: fixed; z-index: 50; right: 18px; bottom: 62px; display: flex; align-items: center; gap: 8px;
@@ -551,6 +558,7 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
   .ctl button { padding: 9px 8px; font-size: 13px; }
   .lang-toggle span { padding: 9px 8px; }
   #snd { display: none; }
+  #chb { display: block; }
   .rail { display: none; }
   .sub { bottom: 12px; padding: 6px 10px; font-size: 14px; }
   .tx { right: 10px; bottom: auto; top: 54px; }
