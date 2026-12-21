@@ -216,12 +216,19 @@ html.motion .c-steps li { --on: clamp(0, calc((var(--p, 0) - var(--at)) * 30), 1
    (the look the scene has on a tall screen) at 900px and over, so the copy column fits between the controls
    and the subtitle at any height from 632px up. */
 @media (min-width: 1001px) {
+  /* --mq is the marquee's size: as large as the stage allows (it is cut by the window's width, by its height,
+     and, in English, by the room the copy column leaves above it), and --pt, the world's top padding, starts
+     below the marquee's letters (--r is where they end, as a share of the size), so no text is drawn on them.
+     The drawing is held to what the stage leaves, and on wide windows the scene stops growing and is centred. */
   html.motion .cock .world {
-    grid-template-columns: minmax(0, 1fr) max(380px, 30.2vw);
-    padding: min(calc(5vh + 14vw), clamp(88px, calc(88px + (100svh - 680px) * .72), 999px)) max(var(--pad), 64px) clamp(72px, calc(72px + (100svh - 680px) * .082), 10vh) 4vw;
+    --mq: min(15vw, 27svh, calc(120px + (100svh - 632px) * .55)); --r: .875;
+    --pt: calc(5vh + var(--mq) * var(--r) + 12px); --pb: clamp(72px, calc(72px + (100svh - 680px) * .082), 10vh);
+    grid-template-columns: minmax(0, 1100px) clamp(380px, 30.2vw, 600px); justify-content: center; gap: min(5vw, 96px);
+    padding: var(--pt) max(var(--pad), 64px) var(--pb) 4vw;
   }
-  html.motion .c-marq { font-size: min(15vw, 27svh); }
-  html.motion .c-marq:lang(zh) { font-size: min(11vw, 20svh); }
+  html.motion .cock .world:lang(zh) { --mq: min(11vw, 20svh); --r: 1.03; }
+  html.motion .c-marq { font-size: var(--mq); }
+  html.motion .c-art { width: min(100%, calc((100svh - var(--pt) - var(--pb)) * 2)); justify-self: center; }
   html.motion .c-art .bot text { font-size: calc(19px + clamp(0px, calc((1100px - 100vw) * .027), 2.5px)); }
   html.motion .c-art .made-s { font-size: calc(18px + clamp(0px, calc((1100px - 100vw) * .035), 3.5px)); }
   html.motion .c-copy h3 { margin-bottom: clamp(10px, calc(10px + (100svh - 680px) * .0545), 22px); font-size: clamp(28px, calc(28px + (100svh - 680px) * .0561), var(--fs-h3)); }
