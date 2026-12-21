@@ -511,14 +511,19 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
     --strip: 178px;
     --fs-body: 16px; --fs-h5: 20px; --fs-h4: 24px; --fs-h3: 29px; --fs-h2: clamp(34px, 10.5vw, 56px);
     --pad: 6vw;
+    /* Three zones a scene keeps clear of, each measured from an edge of the screen. */
+    --keep-top: 60px;   /* the control row: 8 px down, 44 px tall, and 8 px under it */
+    --keep-note: 164px; /* and under that two 44 px rows, 8 px apart, then 8 px: the transport while a cut is on, and the Next bumper */
+    --keep-low: 84px;   /* the subtitle at its tallest (three 18 px lines, 360 wide in English): 12 px up, 64 px tall, and 8 px over it */
   }
   .ident { padding: 64px var(--pad) 32px; gap: 18px; }
   .ident h2 { font-stretch: 100%; }
   html.motion .ch .ident { padding: 11vh var(--pad) 13vh; }
 
-  /* Bands 1 to 3, the name, bands 4 to 7, then the strip. */
+  /* Bands 1 to 3, the name, bands 4 to 7, then the strip. The bands start under the control row, so it covers none
+     of their names; scene-card.js reads --keep-top to start the move from there. */
   .card { --nh: calc(17vw * .82 + 22px); }
-  .bars { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)) var(--nh) repeat(4, minmax(0, 1fr)); }
+  .bars { top: var(--keep-top); display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)) var(--nh) repeat(4, minmax(0, 1fr)); }
   .bar:nth-child(4) { grid-row: 5; }
   .bar:nth-child(5) { grid-row: 6; }
   .bar:nth-child(6) { grid-row: 7; }
@@ -528,7 +533,7 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
   .umd { display: flex; flex-wrap: wrap; gap: 4px; }
   .umd span { font-size: 14px; padding: 6px 8px; }
   .name {
-    top: calc((100% - var(--strip) - var(--nh)) * 3 / 7); height: var(--nh); transform: none;
+    top: calc(var(--keep-top) + (100% - var(--keep-top) - var(--strip) - var(--nh)) * 3 / 7); height: var(--nh); transform: none;
     flex-direction: row; justify-content: center; align-items: center; gap: .25em;
     font-size: 17vw; font-stretch: 105%; line-height: .82;
   }
@@ -538,6 +543,8 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
   .how { display: none; }
   .ask label { padding: 0 6px; font-size: 12px; }
   .ask input { padding: 0 8px; }
+  /* The field keeps 16 px type, under which iOS zooms the page on focus; its hint is smaller, so it fits at 360. */
+  .strip .ask input::placeholder { font-size: 14px; }
   .ask button { padding: 0 10px; }
 
   /* In motion the bands fly into the phone wall: channel 1 across the top, the others in two columns.
@@ -549,7 +556,7 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
   .card.moving .bar :is(b, .umd) { opacity: max(calc(1 - var(--m) * 8), calc((var(--m) - .6) * 3 - var(--t) * 3)); }
   .card.walled .umd span { font-size: 12px; }
   .card.walled .umd > span { padding: 4px 6px; }
-  .card.moving :is(.b1, .pvw) .tally { right: 5px; top: 5px; padding: 4px 5px; font-size: 11px; }
+  .card.moving :is(.b1, .pvw) .tally { right: 5px; top: 5px; padding: 4px 5px; font-size: 12px; }
   .card.moving .wclock { display: none; }
   .card.moving .name { transform: translateY(calc(var(--m) * -100vh)); font-stretch: calc(105% - var(--m) * 55%); }
   .card.moving .mcr { left: 16px; right: 16px; bottom: 40px; }
@@ -558,14 +565,45 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
   .off .note { padding-bottom: 80px; }
   .off li a { padding: 15px 18px; }
 
-  .ctl { right: 10px; top: 10px; gap: 5px; }
-  .ctl button { padding: 9px 8px; font-size: 13px; }
-  .lang-toggle span { padding: 9px 8px; }
+  /* The controls: one row of 44 px targets, 8 px from the top and the right. Each half of the language toggle
+     is 44 px tall too: it runs over the button's border, which shows through the half that is not lit. */
+  .ctl { right: 8px; top: 8px; gap: 4px; }
+  .ctl button { height: 44px; min-width: 44px; padding: 0 7px; font-size: 12px; }
+  .lang-toggle span { display: grid; place-items: center; height: 44px; margin: -1.5px 0; padding: 0 7px; }
   #snd { display: none; }
   #chb { display: block; }
   .rail { display: none; }
-  .sub { bottom: 12px; padding: 6px 10px; font-size: 14px; }
-  .tx { right: 10px; bottom: auto; top: 54px; }
-  .next { left: 10px; top: 100px; bottom: auto; }
-  .od, .chd { padding: 20px 16px 16px; }
+
+  /* The subtitle: bottom centre, as wide as the screen allows, over the cut's 6 px bar. */
+  .sub { bottom: 12px; max-width: calc(100vw - 20px); padding: 5px 10px; font-size: 14px; line-height: 18px; }
+
+  /* The Next bumper and the transport sit under the controls, away from the thumb. Alone, each takes the row
+     just under them; while a cut is on the transport keeps that row and the bumper takes the one below. */
+  .next { left: 8px; top: var(--keep-top); bottom: auto; height: 44px; }
+  .next b { width: 41px; height: 41px; }
+  body:has(#tx:not([hidden])) .next { top: calc(var(--keep-note) - 52px); }
+  /* The transport's buttons run edge to edge over its border, one line between them. */
+  .tx {
+    right: 8px; top: var(--keep-top); bottom: auto; min-height: 44px; max-width: calc(100vw - 16px);
+    gap: 0; padding: 0 0 0 10px; font-size: 14px;
+  }
+  .tx > span { margin-right: 10px; }
+  .tx b { margin: 0 10px 0 0; }
+  .tx b:empty { display: none; }
+  .tx button { flex: none; height: 44px; margin: -1.5px 0; padding: 0 10px; border-width: 1.5px 0 1.5px 1.5px; }
+
+  /* The dialogs: the close button stays in reach while a long answer scrolls, and every target is 44 px tall.
+     Its form is the dialog's top 20 px, and sticks there; the button hangs from it, 12 px down. */
+  .od, .chd { padding: 0 16px 16px; }
+  .od-x {
+    position: sticky; z-index: 1; top: 0; right: auto; display: flex; justify-content: flex-end; align-items: flex-start;
+    height: 20px; margin-right: -4px; padding-top: 12px;
+  }
+  :is(.od-x, .od-chips, .od-quote) button { min-height: 44px; }
+}
+
+/* ───────── Narrow phones (320 wide): the controls draw in to keep one row, and wrap before they would leave the screen. */
+@media (max-width: 340px) {
+  .ctl { left: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .ctl button, .lang-toggle span { padding: 0 5px; }
 }

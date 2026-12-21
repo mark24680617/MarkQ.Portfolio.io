@@ -94,12 +94,15 @@ export function initCard() {
 
   // Sizes changed, or motion turned on or off (measure fires for both): lay the wall out again and redraw.
   // Phone or desktop is the page's own media rule, not the stage width, which leaves out a scrollbar.
-  // A phone's plain card gives the name its own row between bands 3 and 4; the bands start around it.
+  // A phone's plain card starts its bands under the controls (--keep-top) and gives the name its own row between
+  // bands 3 and 4; the bands start around it.
   const measure = () => {
     const phone = narrow.matches;
-    const strip = parseFloat(getComputedStyle(card).getPropertyValue('--strip'));
+    const css = getComputedStyle(card);
+    const strip = parseFloat(css.getPropertyValue('--strip'));
     const nameRow = phone ? parseFloat(getComputedStyle(name).height) : 0;
-    lay = layWall(stage.clientWidth, stage.clientHeight, strip, { phone, nameRow });
+    const head = phone ? parseFloat(css.getPropertyValue('--keep-top')) : 0;
+    lay = layWall(stage.clientWidth, stage.clientHeight, strip, { phone, nameRow, head });
     forget(); // rects read at an older size
     resting = false;
     render(progressOf(0));

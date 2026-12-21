@@ -150,6 +150,22 @@ test("layWall leaves a phone's name row between bands 3 and 4", () => {
   assert.deepEqual(layWall(W, H, strip, { nameRow: 0 }), layWall(W, H, strip));
 });
 
+test("layWall starts a phone's bands under the controls when given a head, and leaves the wall where it was", () => {
+  const W = 360, H = 572, strip = 178, nameRow = 72, head = 60, eps = 1e-9;
+  const { from, wall } = layWall(W, H, strip, { nameRow, head });
+  const bh = (H - head - strip - nameRow) / 7;
+  from.forEach(([x, y, w, h], i) => {
+    assert.equal(x, 0);
+    assert.equal(w, W);
+    assert.ok(Math.abs(h - bh) < eps);
+    assert.ok(Math.abs(y - (head + i * bh + (i > 2 ? nameRow : 0))) < eps, `band ${i + 1} starts at ${y}`);
+  });
+  assert.equal(from[0][1], head);                                                 // band 1 starts at the head
+  assert.ok(Math.abs(from[6][1] + from[6][3] - (H - strip)) < eps);              // and band 7 still ends on the strip
+  assert.deepEqual(wall, layWall(W, H, strip, { nameRow }).wall);
+  assert.deepEqual(layWall(W, H, strip, { nameRow, head: 0 }), layWall(W, H, strip, { nameRow }));
+});
+
 test('each cut adds up to the time it quotes', () => {
   assert.deepEqual(CUTS.map(total), [30, 60, 45, 120]);
   assert.deepEqual(CUTS.map((c) => c.segs.map((s) => s[0])), [[1, 5, 7], [1, 3, 5, 7], [2, 5, 7], [1, 2, 3, 4, 5, 6, 7]]);
@@ -654,6 +670,27 @@ test('every url() in the two stylesheets points to a file in the repo', () => {
     }
   }
   assert.ok(checked > 0, 'no url() found in the two stylesheets');
+});
+
+test('the three zones a phone scene keeps clear of are defined, in px, in a max-width: 760px block of station.css', () => {
+  // The next task fits every scene between --keep-top, --keep-note and --keep-low; a rename or a move out of the
+  // phone block would leave its scenes reading an undefined property.
+  const css = readFileSync(ROOT + 'station/station.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const bodies = [];
+  for (const m of css.matchAll(/@media[^{]*\(max-width:\s*760px\)[^{]*\{/g)) {
+    const start = m.index + m[0].length;
+    let depth = 1, i = start;
+    for (; depth > 0 && i < css.length; i++) {
+      if (css[i] === '{') depth++;
+      else if (css[i] === '}') depth--;
+    }
+    bodies.push(css.slice(start, i - 1));
+  }
+  assert.ok(bodies.length > 0, 'station.css has no max-width: 760px block');
+  for (const name of ['--keep-top', '--keep-note', '--keep-low']) {
+    assert.ok(bodies.some((b) => new RegExp(`(^|[{;\\s])${name}\\s*:\\s*\\d+(\\.\\d+)?px\\s*[;}]`).test(b)),
+      `${name} is not defined in px inside a max-width: 760px block`);
+  }
 });
 
 test('the lifting ident is one shared motion rule in station.css, not a channel\'s own', () => {
