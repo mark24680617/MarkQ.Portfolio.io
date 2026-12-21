@@ -2,8 +2,9 @@
 // the sun's centre. CSS draws the copy and the photo from --p (see channels.css); this module draws the
 // canvas. How far the sun has gathered is a pure function of progress (gatherAt). Time adds only the drift,
 // turn and shimmer of the points, so the frame loop runs only while motion is on and channel 4 is the
-// current channel. With motion off the full sun is drawn once. It writes nothing on the section, so there is
-// nothing to take back; it only reveals the note ("made of 10,000 points") after the first draw.
+// current channel. With motion off the full sun is drawn once. It writes one class on the section, .copy-in,
+// while the copy is in (p 0.3 on, motion on), so the copy takes clicks only once it can be seen; motion off
+// takes it away. It also reveals the note ("made of 10,000 points") after the first draw.
 // Imports nothing that touches the page on load, so node can test the timeline.
 import { clamp, ease } from './maths.js';
 import { state, on } from './state.js';
@@ -16,8 +17,11 @@ const REST = 0;
 
 // 0 until p 0.1, 1 from p 0.6.
 export const gatherAt = (p) => clamp((p - 0.1) / 0.5);
+// The copy fades in from p 0.3 (channels.css); until then a stray click must not reach its link or Details.
+export const copyInAt = (p) => p >= 0.3;
 
 export function initSuns() {
+  const sec = document.getElementById('ten-thousand-suns');
   const cv = document.getElementById('suns');
   const cx = cv.getContext('2d');
   const note = document.querySelector('[data-i18n="suns.note"]');
@@ -81,6 +85,7 @@ export function initSuns() {
   on('progress', (n, v) => {
     if (n !== CHANNEL) return;
     p = v;
+    sec.classList.toggle('copy-in', copyInAt(p));
     // The loop paints the next frame itself; any other moment (channel 5 sliding in over the last of
     // channel 4, say) is painted here, so the picture always matches the progress.
     if (!frame) paint();
@@ -88,7 +93,10 @@ export function initSuns() {
   });
   on('channel', sync);
   on('motion', (isOn) => {
-    if (!isOn) p = 0;
+    if (!isOn) {
+      p = 0;
+      sec.classList.remove('copy-in');
+    }
     sync();
     paint();
   });

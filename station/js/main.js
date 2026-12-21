@@ -10,6 +10,8 @@ import { initCard } from './scene-card.js';
 import { initMovie } from './scene-movie.js';
 import { initShunlu } from './scene-shunlu.js';
 import { initSuns } from './scene-suns.js';
+import { initGuide } from './guide.js';
+import { initInfo } from './info.js';
 import { on } from './state.js';
 import { s } from './strings.js';
 
@@ -54,6 +56,8 @@ initCard();
 initMovie();
 initShunlu();
 initSuns();
+initGuide();
+initInfo();
 initFurniture();
 start();
 // After start(), so the jump is measured in the layout the visitor will see.

@@ -274,6 +274,9 @@ html.motion .u-shot { clip-path: circle(calc(var(--o) * 80vmax) at 50% 44%); }
 html.motion .suns canvas { opacity: calc(1 - var(--o) * .75); }
 html.motion .u-copy { opacity: var(--t); transform: translateY(calc((1 - var(--t)) * 20px)); }
 html.motion .u-copy:has(:focus-visible) { opacity: 1; transform: none; }
+/* Until the copy is in (.copy-in, from p .3, set by scene-suns.js) a stray click must not reach its link or
+   open its Details; a keyboard visitor inside it sees it, so it takes clicks then too. */
+html.motion .suns:not(.copy-in) .u-copy:not(:has(:focus-visible)) { pointer-events: none; }
 /* Two-column windows (1001px and up): the copy's last line, the Details summary, stays above the Next bumper
    (bottom 62px, 38px tall, at the same left edge) whatever the stage's height, from 632px up. */
 @media (min-width: 1001px) {
@@ -298,11 +301,64 @@ html.motion .u-copy:has(:focus-visible) { opacity: 1; transform: none; }
   background: #fff; border: 3px solid #000; box-shadow: 6px 6px 0 #000;
 }
 .g-b .when { align-self: flex-start; padding: 6px 8px; background: #000; color: #fff; font: 700 13px/1 var(--display); font-stretch: 85%; letter-spacing: .02em; }
-.g-b h4 { font: 800 var(--fs-h4)/1.08 var(--display); font-stretch: 110%; overflow-wrap: anywhere; }
+/* A title breaks inside a word only when that word alone is wider than its line. */
+.g-b h4 { font: 800 var(--fs-h4)/1.08 var(--display); font-stretch: 110%; overflow-wrap: break-word; }
 .g-b > p { font-size: 16.5px; line-height: 1.4; }
 .g-b .info { margin-top: auto; }
 .g-b.test { --fg: #fff; --muted: #C9C7C0; background: #000; color: #fff; padding-bottom: 18px; }
 .g-b.test .when { background: #fff; color: #000; }
+
+/* Channel 5 in motion: a programme guide. Each row is one strip, its header then its blocks, that slides left
+   from p .12 to .92 (--g) by its own travel (--over, how far it is wider than the page, written by guide.js),
+   so every block comes on screen and the last one stops 64px from the right edge, clear of the rail. A block
+   reads as a listing: the date tag and its Details control share the first line, then the title, then the
+   sentence; a block is as wide as its words need, up to a cap, so the rows keep few lines and the blocks
+   differ in width as programmes do. Every block in a row is as tall as the row. */
+html.motion .guide { --g: clamp(0, calc((var(--p, 0) - .12) / .8), 1); }
+html.motion .guide .world { grid-template-columns: minmax(0, 1fr); }
+html.motion .g-row {
+  display: flex; align-items: stretch; width: max-content; padding: 0 64px 0 var(--pad);
+  transform: translateX(calc(var(--g) * var(--over, 0) * -1px));
+}
+html.motion .g-h { position: static; flex: none; width: 236px; }
+html.motion .g-b {
+  flex: none; width: max-content; max-width: min(440px, 78vw); min-width: min-content;
+  display: grid; grid-template-columns: auto auto; justify-content: space-between; align-content: start; column-gap: 12px;
+}
+html.motion .g-b > .when { grid-area: 1 / 1; align-self: center; justify-self: start; white-space: nowrap; }
+html.motion .g-b > :is(h4, p) { grid-column: 1 / -1; }
+html.motion .g-b > p { text-wrap: pretty; }
+/* The Details control is 40px tall to hit and takes no more of the first line than the date tag: its box
+   reaches into the block's padding. The test card's colour bars take its place on Cue. */
+html.motion .g-b > .info { grid-area: 1 / 2; align-self: center; justify-self: end; margin: -8px -6px -8px 0; border: 0; }
+html.motion .g-b .info summary { min-height: 40px; padding: 0 6px; gap: 8px; }
+html.motion .g-b .info summary::before { width: 20px; height: 20px; }
+html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end; width: 84px; height: 22px; }
+/* Two-column windows (1001px and up): the three rows fit between the controls and the Next bumper at any
+   stage height from 632px up. Every size follows the stage's height, from a tight set at 680px and under to
+   the roomy one at 900px and over, as clamp(tight, tight + (100svh - 680px) * slope, roomy). On a short stage
+   the blocks may be wider, so their sentences take fewer lines. */
+@media (min-width: 1001px) {
+  html.motion .guide .world {
+    row-gap: clamp(12px, calc(12px + (100svh - 680px) * .091), 32px);
+    padding: clamp(60px, calc(60px + (100svh - 680px) * .1), 82px) 0 clamp(112px, calc(112px + (100svh - 680px) * .1), 134px);
+  }
+  html.motion .g-row { gap: clamp(14px, calc(14px + (100svh - 680px) * .0273), 20px); }
+  html.motion .g-h {
+    width: clamp(184px, calc(184px + (100svh - 680px) * .2364), 236px); padding: clamp(12px, calc(12px + (100svh - 680px) * .0273), 18px);
+    font-size: clamp(24px, calc(24px + (100svh - 680px) * .0455), 34px);
+  }
+  html.motion .g-h:lang(zh) { font-size: clamp(22px, calc(22px + (100svh - 680px) * .0364), 30px); }
+  html.motion .g-b {
+    max-width: clamp(400px, calc(460px - (100svh - 680px) * .2727), 460px);
+    row-gap: clamp(5px, calc(5px + (100svh - 680px) * .0228), 10px);
+    padding: clamp(10px, calc(10px + (100svh - 680px) * .0273), 16px) clamp(14px, calc(14px + (100svh - 680px) * .0273), 20px) clamp(11px, calc(11px + (100svh - 680px) * .0319), 18px);
+  }
+  html.motion .g-b .when { font-size: clamp(12px, calc(12px + (100svh - 680px) * .00455), 13px); padding: 5px 7px; }
+  html.motion .g-b .info summary { font-size: clamp(12px, calc(12px + (100svh - 680px) * .0091), 14px); }
+  html.motion .g-b h4 { font-size: clamp(21px, calc(21px + (100svh - 680px) * .0273), 27px); }
+  html.motion .g-b > p { font-size: clamp(15px, calc(15px + (100svh - 680px) * .00682), 16.5px); }
+}
 
 /* ───────── Channel 6: Outside. The line, the globe with its eight prints, the gallery link. */
 .out .world {
@@ -389,12 +445,41 @@ html.motion .u-copy:has(:focus-visible) { opacity: 1; transform: none; }
 .links { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-underline-offset: 3px; }
 
+/* With motion on (info.js) an open card's body is a panel in the top layer, over the stage: the station's
+   black and white, like its dialogs, on the side of the screen away from the card's Details control (end:
+   the right; start: the left), between the controls and the subtitle, scrolling inside when it is taller.
+   It inherits nothing of the browser's popover look, and takes the pointer whatever its scene's copy does
+   (channel 1's card and channel 4's copy take none until they are in). The name and Close stay at its top. */
+.info-body:popover-open {
+  --fg: #fff; --muted: #C9C7C0; pointer-events: auto;
+  position: fixed; inset: 64px 64px 112px auto; width: min(520px, calc(50vw - 36px)); height: fit-content;
+  max-width: none; max-height: calc(100svh - 176px); margin: auto 0; padding: 0 24px 22px;
+  overflow: auto; overscroll-behavior: contain;
+  background: #000; color: #fff; border: 1.5px solid #fff; box-shadow: 8px 8px 0 rgba(0, 0, 0, .45);
+}
+.info-body:popover-open[data-side="start"] { inset: 64px auto 112px 18px; }
+.info-body:popover-open img { justify-self: start; padding: 6px; background: #fff; } /* the schools' logos are drawn for white */
+.info-top {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin: 0 -24px; padding: 14px 14px 12px 24px; background: #000; border-bottom: 1.5px solid #3A3A3F;
+}
+.info-name { font: 900 clamp(22px, 1.9vw, 28px)/.95 var(--display); font-stretch: 125%; text-transform: uppercase; overflow-wrap: break-word; min-width: 0; }
+.info-x {
+  flex: none; min-width: 44px; min-height: 44px; padding: 0 13px; background: #000; color: #fff; border: 1.5px solid #fff;
+  font: 700 13px/1 var(--display); font-stretch: 85%; letter-spacing: .03em; text-transform: uppercase;
+}
+@media (hover: hover) { .info-x:hover { background: #fff; color: #000; } }
+@media (max-width: 760px) {
+  .info-body:popover-open, .info-body:popover-open[data-side="start"] { inset: 12px; width: auto; max-height: calc(100svh - 24px); }
+}
+
 /* ───────── Chinese: product faces carry no Han glyphs; the system face takes over, set to suit it. */
 :is(.m-fact, .s-copy > p, .c-copy > p, .u-copy > p, .g-b > p, .info-body, .m-steps, .c-steps):lang(zh) { line-height: 1.65; }
 :is(.c-marq, .s-han):lang(zh) { letter-spacing: 0; }
 .c-marq:lang(zh) { font-size: 11vw; }
 .g-h:lang(zh) { font-size: 30px; letter-spacing: .04em; }
-:is(.g-b .when, .info summary, .info-body .lbl):lang(zh) { letter-spacing: .04em; }
+:is(.g-b .when, .info summary, .info-body .lbl, .info-x):lang(zh) { letter-spacing: .04em; }
+.info-name:lang(zh) { font-weight: 700; letter-spacing: 0; line-height: 1.12; }
 
 /* ───────── Tablets: two-column scenes stack where the side column would be too narrow. */
 @media (max-width: 1000px) {

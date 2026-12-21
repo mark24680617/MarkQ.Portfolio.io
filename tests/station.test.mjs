@@ -10,7 +10,9 @@ import { syncVideo } from '../station/js/video.js';
 import { typed } from '../station/js/scene-movie.js';
 import { carAt, agreeAt, riderAt } from '../station/js/scene-shunlu.js';
 import { SUN_POINTS, makePoints } from '../station/js/sunpoints.js';
-import { gatherAt } from '../station/js/scene-suns.js';
+import { gatherAt, copyInAt } from '../station/js/scene-suns.js';
+import { slideAt, travel, revealAt } from '../station/js/guide.js';
+import { dockSide } from '../station/js/info.js';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createContext, runInContext } from 'node:vm';
@@ -285,6 +287,47 @@ test('the sun has ten thousand points, all inside their ranges', () => {
 test('Suns: the sun gathers between p 0.1 and 0.6', () => {
   const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
   near(gatherAt(0), 0); near(gatherAt(0.1), 0); near(gatherAt(0.35), 0.5); near(gatherAt(0.6), 1); near(gatherAt(1), 1);
+});
+test('Suns: the copy is in, and takes clicks, from p 0.3', () => {
+  assert.equal(copyInAt(0), false);
+  assert.equal(copyInAt(0.2999), false);
+  assert.equal(copyInAt(0.3), true);
+  assert.equal(copyInAt(1), true);
+});
+
+test('Guide: the rows slide from p 0.12 to 0.92', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
+  near(slideAt(0), 0); near(slideAt(0.12), 0); near(slideAt(0.52), 0.5); near(slideAt(0.92), 1); near(slideAt(1), 1);
+});
+test("Guide: a row's travel is how far it is wider than the page, never less than 0", () => {
+  assert.equal(travel(3000, 1440), 1560);
+  assert.equal(travel(1200, 1440), 0);
+  assert.equal(travel(1440, 1440), 0);
+});
+test('Guide: a focused block is brought on screen at the nearest progress, from its own row', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
+  // A block spanning 1500 to 1900 px at the start, in a row that travels 1000 px, shown inside 72 to 1376 px.
+  // Already inside at g 0.6 (900 to 1300): nothing moves.
+  assert.equal(revealAt(0.6, 1500, 1900, 1000, 72, 1376), 0.6);
+  // Off to the right at the start: the row moves just far enough for its right edge to meet 1376 (g .524).
+  near(revealAt(0.12, 1500, 1900, 1000, 72, 1376), 0.12 + 0.8 * 0.524);
+  // Before the slide starts (the ident is still lifting) it counts from g 0, too.
+  near(revealAt(0.05, 1500, 1900, 1000, 72, 1376), 0.12 + 0.8 * 0.524);
+  // Off to the left at the end (going back with Shift+Tab): the row moves back until its left edge meets 72.
+  near(revealAt(1, 400, 800, 1000, 72, 1376), 0.12 + 0.8 * 0.328);
+  // The same block from the other row, which travels 2000 px: the target follows that row's travel.
+  near(revealAt(1, 400, 800, 2000, 72, 1376), 0.12 + 0.8 * 0.164);
+  // A row that does not slide moves nothing.
+  assert.equal(revealAt(0.5, 1500, 1900, 0, 72, 1376), 0.5);
+  // A block wider than the room shows its start: its left edge meets 72 (g .428).
+  near(revealAt(0.12, 500, 2000, 1000, 72, 1376), 0.12 + 0.8 * 0.428);
+});
+
+test('Info: the panel docks on the side away from its Details control', () => {
+  assert.equal(dockSide(100, 192, 1440), 'end');
+  assert.equal(dockSide(1100, 1192, 1440), 'start');
+  assert.equal(dockSide(674, 766, 1440), 'end'); // centred at 720: the right side, as for a control on the left
+  assert.equal(dockSide(675, 767, 1440), 'start');
 });
 
 /* ───────── The page: structure every later task styles and scripts ───────── */
