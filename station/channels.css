@@ -403,6 +403,17 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
   .globe-pin { width: 6px; height: 6px; margin: -3px 0 0 -3px; box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px #000; }
 }
 @media (prefers-reduced-motion: reduce) { .polaroid { transition: none; } }
+/* The prints follow the globe. globe.js hangs each print from its place by offsets that were searched against
+   three exact pairs of globe and print size (700 and 96px, 480 and 68px, 320 and 48px); on any other globe
+   prints that keep their size run into each other. From 1001px up the globe is 54vw wide where that is under
+   700px, and the picture is 96/700 of its width (the card is the picture plus 12px across and 28px down), which
+   the model shows to be clean at every globe from 400 to 700px. At 700px it is exactly today's 96px. The
+   caption is never wider than the picture, so a long name takes a second line and the card stays as wide. */
+@media (min-width: 1001px) {
+  .out .world { --gw: min(700px, 54vw); --pic: min(96px, calc(var(--gw) * 96 / 700)); }
+  .polaroid img { width: var(--pic); height: var(--pic); }
+  .polaroid span { max-width: var(--pic); }
+}
 /* With no script there is no globe: the eight prints are laid out as a contact sheet. */
 @media (scripting: none) {
   #globe-canvas { display: none; }
@@ -412,6 +423,25 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
   .polaroid span { max-width: none; padding-top: 7px; font-size: 13px; }
   .polaroid:nth-of-type(odd) { rotate: -2deg; }
   .polaroid:nth-of-type(even) { rotate: 2deg; }
+}
+
+/* Channel 6 in motion: the globe follows the stage, and so do its prints (--gw is the globe's width, and --pic
+   in the rule above follows it). The stage is 100svh tall and the globe's room is what lies between the
+   controls (their bottom is at 50px) and the subtitle (its top is 60px up from the bottom): the sphere is 0.8
+   of the globe, the prints hang up to 47px + 0.027 of the globe above its top (the longest caption on two
+   lines), and 6px of air at each end, so the globe is (100svh - 169px) / 0.827 wide where that is under 700px
+   and 54vw. The block is then centred in that room: the container (centred in the stage) moves down by half
+   of 37px + 0.027 of the globe.
+   Nothing is scaled: the container and the canvas are laid out at the globe's width, which globe.js reads.
+   The right padding keeps the prints' reach off the rail. At 1440px by 900px nothing changes but the caption,
+   12px in the stage. */
+@media (min-width: 1001px) {
+  html.motion .out .world {
+    --gw: min(700px, 54vw, calc((100svh - 169px) / .827));
+    grid-template-columns: minmax(0, 1fr) var(--gw); padding: 0 max(var(--pad), 84px) 0 var(--pad);
+  }
+  html.motion .out .globe-container { width: var(--gw); margin-top: calc(37px + var(--gw) * .027); }
+  html.motion .polaroid span { font-size: 12px; }
 }
 
 /* ───────── Info cards: on the plain page an ordinary expandable section, one per item. */
@@ -495,6 +525,19 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
   .o-copy { margin-bottom: 0; }
   .out .globe-container { order: 2; margin-top: 10px; }
   .out .go { order: 1; }
+  /* In motion the container takes at most 60% of the stage's height, so a finger always has page to grab outside
+     the canvas (it has touch-action: none). Where that makes the globe smaller than its fixed size (700px;
+     480px under 768; 320px under 480) the prints shrink with it, in the fixed size's own proportion and not
+     under 48px; at the fixed size they are exactly today's. --cx keeps the caption's own allowance at 320. */
+  html.motion .out .world {
+    --w0: 700px; --p0: 96px; --r: .137143; --cx: 0px;
+    --gw: min(var(--w0), 60svh); --pic: min(var(--p0), max(48px, calc(var(--gw) * var(--r))));
+  }
+  html.motion .out .globe-container { width: var(--gw); }
+  html.motion .polaroid img { width: var(--pic); height: var(--pic); }
+  html.motion .polaroid span { max-width: calc(var(--pic) + var(--cx)); }
+  @media (max-width: 768px) { html.motion .out .world { --w0: 480px; --p0: 68px; --r: .141667; } }
+  @media (max-width: 480px) { html.motion .out .world { --w0: 320px; --p0: 48px; --r: .15; --cx: 8px; } }
 }
 @media (max-width: 900px) {
   .movie .world { grid-template-columns: minmax(0, 1fr); padding-right: var(--pad); }
