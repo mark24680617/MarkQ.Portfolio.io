@@ -146,9 +146,11 @@ export function initOnDemand() {
     raf = 0;
     if (!cut || cut.mode !== 'playing') return;
     if (Math.abs(scrollY - cut.y) > 4) return pause();
-    // At most 0.1 s a frame: a stalled frame or a tab in the background never jumps the cut ahead. The first
-    // frame's time can be a little earlier than the Yes that started it, hence never less than 0.
-    advance(Math.min(0.1, Math.max(0, (now - last) / 1000)));
+    // At most 1 s a frame. The cap is for a tab in the background, which gets no frames: back on screen, the cut
+    // goes on from where it was, one second later at most, instead of having played while nobody saw it. A slow
+    // frame counts in full, so the cut ends on time by the clock. The first frame's time can be a little earlier
+    // than the Yes that started it, hence never less than 0.
+    advance(Math.min(1, Math.max(0, (now - last) / 1000)));
     last = now;
     if (cut.mode === 'playing') raf = requestAnimationFrame(tick);
   };

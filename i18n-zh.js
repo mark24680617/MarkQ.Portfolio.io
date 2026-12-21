@@ -259,7 +259,7 @@ window.MQ_I18N_ZH = {
   "s.od.nomatch": "这个我还没有现成的节目。最接近的是全部内容。",
   "s.od.still": "动效已暂停，所以不会自动播放。下面是它会经过的几站。",
   "s.od.sec": "{n} 秒",
-  "s.od.2min": "两分钟",
+  "s.od.2min": "2 分钟",
   "s.tx.cut": "你的点播",
   "s.tx.left": "还剩 {t}",
   "s.tx.pause": "暂停",
