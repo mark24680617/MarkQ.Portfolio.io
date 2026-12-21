@@ -665,3 +665,12 @@ test('only keyboard focus holds channel 1\'s card up, never a mouse click', () =
   assert.match(css, /html\.motion \.m-out:has\(:focus-visible\) \{[^}]*opacity: 1/, 'keyboard focus no longer shows the card');
   assert.match(css, /html\.motion \.m-chat:has\(\.m-out :focus-visible\) \.m-talk \{[^}]*opacity: 0/, 'keyboard focus no longer hides the chat');
 });
+
+test('an armed info card\'s body is never drawn until its panel is shown', () => {
+  // .info-body { display: grid } beats the browser's own rule that hides a popover that is not shown, so without
+  // this rule the body is drawn, in the browser's popover look, for the frame between the card opening and its
+  // toggle event. The popover attribute is there only with motion on (info.js), so the plain page is untouched.
+  const css = readFileSync(ROOT + 'station/channels.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /(^|\})\s*\.info-body\[popover\]:not\(:popover-open\) \{ display: none; \}/,
+    'channels.css lacks the rule that hides an armed card\'s body until its panel is shown');
+});

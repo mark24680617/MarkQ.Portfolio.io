@@ -450,6 +450,9 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
    the right; start: the left), between the controls and the subtitle, scrolling inside when it is taller.
    It inherits nothing of the browser's popover look, and takes the pointer whatever its scene's copy does
    (channel 1's card and channel 4's copy take none until they are in). The name and Close stay at its top. */
+/* An armed body that is not shown is never drawn, whatever the timing of the card's toggle event: its own
+   display: grid would otherwise beat the browser's rule that hides a popover that is not shown. */
+.info-body[popover]:not(:popover-open) { display: none; }
 .info-body:popover-open {
   --fg: #fff; --muted: #C9C7C0; pointer-events: auto;
   position: fixed; inset: 64px 64px 112px auto; width: min(520px, calc(50vw - 36px)); height: fit-content;
