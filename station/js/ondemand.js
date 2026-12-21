@@ -252,7 +252,18 @@ export function initOnDemand() {
   // change channel under it).
   on('remote', pause);
   addEventListener('wheel', pause, { passive: true });
-  addEventListener('touchmove', pause, { passive: true });
+  // A finger that moves is a swipe, except on a control (a link, a button, a Details summary): a tap there may
+  // move a few pixels, and its click must find the control as it was, Pause still Pause, the bumper still on
+  // its channel. Such a touch pauses once it has gone further than a tap can (16 px), as a slow swipe does.
+  let from = null;
+  addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    from = e.target.closest('a, button, summary') ? [t.clientX, t.clientY] : null;
+  }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    const t = e.touches[0];
+    if (!from || Math.hypot(t.clientX - from[0], t.clientY - from[1]) > 16) pause();
+  }, { passive: true });
   document.addEventListener('toggle', (e) => { if (e.target.localName === 'details' && e.target.open) pause(); }, true);
 
   // A jump to a channel ends the cut before main.js makes it.
