@@ -12,6 +12,7 @@ import { initShunlu } from './scene-shunlu.js';
 import { initSuns } from './scene-suns.js';
 import { initGuide } from './guide.js';
 import { initInfo } from './info.js';
+import { initOnDemand } from './ondemand.js';
 import { on } from './state.js';
 import { s } from './strings.js';
 
@@ -59,6 +60,8 @@ initSuns();
 initGuide();
 initInfo();
 initFurniture();
+// After initInfo(): an open info card takes Escape before the player does.
+initOnDemand();
 start();
 // After start(), so the jump is measured in the layout the visitor will see.
 goToHash();

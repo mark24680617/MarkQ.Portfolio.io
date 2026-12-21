@@ -4,7 +4,7 @@ import { clamp, ease, mix, progress, activeChannel, motionAllowed, placeOf, plac
 import { fill } from '../station/js/strings.js';
 import { on, emit } from '../station/js/state.js';
 import { layWall } from '../station/js/wall.js';
-import { CUTS, FALLBACK, total, findCut, mmss, seatFraction, locate } from '../station/js/cuts.js';
+import { CUTS, FALLBACK, total, findCut, mmss, seatFraction, locate, nextInCut } from '../station/js/cuts.js';
 import { LEGACY, resolveHash } from '../station/js/anchors.js';
 import { syncVideo } from '../station/js/video.js';
 import { typed } from '../station/js/scene-movie.js';
@@ -172,6 +172,18 @@ test('time helpers', () => {
   assert.deepEqual(locate(CUTS[0], 0), { i: 0, at: 0 });
   assert.deepEqual(locate(CUTS[0], 14), { i: 1, at: 0 });
   assert.deepEqual(locate(CUTS[0], 30), { i: 3, at: 0 });
+});
+test('in a cut the Next bumper names the next channel for the last 3.5 seconds of a segment', () => {
+  const cut = CUTS[0]; // [1, 14], [5, 10], [7, 6]
+  assert.equal(nextInCut(cut, 0), 0);
+  assert.equal(nextInCut(cut, 10.49), 0);
+  assert.equal(nextInCut(cut, 10.5), 5);
+  assert.equal(nextInCut(cut, 13.99), 5);
+  assert.equal(nextInCut(cut, 14), 0); // a boundary belongs to the next segment
+  assert.equal(nextInCut(cut, 20.5), 7);
+  assert.equal(nextInCut(cut, 24), 0); // the last segment has no next one
+  assert.equal(nextInCut(cut, 29.9), 0);
+  assert.equal(nextInCut(cut, 30), 0); // over
 });
 
 test('the brief types from p 0.06 to 0.21, one character at a time in either language', () => {
@@ -673,4 +685,12 @@ test('an armed info card\'s body is never drawn until its panel is shown', () =>
   const css = readFileSync(ROOT + 'station/channels.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.match(css, /(^|\})\s*\.info-body\[popover\]:not\(:popover-open\) \{ display: none; \}/,
     'channels.css lacks the rule that hides an armed card\'s body until its panel is shown');
+});
+
+test('On demand builds no element from a string: the visitor\'s words and every name are written as text', () => {
+  const src = readFileSync(ROOT + 'station/js/ondemand.js', 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
+  for (const sink of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'DOMParser', 'setHTML']) {
+    assert.ok(!src.includes(sink), `ondemand.js uses ${sink}`);
+  }
 });

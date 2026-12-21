@@ -32,3 +32,11 @@ export function locate(cut, used) {
   }
   return { i: cut.segs.length, at: 0 };
 }
+
+// While a cut plays, the Next bumper names the next segment's channel for the last 3.5 seconds of a
+// segment, and nothing (0) otherwise: after the last segment's start there is no next one.
+export function nextInCut(cut, used) {
+  const { i, at } = locate(cut, used);
+  const next = cut.segs[i + 1];
+  return next && at >= cut.segs[i][1] - 3.5 ? next[0] : 0;
+}
