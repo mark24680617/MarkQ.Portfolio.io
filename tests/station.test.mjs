@@ -9,6 +9,8 @@ import { LEGACY, resolveHash } from '../station/js/anchors.js';
 import { syncVideo } from '../station/js/video.js';
 import { typed } from '../station/js/scene-movie.js';
 import { carAt, agreeAt, riderAt } from '../station/js/scene-shunlu.js';
+import { SUN_POINTS, makePoints } from '../station/js/sunpoints.js';
+import { gatherAt } from '../station/js/scene-suns.js';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createContext, runInContext } from 'node:vm';
@@ -268,6 +270,21 @@ test('a refused play() leaves no unhandled rejection', async () => {
     process.off('unhandledRejection', note);
   }
   assert.deepEqual(seen, []);
+});
+
+test('the sun has ten thousand points, all inside their ranges', () => {
+  assert.equal(SUN_POINTS, 10000);
+  let seed = 1; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pts = makePoints(SUN_POINTS, rand);
+  assert.equal(pts.length, 50000);
+  for (let i = 0; i < SUN_POINTS; i++) {
+    assert.ok(pts[i * 5] >= -0.25 && pts[i * 5] <= 1.25);
+    assert.ok(pts[i * 5 + 3] >= 0 && pts[i * 5 + 3] <= 1);
+  }
+});
+test('Suns: the sun gathers between p 0.1 and 0.6', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
+  near(gatherAt(0), 0); near(gatherAt(0.1), 0); near(gatherAt(0.35), 0.5); near(gatherAt(0.6), 1); near(gatherAt(1), 1);
 });
 
 /* ───────── The page: structure every later task styles and scripts ───────── */

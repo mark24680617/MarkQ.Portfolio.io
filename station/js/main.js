@@ -9,6 +9,7 @@ import { initFurniture } from './furniture.js';
 import { initCard } from './scene-card.js';
 import { initMovie } from './scene-movie.js';
 import { initShunlu } from './scene-shunlu.js';
+import { initSuns } from './scene-suns.js';
 import { on } from './state.js';
 import { s } from './strings.js';
 
@@ -52,6 +53,7 @@ wireGo();
 initCard();
 initMovie();
 initShunlu();
+initSuns();
 initFurniture();
 start();
 // After start(), so the jump is measured in the layout the visitor will see.
