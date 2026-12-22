@@ -7,7 +7,7 @@ import { layWall } from '../station/js/wall.js';
 import { CUTS, FALLBACK, total, findCut, mmss, seatFraction, locate, nextInCut } from '../station/js/cuts.js';
 import { LEGACY, resolveHash } from '../station/js/anchors.js';
 import { syncVideo } from '../station/js/video.js';
-import { typed } from '../station/js/scene-movie.js';
+import { typed, cardTakesClicks } from '../station/js/scene-movie.js';
 import { carAt, agreeAt, riderAt } from '../station/js/scene-shunlu.js';
 import { SUN_POINTS, makePoints } from '../station/js/sunpoints.js';
 import { gatherAt, copyInAt } from '../station/js/scene-suns.js';
@@ -248,6 +248,19 @@ test('in a cut the Next bumper names the next channel for the last 3.5 seconds o
   assert.equal(nextInCut(cut, 30), 0); // over
 });
 
+test('channel 1\'s card takes clicks only once it is half shown, on either station', () => {
+  // channels.css fades the card in with --f: the first definition is the laptop's, the second the phone station's.
+  const css = readFileSync(new URL('../station/channels.css', import.meta.url), 'utf8');
+  const fades = [...css.matchAll(/--f: clamp\(0, calc\(\(var\(--p, 0\) - ([.\d]+)\) \/ ([.\d]+)\), 1\);/g)].map((m) => [+m[1], +m[2]]);
+  assert.equal(fades.length, 2);
+  for (const [phone, [from, len]] of [[false, fades[0]], [true, fades[1]]]) {
+    const half = from + len / 2;
+    assert.equal(cardTakesClicks(from, phone), false);
+    assert.equal(cardTakesClicks(half - 0.0005, phone), false, `${phone ? 'phone' : 'laptop'}: under half shown`);
+    assert.equal(cardTakesClicks(half + 0.0005, phone), true, `${phone ? 'phone' : 'laptop'}: half shown`);
+    assert.equal(cardTakesClicks(1, phone), true);
+  }
+});
 test('the brief types from p 0.06 to 0.21, one character at a time in either language', () => {
   const en = 'Make a 30-second film about a shy dragon and a wise old tortoise.';
   assert.equal(typed(en, 0), '');
@@ -827,7 +840,7 @@ test('the phone station is bounded at 1000 px wherever the bound is written: bot
     assert.ok(bounds.includes('max-width: 1000px'), `${sheet} has no max-width: 1000px block`);
     assert.ok(!bounds.includes('max-width: 760px'), `${sheet} still bounds a block at 760px`);
   }
-  for (const script of ['station/js/scene-card.js', 'station/js/guide.js']) {
+  for (const script of ['station/js/scene-card.js', 'station/js/guide.js', 'station/js/scene-movie.js']) {
     const rules = [...strip(script).matchAll(/matchMedia\('([^']*)'\)/g)].map((m) => m[1]).filter((r) => /width/.test(r));
     assert.deepEqual(rules, ['(max-width: 1000px)'], `${script} reads ${rules.join(', ')}`);
   }

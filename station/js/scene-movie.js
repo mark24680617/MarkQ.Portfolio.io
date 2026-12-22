@@ -3,7 +3,7 @@
 // the section's --p. This writes the typed text, the class .made (the card is up, so its link takes clicks),
 // the stage pictures and the poster the first time the scene moves, and starts and stops the clip. With
 // motion off it draws the finished state: the whole sentence, no class, the clip stopped.
-// Imports nothing that touches the page on load, so node can test `typed`.
+// Imports nothing that touches the page on load, so node can test `typed` and `cardTakesClicks`.
 import { clamp } from './maths.js';
 import { state, on } from './state.js';
 import { s } from './strings.js';
@@ -16,6 +16,10 @@ export const typed = (text, p) => {
   return chars.slice(0, Math.round(chars.length * clamp((p - 0.06) / 0.15))).join('');
 };
 
+// Whether the card takes clicks at progress p (the class .made): once it is half shown. channels.css fades it in
+// with --f, from p .77 over .04 on a laptop and from .76 over .03 on the phone station (1000 px wide and under).
+export const cardTakesClicks = (p, phone) => p >= (phone ? 0.775 : 0.79);
+
 export function initMovie() {
   const sec = document.getElementById('make-me-a-movie');
   const box = document.getElementById('typed');
@@ -26,6 +30,7 @@ export function initMovie() {
   const video = sec.querySelector('video');
   // The driver's last progress for channel 1. It resets to 0 when motion turns off, as the driver's does.
   let p = 0, loaded = false;
+  const narrow = matchMedia('(max-width: 1000px)'); // channels.css's own rule
 
   const write = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 
@@ -47,7 +52,7 @@ export function initMovie() {
     const shown = typed(brief, p);
     write(box, shown);
     write(rest, brief.slice(shown.length));
-    sec.classList.toggle('made', p > 0.77);
+    sec.classList.toggle('made', cardTakesClicks(p, narrow.matches));
     syncVideo(video, state.channel === 1 && p > 0.76);
   };
 

@@ -618,11 +618,12 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
      comes, so the two never lie over each other). Below it the chat, in turn: the heading with the brief and the
      quote (in from p .21, as soon as the brief is typed, to .48); the heading with the seven steps, from p .52 to
      .73; then the product card takes the whole text zone, from p .79. The card's link and Details take taps from
-     p .77 (.made); a keyboard visitor inside the card sees it at once. The frame comes a little closer all the
-     way through (it grows from its foot), so no stretch of the scroll leaves the stage still; the caption line,
-     which lives inside the frame, is scaled back about the same point, so it keeps its place inside the side
-     padding. On a window wider than about 444 px the frame would be taller than the band above --keep-note, so it
-     keeps that height (its width is capped) and stands at the top of the stage, its foot still on --keep-note. */
+     p .775, once the card is half shown (.made); a keyboard visitor inside the card sees it at once. The frame
+     comes a little closer all the way through (it grows from its foot), so no stretch of the scroll leaves the
+     stage still; the caption line, which lives inside the frame, is scaled back about the same point, so it keeps
+     its place inside the side padding. On a window wider than about 444 px the frame would be taller than the
+     band above --keep-note, so it keeps that height (its width is capped) and stands at the top of the stage, its
+     foot still on --keep-note. */
   html.motion .movie {
     --e: clamp(0, calc((var(--p, 0) - .73) / .03), 1);
     --f: clamp(0, calc((var(--p, 0) - .76) / .03), 1);
