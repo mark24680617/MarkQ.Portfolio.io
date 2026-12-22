@@ -626,6 +626,12 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
   html.motion .m-steps { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 4px 12px; }
   html.motion .movie .world { padding-top: calc(8vh + 6px); padding-bottom: calc(8vh + 6px); }
 }
+/* Above that, while a cut is on, its Next bumper stands at the foot on the left (62 px up, 40 px tall), where a short
+   window ends the seven steps: the chat is raised by half of each px the stage is short of 720 px (at most 40 px),
+   so the last step ends above the bumper. */
+@media (min-width: 1001px) and (min-height: 641px) {
+  html.motion body:has(#tx:not([hidden])) .m-chat { top: calc(-1 * clamp(0px, calc((720px - 100svh) * .5), 40px)); }
+}
 
 /* ───────── Phones in motion, and windows up to 1000 px wide: channels 1 to 6 inside the zones of station.css. A
    picture or a drawing may run under the furniture (the control row, the bumper, the subtitle); every text and
