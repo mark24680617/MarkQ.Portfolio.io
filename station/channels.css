@@ -526,9 +526,10 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
   .out .globe-container { order: 2; margin-top: 10px; }
   .out .go { order: 1; }
   /* In motion the container takes at most 60% of the stage's height, so a finger always has page to grab outside
-     the canvas (it has touch-action: none). Where that makes the globe smaller than its fixed size (700px;
-     480px under 768; 320px under 480) the prints shrink with it, in the fixed size's own proportion and not
-     under 48px; at the fixed size they are exactly today's. --cx keeps the caption's own allowance at 320. */
+     the canvas (on the canvas a sideways drag turns the globe and a vertical swipe scrolls the page). Where that
+     makes the globe smaller than its fixed size (700px; 480px under 768; 320px under 480) the prints shrink with
+     it, in the fixed size's own proportion and not under 48px; at the fixed size they are exactly today's. --cx
+     keeps the caption's own allowance at 320. */
   html.motion .out .world {
     --w0: 700px; --p0: 96px; --r: .137143; --cx: 0px;
     --gw: min(var(--w0), 60svh); --pic: min(var(--p0), max(48px, calc(var(--gw) * var(--r))));
@@ -595,6 +596,9 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
 
   .out .world { padding: 48px var(--pad) 64px; }
   .out .globe-container { margin-top: 6px; }
+  /* The prints' captions are 12 px on the globe (13 px on the contact sheet), and a two-line name breaks evenly. */
+  .polaroid span { text-wrap: balance; }
+  @media (scripting: enabled) { .polaroid span { font-size: 12px; } }
   @media (scripting: none) { .out .globe-container { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 }
 
@@ -782,4 +786,73 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
   html.motion .u-copy > small { grid-row: 3; }
   html.motion .u-copy > .credits { grid-row: 4; }
   html.motion .u-copy > .info { grid-row: 5; }
+
+  /* Channel 5, the guide. One row has the stage at a time, in the middle of the text zone, in the page's order: its
+     header (--hw wide, narrower than on a wide window), then its blocks, each as wide as the page less its margins
+     and 8 px (440 px at most), so a block read in the middle of the screen, or brought on screen for a keyboard
+     visitor (2 px inside the margins), lies inside them. The row slides left by its own travel (--over) in its own
+     window of the progress, --a to --b; between two rows the one fades out and then the next fades in, in place
+     (fading in from --in, out until --out, each fade --fade long; guide.js writes all of these from rowWindows). A
+     row that is not on the stage is shrunk to nothing as well, so it takes no tap.
+     One speed: guide.js shares the slide out by travel, and the channel is long enough for 1.5 px of slide per px
+     of scroll. The rows travel 3 * (header + 2 * margin - page) + 15 * (block + gap) in all, which takes that over
+     1.5 px of scroll; the slide starts at p .12, once the title card is up, and two changes of 0.2 of a stage and a
+     rest of 0.3 of one at the end come on top, 70svh: the pinned span is (slide + 70svh) / .88. 8 px more keeps the
+     speed under 1.5 when the rows' widths round up. */
+  html.motion .guide {
+    --hw: 128px; --gap: 16px; --bw: min(100vw - 2 * var(--pad) - 8px, 440px);
+    height: calc(100vh + (2 * var(--hw) - 200vw + 4 * var(--pad) + 10 * var(--bw) + 10 * var(--gap) + 70vh + 8px) / .88);
+    height: calc(100svh + (2 * var(--hw) - 200vw + 4 * var(--pad) + 10 * var(--bw) + 10 * var(--gap) + 70svh + 8px) / .88);
+  }
+  html.motion .guide .world {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr); align-items: center; gap: 0;
+    height: 100svh; padding: var(--keep-note) 0 var(--keep-low); container-type: inline-size;
+  }
+  html.motion .g-row {
+    --gr: clamp(0, calc((var(--p, 0) - var(--a, 0)) / (var(--b, 1) - var(--a, 0))), 1);
+    --ro: clamp(0, min(calc((var(--p, 0) - var(--in, -1)) / var(--fade, 1)), calc((var(--out, 2) - var(--p, 0)) / var(--fade, 1))), 1);
+    grid-area: 1 / 1; gap: var(--gap); padding: 0 var(--pad); opacity: var(--ro);
+    transform: translateX(calc(var(--gr) * var(--over, 0) * -1px)) scale(clamp(0, calc((var(--ro) - .05) * 10000), 1));
+  }
+  html.motion .g-h { width: var(--hw); padding: 12px 10px; font-size: 18px; }
+  html.motion .g-h:lang(zh) { font-size: 20px; }
+  html.motion .g-b { width: min(100cqw - 2 * var(--pad) - 8px, 440px); max-width: none; min-width: 0; padding: 12px 14px 14px; row-gap: 8px; }
+  /* A title with a word longer than the block is wide (WorkFlow_Customizer) breaks it, and does not widen the grid. */
+  html.motion .g-b > h4 { min-width: 0; }
+  /* The Details control is 44 px tall; it reaches into the block's padding so the first line stays the date tag's. */
+  html.motion .g-b > .info { margin: -10px -6px -10px 0; }
+  html.motion .g-b .info summary { min-height: 44px; }
+
+  /* Channel 6, Outside (2.2 screens long on a phone, its title card lifting from p .02 to .2: station.css). The
+     globe stands at its fixed size, 320 px with 48 px prints (317 px on a 360 px page), in the middle of the
+     stage between --keep-top and --keep-low: the prints reach up to 29 px above the container (one just turning
+     onto the front included), and 3 px more keeps them clear of the control row's margin; they never reach below
+     the sphere, whose foot is 0.9 of the container down. Under the sphere one place holds the line and then the
+     link, which take turns: the line comes in from p .22 to .3 and goes from .58 to .62; the link comes in from .62
+     to .7 and stays to the end, taking taps from where it starts to show. The line's type follows the stage's
+     height (22 px on a 548 px stage, 29 px from 648 px), so its three lines fit under the sphere. A keyboard
+     visitor on the link sees it at once, and the line gives way to it. */
+  html.motion .out {
+    --ln: clamp(0, calc((var(--p, 0) - .22) / .08), 1);
+    --lo: clamp(0, calc((var(--p, 0) - .58) / .04), 1);
+    --gk: clamp(0, calc((var(--p, 0) - .62) / .08), 1);
+  }
+  html.motion .out:has(.go:focus-visible) { --lo: 1; --gk: 1; }
+  html.motion .out .world {
+    grid-template-rows: auto auto; align-content: center; row-gap: 8px;
+    height: 100svh; padding: calc(var(--keep-top) + 32px) var(--pad) var(--keep-low);
+  }
+  html.motion .out .globe-container { grid-row: 1; margin: 0 auto calc(var(--gw) * -.1); }
+  /* The two sit over the canvas's empty lower corners (the container is painted after them, order 2): z-index 1
+     puts them in front, so a tap on the link reaches it. Each is shrunk to nothing while it is hidden, so there a
+     finger reaches the globe. */
+  html.motion :is(.o-copy, .out .go) { grid-area: 2 / 1; align-self: start; z-index: 1; }
+  html.motion .o-copy {
+    font-size: clamp(22px, calc(22px + (100svh - 548px) * .07), 29px); opacity: calc(var(--ln) - var(--lo));
+    transform: scale(clamp(0, calc((var(--ln) - var(--lo) - .05) * 10000), 1));
+  }
+  html.motion .out .go {
+    opacity: var(--gk);
+    transform: translateY(calc((1 - var(--gk)) * 16px)) scale(clamp(0, calc((var(--gk) - .05) * 10000), 1));
+  }
 }

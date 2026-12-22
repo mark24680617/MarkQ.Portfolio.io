@@ -91,7 +91,9 @@ import createGlobe from 'https://esm.sh/cobe@0.6.3';
     }
   }, { passive: true });
 
-  window.addEventListener('pointerup', function () {
+  // The canvas lets a vertical swipe scroll the page (touch-action: pan-y): the browser then takes the touch and
+  // cancels the pointer, which ends the drag as a lift of the finger would, so the globe turns on by itself.
+  function release() {
     if (pointerDown) {
       phiOffset += dragOffset.phi;
       thetaOffset += dragOffset.theta;
@@ -100,7 +102,9 @@ import createGlobe from 'https://esm.sh/cobe@0.6.3';
     pointerDown = null;
     canvas.style.cursor = 'grab';
     paused = false;
-  }, { passive: true });
+  }
+  window.addEventListener('pointerup', release, { passive: true });
+  window.addEventListener('pointercancel', release, { passive: true });
 
   function projectMarker(lat, lng, currentPhi, currentTheta) {
     var latRad = lat * DEG2RAD;

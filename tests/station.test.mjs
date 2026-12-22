@@ -11,7 +11,7 @@ import { typed } from '../station/js/scene-movie.js';
 import { carAt, agreeAt, riderAt } from '../station/js/scene-shunlu.js';
 import { SUN_POINTS, makePoints } from '../station/js/sunpoints.js';
 import { gatherAt, copyInAt } from '../station/js/scene-suns.js';
-import { slideAt, travel, revealAt } from '../station/js/guide.js';
+import { slideAt, travel, revealAt, rowWindows } from '../station/js/guide.js';
 import { dockSide } from '../station/js/info.js';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -349,6 +349,48 @@ test('Guide: a focused block is brought on screen at the nearest progress, from 
   assert.equal(revealAt(0.5, 1500, 1900, 0, 72, 1376), 0.5);
   // A block wider than the room shows its start: its left edge meets 72 (g .428).
   near(revealAt(0.12, 500, 2000, 1000, 72, 1376), 0.12 + 0.8 * 0.428);
+});
+
+test('Guide on a phone: one row on the stage at a time, in order, each sliding by its own travel at one speed', () => {
+  const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-9, `${what}: ${a} vs ${b}`);
+  // Travels of 1200, 2400 and 800 px, a pinned span of 4000 px of scroll, a stage 640 px tall: the change between two
+  // rows is 0.2 of the stage (128 px, 0.032 of the span) and the rest at the end 0.3 of it (192 px, 0.048).
+  const w = rowWindows([1200, 2400, 800], 4000, 640);
+  assert.equal(w.length, 3);
+  near(w[0].a, 0.12, 'the first row slides once the title card is up');
+  near(w[2].b, 1 - 0.048, 'the last row stops 0.3 of a stage before the end');
+  near(w[1].a - w[0].b, 0.032, 'the change from row 1 to row 2'); near(w[2].a - w[1].b, 0.032, 'the change from row 2 to row 3');
+  // One speed: each row's share of the slide follows its travel, so every row slides as many px per px of scroll.
+  const speed = w.map((r, i) => [1200, 2400, 800][i] / ((r.b - r.a) * 4000));
+  near(speed[1], speed[0], 'row 2 against row 1'); near(speed[2], speed[0], 'row 3 against row 1');
+  near(speed[0], 4400 / (4000 * (1 - 0.12 - 0.048 - 2 * 0.032)), 'the speed');
+  // Each row is on the stage from halfway through the change before it to halfway through the change after it: the
+  // first from the start, the last to the end, and the second comes in where the first has gone.
+  near(w[0].from, 0, 'row 1 from'); near(w[0].to, w[0].b + 0.016, 'row 1 to');
+  near(w[1].from, w[0].to, 'row 2 from'); near(w[1].to, w[1].b + 0.016, 'row 2 to');
+  near(w[2].from, w[1].to, 'row 3 from'); near(w[2].to, 1, 'row 3 to');
+  // Each half of a change, the fade out and the fade in, is 0.1 of a stage of scroll.
+  w.forEach((r, i) => near(r.fade, 0.016, `row ${i + 1} fade`));
+});
+test('Guide on a phone: rows that do not slide share the room evenly', () => {
+  const w = rowWindows([0, 0], 2000, 500);
+  assert.ok(Math.abs((w[0].b - w[0].a) - (w[1].b - w[1].a)) < 1e-9);
+  assert.ok(w[0].b > w[0].a);
+});
+test('Guide on a phone: a focused block is brought on screen inside its own row\'s window', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
+  // Row 2's window is .4 to .7; its block spans 700 to 1000 px at the start of the slide, the row travels 1500 px,
+  // and the room is 20 to 370 px. From the first row (p .2) the page moves into row 2's window, just far enough for
+  // the block's right edge to meet 370 (g .42).
+  near(revealAt(0.2, 700, 1000, 1500, 20, 370, [0.4, 0.7]), 0.4 + 0.3 * 0.42);
+  // From the third row (p .9) it moves back, until the block's left edge meets 20 (g .4533).
+  near(revealAt(0.9, 700, 1000, 1500, 20, 370, [0.4, 0.7]), 0.4 + 0.3 * (680 / 1500));
+  // Inside the window with the block already on screen: nothing moves.
+  near(revealAt(0.4 + 0.3 * 0.44, 700, 1000, 1500, 20, 370, [0.4, 0.7]), 0.4 + 0.3 * 0.44);
+  // A first block that is on screen at the start of its row: from before the row, the start of its window; from
+  // after it, the latest place in the window where the block is still wholly in (its left edge on 20, g .0133).
+  near(revealAt(0.05, 40, 350, 1500, 20, 370, [0.4, 0.7]), 0.4);
+  near(revealAt(0.95, 40, 350, 1500, 20, 370, [0.4, 0.7]), 0.4 + 0.3 * (20 / 1500));
 });
 
 test('Info: the panel docks on the side away from its Details control', () => {

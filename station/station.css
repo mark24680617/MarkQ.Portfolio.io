@@ -521,6 +521,9 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
   /* In motion the title card fills the stage between the zones: the number starts under the control row and
      the name and status end above the subtitle, so all of it lies clear of the furniture. */
   html.motion .ch .ident { padding: var(--keep-top) var(--pad) var(--keep-low); }
+  /* Channel 6 is shorter on a phone, 2.2 screens, and its title card takes longer to lift, from p .02 to .2, so it
+     goes up with the finger and does not pop; its line and link then come in turn (channels.css). */
+  html.motion .out { height: calc(2.2 * 100vh); height: calc(2.2 * 100svh); --k: clamp(0, calc((var(--p, 0) - .02) / .18), 1); }
 
   /* Bands 1 to 3, the name, bands 4 to 7, then the strip. The bands start under the control row, so it covers none
      of their names; scene-card.js reads --keep-top to start the move from there. */
@@ -557,14 +560,20 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
   .card.walled .bar b { width: auto; }
   .card.moving .bar :is(b, .umd) { opacity: max(calc(1 - var(--m) * 8), calc((var(--m) - .6) * 3 - var(--t) * 3)); }
   .card.walled .umd span { font-size: 12px; }
-  .card.walled .umd > span { padding: 4px 6px; }
+  /* A small monitor is 98 x 55 px on a 375 x 548 stage: room for its number and a name on one line, 4 px in from
+     its edges. So the names are set narrow, as a monitor wall's labels are, and the longest, Ten Thousand Suns,
+     takes one line in either language. The class is set while the labels are faded out, so nothing is seen to move. */
+  .card.walled .umd > span { padding: 4px 5px; font-stretch: 62.5%; letter-spacing: .02em; }
+  .card.walled .bar { padding: 4px; }
+  .card.walled .bar b { padding: 2px 5px; }
   .card.moving :is(.b1, .pvw) .tally { right: 5px; top: 5px; padding: 4px 5px; font-size: 12px; }
   .card.moving .wclock { display: none; }
   .card.moving .name { transform: translateY(calc(var(--m) * -100vh)); font-stretch: calc(105% - var(--m) * 55%); }
   .card.moving .mcr { left: 16px; right: 16px; bottom: 40px; }
   .mcr b { font-size: 20px; }
 
-  .off .note { padding-bottom: 80px; }
+  /* At the page's end the last line, the copyright, ends above --keep-low, clear of the subtitle. */
+  .off .note { margin-bottom: var(--keep-low); padding-bottom: 0; }
   .off li a { padding: 15px 18px; }
 
   /* The controls: one row of 44 px targets, 8 px from the top and the right. Each half of the language toggle
