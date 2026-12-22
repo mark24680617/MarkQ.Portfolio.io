@@ -353,7 +353,9 @@ html.motion body:has(#tx:not([hidden])) .ch .ident { padding-bottom: max(15vh, 1
 }
 .card.moving .bar :is(b, .umd) { opacity: calc(1 - var(--t) * 3); }
 .card.moving .still b { color: #fff; mix-blend-mode: difference; }
-/* A monitor reached by keyboard during the take comes back, so focus is never invisible. */
+/* A monitor reached by keyboard during the take comes back, so focus is never invisible. Past the pin the wall
+   scrolls up with the page; focus then brings a monitor in clear of the control row (60 px, as --keep-top). */
+.card.moving .bar { scroll-margin-top: 60px; }
 .card.moving .bar:focus-visible { z-index: 3; }
 .card.moving .bar:focus-visible, .card.moving .bar:focus-visible :is(b, .umd) { opacity: 1; }
 
