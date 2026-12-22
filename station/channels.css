@@ -650,7 +650,8 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
      card's last line says the contact details stay hidden, then (p .5 to .54) that both sides agreed. From p .54
      the rest of the card folds away and that line rises to the top of the text zone, while the map moves so its
      road on to LAX fills the band under the controls, cut off at --keep-note; the heading and the paragraph come
-     in under the line (p .5725), and the paragraph gives way to the link, the credits and Details (p .785 to .8).
+     in under the line (p .5725), and the paragraph gives way to the link, the credits and Details (p .785 to .8),
+     which take taps once they are half shown and the paragraph half gone (--gate, p .7925).
      The card drops in from above, so none of its lines passes below the text zone on the way.
      The labels sit where the card and the furniture leave them room, at a size that stays 12 px or more. While a
      cut is on, the transport takes the row under the controls, so LAX's label waits lower, by the road, and the
@@ -667,7 +668,7 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
     --pr: clamp(0, calc((var(--p, 0) - .55) / .02), 1);
     --cp: clamp(0, calc((var(--p, 0) - .5625) / .01), 1);
     --cl: clamp(0, calc((var(--p, 0) - .785) / .015), 1);
-    --gate: clamp(0, calc((var(--p, 0) - .785) * 10000), 1);
+    --gate: clamp(0, calc((var(--p, 0) - .7925) * 10000), 1);
   }
   html.motion .shunlu:has(.s-copy :focus-visible) { --cb: 1; --pr: 1; --cp: 1; --cl: 1; --gate: 1; }
   html.motion body:has(#tx:not([hidden])) .shunlu { --mt: calc(var(--keep-note) - 52px); }
@@ -714,8 +715,9 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
      the drawing in the shelf shot: as large as the width, and the room above the copy in either shot, allow; the
      glass shot is .78 of it, and stands at most 40 px below the controls, so the band under them is never bare.
      Under the drawing the copy: the heading stays; under it the three steps (to p .55), the paragraph (p .565 to
-     .785), then the link, the credits and Details (from p .8). The channel is 3.6 screens long here, so each part
-     holds for half a screen of scroll or more. A keyboard visitor inside the copy sees the last state at once. */
+     .785), then the link, the credits and Details (from p .8; they take taps once half shown, --gate, p .7925).
+     The channel is 3.6 screens long here, so each part holds for half a screen of scroll or more. A keyboard
+     visitor inside the copy sees the last state at once. */
   html.motion .cock {
     height: calc(3.6 * 100vh); height: calc(3.6 * 100svh);
     --cy: calc(100svh - var(--keep-low) - 250px);
@@ -730,7 +732,7 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
     --cs: clamp(0, calc((var(--p, 0) - .55) / .01), 1);
     --cq: clamp(0, calc((var(--p, 0) - .555) / .01), 1);
     --cl: clamp(0, calc((var(--p, 0) - .785) / .015), 1);
-    --gate: clamp(0, calc((var(--p, 0) - .785) * 10000), 1);
+    --gate: clamp(0, calc((var(--p, 0) - .7925) * 10000), 1);
   }
   html.motion .cock:has(.c-copy :focus-visible) { --ci: 1; --cs: 1; --cq: 1; --cl: 1; --gate: 1; }
   html.motion body:has(#tx:not([hidden])) .cock { --mt: calc(var(--keep-note) - 52px); }
@@ -759,12 +761,13 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
      share the first row of a two-row grid, so the picture takes all the copy leaves, the band under the controls
      included, and the sun opens onto the hall from p .62 as before. The copy stands on --keep-low and comes in
      from above: the heading stays; under it the line about the tour (p .4 to .745), then the link, the note, the
-     credits and Details (from p .775; before that they take no tap). At the channel's 3.4 screens each part holds
-     for half a screen of scroll or more. A keyboard visitor inside the copy sees the last state at once. */
+     credits and Details (in from p .76; they take taps once half shown, --gate, p .7675). At the channel's 3.4
+     screens each part holds for half a screen of scroll or more. A keyboard visitor inside the copy sees the last
+     state at once. */
   html.motion .suns {
     --uq: clamp(0, calc((var(--p, 0) - .745) / .015), 1);
     --ul: clamp(0, calc((var(--p, 0) - .76) / .015), 1);
-    --gate: clamp(0, calc((var(--p, 0) - .76) * 10000), 1);
+    --gate: clamp(0, calc((var(--p, 0) - .7675) * 10000), 1);
   }
   html.motion .suns:has(.u-copy :focus-visible) { --uq: 1; --ul: 1; --gate: 1; }
   html.motion .suns .world { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100svh; padding: 0 0 var(--keep-low); }
