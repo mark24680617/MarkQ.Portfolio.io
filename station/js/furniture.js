@@ -156,7 +156,9 @@ function sound() {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     ac.resume();
   });
-  return () => { if (ac && btn.getAttribute('aria-pressed') === 'true') hiss(); };
+  // Only while the button is shown (station.css takes it away at 1000 px and under), so the sound never plays
+  // where the visitor has no button to stop it; the button keeps its state for when it comes back.
+  return () => { if (ac && btn.getAttribute('aria-pressed') === 'true' && btn.getClientRects().length) hiss(); };
 }
 
 // A third of a second of visual static over the page. Made the first time it is needed.
