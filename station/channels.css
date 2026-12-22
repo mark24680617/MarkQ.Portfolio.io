@@ -804,12 +804,13 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
      One speed: guide.js shares the slide out by travel, and the channel is long enough for 1.5 px of slide per px
      of scroll. The rows travel 3 * (header + 2 * margin - page) + 15 * (block + gap) in all, which takes that over
      1.5 px of scroll; the slide starts at p .12, once the title card is up, and two changes of 0.2 of a stage and a
-     rest of 0.3 of one at the end come on top, 70svh: the pinned span is (slide + 70svh) / .88. 8 px more keeps the
-     speed under 1.5 when the rows' widths round up. */
+     rest of 0.3 of one at the end come on top, 70svh: the pinned span is (slide + 70svh) / .88. 42 px more keeps the
+     speed under 1.5 when the rows' widths round up (8 px) and when a classic scrollbar of up to 17 px takes room in
+     a desktop window, so each of the three rows travels that much further than 100vw allows for (34 px). */
   html.motion .guide {
     --hw: 128px; --gap: 16px; --bw: min(100vw - 2 * var(--pad) - 8px, 440px);
-    height: calc(100vh + (2 * var(--hw) - 200vw + 4 * var(--pad) + 10 * var(--bw) + 10 * var(--gap) + 70vh + 8px) / .88);
-    height: calc(100svh + (2 * var(--hw) - 200vw + 4 * var(--pad) + 10 * var(--bw) + 10 * var(--gap) + 70svh + 8px) / .88);
+    height: calc(100vh + (2 * var(--hw) - 200vw + 4 * var(--pad) + 10 * var(--bw) + 10 * var(--gap) + 70vh + 42px) / .88);
+    height: calc(100svh + (2 * var(--hw) - 200vw + 4 * var(--pad) + 10 * var(--bw) + 10 * var(--gap) + 70svh + 42px) / .88);
   }
   html.motion .guide .world {
     grid-template: minmax(0, 1fr) / minmax(0, 1fr); align-items: center; gap: 0;
