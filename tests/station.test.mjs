@@ -646,7 +646,8 @@ test('fixed chrome is present, and script-dependent controls start hidden', () =
   const inCtl = startTags(PAGE.slice(ctl.end, PAGE.indexOf('</div>', ctl.end)));
   for (const id of ['odb', 'chb', 'snd', 'still']) assert.ok(inCtl.some((t) => t.attrs.id === id), `.ctl lacks #${id}`);
   const toggle = inCtl.find((t) => hasClass(t, 'lang-toggle'));
-  assert.equal(toggle && toggle.attrs['aria-label'], '中文 / Chinese');
+  // Its name holds what it shows (EN 中文, WCAG 2.5.3) and says what pressed means: Chinese is on.
+  assert.equal(toggle && toggle.attrs['aria-label'], 'EN 中文 / Chinese');
   assert.deepEqual(inCtl.filter((t) => own(t.attrs, 'data-lang')).map((t) => t.attrs['data-lang']), ['en', 'zh']);
   assert.deepEqual(TAGS.filter((t) => own(t.attrs, 'data-cut')).map((t) => t.attrs['data-cut']), ['0', '1', '2', '3']);
 });

@@ -218,7 +218,8 @@ const TRANSLATABLE_ATTRS = ['alt', 'title', 'placeholder', 'aria-label'];
 // Attribute values that stay English by policy — the attribute equivalent of
 // ALLOWED above.
 const ATTR_ALLOWED = new Set([
-  '中文 / Chinese', // the toggle's constant aria-label, never translated
+  '中文 / Chinese', // the toggle's constant aria-label, never translated (gallery.html)
+  'EN 中文 / Chinese', // the same on the home page, holding the button's visible text (WCAG 2.5.3)
   'Mark Qiu', // meta[name="author"] — the byline is not translated
 ]);
 
