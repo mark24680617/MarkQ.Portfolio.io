@@ -324,12 +324,13 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
   background: var(--tally); color: #000; font: 700 12px/1 var(--display); font-stretch: 85%; letter-spacing: .03em;
   opacity: calc((var(--m) - .7) * 4 - var(--t) * 4);
 }
-/* Each monitor shows its channel: the pictures the bars preview, and channel 1's clip. */
+/* Each monitor shows its channel: the pictures the bars preview, and channel 1's clip. The pictures are asked
+   for once the first screen has been on screen (.seen), not by a page that loads on a later channel. */
 .card.moving .bar :is(.peek, .mini) { opacity: var(--m); transition: none; }
-.card.moving [data-go="2"] .peek { background-image: url(img/shunlu.webp); }
-.card.moving [data-go="3"] .peek { background-image: url(img/cocktail.webp); }
-.card.moving [data-go="4"] .peek { background-image: url(img/suns.webp); }
-.card.moving [data-go="6"] .peek { background-image: url(img/prints/multnomah.webp); }
+.card.moving.seen [data-go="2"] .peek { background-image: url(img/shunlu.webp); }
+.card.moving.seen [data-go="3"] .peek { background-image: url(img/cocktail.webp); }
+.card.moving.seen [data-go="4"] .peek { background-image: url(img/suns.webp); }
+.card.moving.seen [data-go="6"] .peek { background-image: url(img/prints/multnomah.webp); }
 .card.moving .bar .feed { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 /* A bar that was previewing when the card left rest keeps its picture, and its number keeps the resting
    look until the bar starts to move, so the first scroll changes nothing under the pointer. */

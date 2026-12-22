@@ -1,8 +1,8 @@
 // Channel 0: scrolling turns the seven bars of the test card into a monitor wall, then takes channel 1
 // to air. CSS draws the scene from what this writes: --m (card to wall) and --t (the take) on the card,
-// each bar's own --m and box (--x --y --w --h), the classes .moving and .walled, .pvw, the preview light,
-// and .held and .still on a bar that was hovered or focused when the card left rest. At progress 0, or with
-// motion off, it leaves nothing behind.
+// each bar's own --m and box (--x --y --w --h), the classes .moving, .seen and .walled, .pvw, the preview
+// light, and .held and .still on a bar that was hovered or focused when the card left rest. At progress 0, or
+// with motion off, it leaves nothing behind.
 import { layWall } from './wall.js';
 import { clamp, ease, mix } from './maths.js';
 import { state, on } from './state.js';
@@ -25,7 +25,9 @@ export function initCard() {
   const narrow = matchMedia('(max-width: 1000px)'), hover = matchMedia('(hover: hover)'); // station.css's own rules
   // start: where the bars stood when this move left rest; held: the bar that was hovered or focused then.
   // resting: the card has been drawn at rest since the last measure, so start can be read from the page.
-  let lay, lit = -1, start = null, held = null, resting = false;
+  // seen: the first screen has been on screen. A page that loads on a later channel leaves the card moving at
+  // progress 1, off screen; the wall's pictures (the monitors', and the clip's poster) wait until it is seen.
+  let lay, lit = -1, start = null, held = null, resting = false, seen = false;
 
   const put = (el, r) => r.forEach((v, k) => el.style.setProperty(BOX[k], v.toFixed(1)));
   const drop = (el, props) => props.forEach((k) => el.style.removeProperty(k));
@@ -48,7 +50,7 @@ export function initCard() {
   const rest = () => {
     forget();
     resting = true;
-    card.classList.remove('moving', 'walled');
+    card.classList.remove('moving', 'seen', 'walled');
     drop(card, ['--m', '--t']);
     bars.forEach((b) => drop(b, ['--m', ...BOX]));
     drop(clock, BOX);
@@ -73,7 +75,8 @@ export function initCard() {
     }
     const m = ease((p - 0.02) / 0.3), t = ease((p - 0.7) / 0.27);
     card.classList.add('moving');
-    video.poster ||= video.dataset.poster; // not in the markup, so the first screen requests no picture
+    card.classList.toggle('seen', seen); // station.css gives the monitors their pictures on a .seen card
+    if (seen) video.poster ||= video.dataset.poster; // not in the markup, so the first screen requests no picture
     card.classList.toggle('walled', m > 0.5);
     ask.inert = true;
     card.style.setProperty('--m', m.toFixed(4));
@@ -110,6 +113,13 @@ export function initCard() {
 
   on('progress', (n, p) => { if (n === 0) render(p); });
   on('measure', measure);
+  const look = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    look.disconnect();
+    seen = true;
+    render(progressOf(0));
+  });
+  look.observe(card);
   // The engine translates the rail's names for channels 5 to 7; name the previewed channel again.
   document.addEventListener('langchange', () => {
     const i = lit;
