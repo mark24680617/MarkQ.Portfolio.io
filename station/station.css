@@ -299,8 +299,8 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
 
 /* ───────── Channel 0 in motion: the bars fly into the monitor wall of a master control room, then channel 1
    is taken to air. scene-card.js writes --m (card to wall) and --t (the take) on the card, each bar's own --m
-   and box (--x --y --w --h, in px), the classes .moving, .walled and .pvw (the preview light), and .held and
-   .still on a bar that was hovered or focused when the card left rest. */
+   and box (--x --y --w --h, in px), the classes .moving, .seen (the first screen has been on screen), .walled
+   and .pvw (the preview light), and .held and .still on a bar that was hovered or focused when the card left rest. */
 .tally, .bar .feed { display: none; }
 .card.moving .bars { inset: 0; display: block; }
 .card.moving .bar {
