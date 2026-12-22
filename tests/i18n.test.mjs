@@ -277,3 +277,58 @@ test('no dictionary key is dead', () => {
     assert.ok(used.has(key), `"${key}" is in i18n-zh.js but no HTML uses it`);
   }
 });
+
+// The engine itself, run against a stand-in document: one [data-i18n-html] element (the name) and one
+// [data-i18n] element, each counting the writes it receives.
+function fakeElement(attrs, content) {
+  let html = content;
+  const el = {
+    writes: 0,
+    attrs: { ...attrs },
+    getAttribute: (n) => (Object.prototype.hasOwnProperty.call(el.attrs, n) ? el.attrs[n] : null),
+    setAttribute: (n, v) => { el.attrs[n] = String(v); },
+    get innerHTML() { return html; },
+    set innerHTML(v) { el.writes += 1; html = String(v); },
+    get textContent() { return html.replace(/<[^>]*>/g, ''); },
+    set textContent(v) { el.writes += 1; html = String(v); },
+  };
+  return el;
+}
+
+function runEngine() {
+  const name = fakeElement({ 'data-i18n-html': 'hero.title' }, '<span>Mark</span> <span>Qiu</span>');
+  const line = fakeElement({ 'data-i18n': 'card.onair' }, 'On air');
+  const nodes = { '[data-i18n-html]': [name], '[data-i18n]': [line] };
+  const document = {
+    documentElement: { lang: '' },
+    body: { classList: { toggle() {} } },
+    querySelectorAll: (sel) => nodes[sel] || [],
+    querySelector: () => null,
+    addEventListener() {},
+    dispatchEvent() {},
+  };
+  const { zh, genre } = loadDictionary();
+  const ctx = createContext({
+    window: { MQ_I18N_ZH: zh, MQ_I18N_GENRE: genre },
+    document,
+    location: { search: '', href: 'http://127.0.0.1/' },
+    localStorage: { getItem: () => null, setItem() {} },
+    history: { replaceState() {} },
+    URL, URLSearchParams, CustomEvent,
+  });
+  runInContext(read('i18n.js'), ctx);
+  return { name, line, I18N: ctx.window.I18N, zh, document };
+}
+
+test('an English load leaves markup alone, so the name keeps the elements the parser made; a switch still writes', () => {
+  const { name, line, I18N, zh, document } = runEngine();
+  assert.equal(name.writes, 0, 'the English load rewrote the name, replacing its spans');
+  assert.equal(line.writes, 1, 'plain text is still written on load, as it always was');
+  I18N.set('zh');
+  assert.equal(name.innerHTML, zh['hero.title']);
+  assert.equal(document.documentElement.lang, 'zh-Hans');
+  I18N.set('en');
+  assert.equal(name.innerHTML, '<span>Mark</span> <span>Qiu</span>');
+  assert.equal(name.writes, 2, 'one write each way');
+  assert.equal(document.documentElement.lang, 'en');
+});

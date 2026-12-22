@@ -65,7 +65,10 @@
        they replace already contains inline tags. */
     document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
       var en = english(el, 'html');
-      el.innerHTML = zh ? (lookup(ZH, el.getAttribute('data-i18n-html')) || en) : en;
+      var html = zh ? (lookup(ZH, el.getAttribute('data-i18n-html')) || en) : en;
+      /* Written only when it differs: the same markup written again replaces the elements in it with new ones,
+         and on an English load the name would be painted twice. */
+      if (el.innerHTML !== html) el.innerHTML = html;
     });
 
     document.querySelectorAll('[data-i18n-attr]').forEach(function (el) {
