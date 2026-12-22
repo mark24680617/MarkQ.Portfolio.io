@@ -234,7 +234,7 @@ html.motion body:has(#tx:not([hidden])) .ch .ident { padding-bottom: max(15vh, 1
 @media (hover: hover) {
   .bar:hover { flex-grow: 2.6; }
   .bar:hover :is(.peek, .mini) { opacity: 1; }
-  .bar:hover b { color: #fff; mix-blend-mode: difference; }
+  .bar:hover b { color: #fff; -webkit-text-stroke: .034em #000; paint-order: stroke fill; text-shadow: .035em .035em 0 #000; }
 }
 /* The ring sits above the preview picture: black, white, black, so it reads on any picture or colour.
    The transparent outline is what forced-colours mode shows in its place. */
@@ -244,7 +244,8 @@ html.motion body:has(#tx:not([hidden])) .ch .ident { padding-bottom: max(15vh, 1
   box-shadow: inset 0 0 0 5px #000, inset 0 0 0 9px #fff, inset 0 0 0 12px #000;
 }
 .bar:focus-visible :is(.peek, .mini) { opacity: 1; }
-.bar:focus-visible b { color: #fff; mix-blend-mode: difference; }
+/* Over the preview a number is drawn as the name is, white edged in black, so it reads on any picture or colour. */
+.bar:focus-visible b { color: #fff; -webkit-text-stroke: .034em #000; paint-order: stroke fill; text-shadow: .035em .035em 0 #000; }
 /* Forced colours drop the ring's shadows, and the preview picture covers the outline drawn inside the bar; so in
    that mode the ring keeps its shadows, in the mode's own text and canvas colours. */
 @media (forced-colors: active) {
@@ -357,7 +358,7 @@ html.motion body:has(#tx:not([hidden])) .ch .ident { padding-bottom: max(15vh, 1
   mix-blend-mode: normal;
 }
 .card.moving .bar :is(b, .umd) { opacity: calc(1 - var(--t) * 3); }
-.card.moving .still b { color: #fff; mix-blend-mode: difference; }
+.card.moving .still b { color: #fff; -webkit-text-stroke: .034em #000; paint-order: stroke fill; text-shadow: .035em .035em 0 #000; }
 /* A monitor reached by keyboard during the take comes back, so focus is never invisible. Past the pin the wall
    scrolls up with the page; focus then brings a monitor in clear of the control row (60 px, as --keep-top). */
 .card.moving .bar { scroll-margin-top: 60px; }
