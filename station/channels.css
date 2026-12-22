@@ -858,7 +858,7 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
   html.motion .g-h { width: var(--hw); padding: 12px 10px; font-size: 18px; }
   html.motion .g-h:lang(zh) { font-size: 20px; }
   html.motion .g-b { width: min(100cqw - 2 * var(--pad) - 8px, 440px); max-width: none; min-width: 0; padding: 12px 14px 14px; row-gap: 8px; }
-  /* A title with a word longer than the block is wide (WorkFlow_Customizer) breaks it, and does not widen the grid. */
+  /* A title with a word longer than the block is wide (WorkFlow_Customize) breaks it, and does not widen the grid. */
   html.motion .g-b > h4 { min-width: 0; }
   /* The Details control is 44 px tall; it reaches into the block's padding so the first line stays the date tag's. */
   html.motion .g-b > .info { margin: -10px -6px -10px 0; }
