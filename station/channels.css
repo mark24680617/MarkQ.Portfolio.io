@@ -240,7 +240,7 @@ html.motion .c-steps li { --on: clamp(0, calc((var(--p, 0) - var(--at)) * 30), 1
 }
 /* On a phone the skipped bottle is told apart by its faint fill and dashed outline as well as by its label. */
 @media (max-width: 1000px) {
-  html.motion .c-art .skip path { fill-opacity: calc(var(--on) * .06); }
+  html.motion .c-art .skip path { fill-opacity: calc(var(--on) * .06); stroke-dasharray: 7 6; }
 }
 
 /* ───────── Channel 4: Ten Thousand Suns. The hall, lit; the copy in its lower left. */
@@ -565,13 +565,17 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
 
   .cock .world { gap: 28px; padding: calc(3vh + 18vw) var(--pad) 56px; }
   .c-marq { top: 3vh; }
-  /* At phone width the drawing's own labels would render under 10px, so they go; the skipped bottle reads as skipped
-     by its dashed outline and by its own two labels, kept and set large enough to read (12 px at 360 wide). */
-  .c-art :is(.bot text, .made-s) { display: none; }
-  .c-art .skip path { fill-opacity: .06; stroke-dasharray: 7 6; }
-  .c-art .skip text { display: inline; font-size: 31px; }
-  .c-art .skip text:last-of-type { transform: translateY(12px); }
-  .c-art .made { font-size: 56px; }
+  /* Up to 505 px wide the drawing's own labels would render under 10px (the smallest, 18 of the drawing's 800 units
+     across 88vw, reaches 10 px at 505.05 px wide), so they go; the skipped bottle reads as skipped by its dashed
+     outline and by its own two labels, kept and set large enough to read (12 px at 360 wide). On a wider window the
+     plain page draws the drawing as a laptop does, every label at its own size. */
+  @media (max-width: 505px) {
+    .c-art :is(.bot text, .made-s) { display: none; }
+    .c-art .skip path { fill-opacity: .06; stroke-dasharray: 7 6; }
+    .c-art .skip text { display: inline; font-size: 31px; }
+    .c-art .skip text:last-of-type { transform: translateY(12px); }
+    .c-art .made { font-size: 56px; }
+  }
   .c-copy h3 { margin-bottom: 14px; }
   .c-steps li { font-size: 16px; }
 
