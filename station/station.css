@@ -496,7 +496,8 @@ html.motion body:has(#tx:not([hidden])) .ch .ident { padding-bottom: max(15vh, 1
 .od .ask { grid-template-columns: 1fr auto; margin-bottom: 12px; }
 .od-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .od-talk { display: grid; gap: 12px; margin-bottom: 16px; }
-.od-you { justify-self: end; max-width: 88%; padding: 10px 14px; border-radius: 14px 14px 4px 14px; background: var(--yellow); color: #000; font: 600 17px/1.35 var(--text); }
+/* The visitor's words wrap anywhere, so a long unbroken string (a pasted address) stays inside the dialog. */
+.od-you { justify-self: end; max-width: 88%; min-width: 0; overflow-wrap: anywhere; padding: 10px 14px; border-radius: 14px 14px 4px 14px; background: var(--yellow); color: #000; font: 600 17px/1.35 var(--text); }
 .od-quote { justify-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: #221F26; border: 1px solid #3F3A46; }
 .od-quote button { padding: 10px 18px; border: 0; border-radius: 99px; background: var(--yellow); color: #000; font: 700 16px/1 var(--text); }
 .od-note { font-size: 14px; line-height: 1.4; color: #A9A7A0; }
