@@ -1018,3 +1018,43 @@ test('the globe turns by itself only while motion is on, and never for a visitor
   assert.match(turn[1], /document\.documentElement\.classList\.contains\('motion'\)/, 'the globe turns by itself with motion off');
   assert.match(src, /speed = prefersReduced \? 0 : /, 'the globe has a speed of its own for a visitor who asks for reduced motion');
 });
+
+test("the phone card's name gives way by the stage's height, and under 520 px tall the card grows but its stage does not", () => {
+  // On the phone station the seven bands share what the stage leaves after the control row, the strip and the name's
+  // row. So the name's row (--nh) and size are the smaller of the width's size and the room (--room) the stage's
+  // height (svh) leaves for seven bands of at least 29 px: a status label is 28.1 px tall and a number's 30 px line may
+  // run past its band by half a pixel each way. Under 520 px tall the page is plain and the card grows to 44 px bands,
+  // but the stage keeps the window's height: the driver reads the stage's height as the screen's (driver.js), and a
+  // taller stage would turn motion on in a short window.
+  const css = readFileSync(ROOT + 'station/station.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  // Each block's header and body, at one level of nesting.
+  const blocks = (text) => {
+    const out = [];
+    for (let i = 0, depth = 0, head = 0, open = 0; i < text.length; i++) {
+      if (text[i] === '{' && depth++ === 0) open = i + 1;
+      else if (text[i] === '}' && --depth === 0) { out.push([text.slice(head, open - 1).trim(), text.slice(open, i)]); head = i + 1; }
+    }
+    return out;
+  };
+  const decls = (body) => Object.fromEntries(body.split(';').filter((d) => d.includes(':'))
+    .map((d) => [d.slice(0, d.indexOf(':')).trim(), d.slice(d.indexOf(':') + 1).trim()]));
+  const media = (header) => {
+    const found = blocks(css).filter(([h]) => h === header);
+    assert.equal(found.length, 1, `station.css has ${found.length} "${header}" blocks`);
+    return Object.fromEntries(blocks(found[0][1]).map(([sel, body]) => [sel, decls(body)]));
+  };
+  const phone = media('@media (max-width: 1000px)');
+  const card = phone['.card'], name = phone['.name'], zh = phone['.name:lang(zh)'];
+  assert.match(card['--room'], /^calc\(100svh - var\(--keep-top\) - var\(--strip\) - 7 \* ([\d.]+)px\)$/, "the room does not follow the stage's height less the control row, the strip and seven bands");
+  const floor = parseFloat(card['--room'].match(/7 \* ([\d.]+)px/)[1]);
+  assert.ok(floor >= 29, `a band at its floor, ${floor} px, does not hold its labels`);
+  assert.equal(card['--nh'], 'min(17vw * .82 + 22px, var(--room))', "the name's row is not the smaller of its width's size and the room");
+  assert.equal(name['font-size'], 'min(17vw, (var(--room) - 22px) / .82)', "the English name's size does not follow its row");
+  assert.equal(zh['font-size'], 'min(13vw, var(--room) - 22px)', "the Chinese name's size does not follow its row");
+  const short = media('@media (max-width: 1000px) and (max-height: 519.98px)');
+  for (const [sel, d] of Object.entries(short)) {
+    assert.ok(sel.startsWith('html:not(.motion) '), `${sel} holds while motion is on`);
+    if (sel.includes('.stage')) for (const p of Object.keys(d)) assert.doesNotMatch(p, /height|inset|top|bottom/, `${sel} sets the stage's ${p}, which the driver reads`);
+  }
+  assert.match(short['html:not(.motion) .card'].height, /7 \* 44px/, 'under 520 px tall the bands are not 44 px tall');
+});

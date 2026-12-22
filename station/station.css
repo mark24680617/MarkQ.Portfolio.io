@@ -564,8 +564,12 @@ html.motion body:has(#tx:not([hidden])) .ch .ident { padding-bottom: max(15vh, 1
   html.motion .out { height: calc(2.2 * 100vh); height: calc(2.2 * 100svh); --k: clamp(0, calc((var(--p, 0) - .02) / .18), 1); }
 
   /* Bands 1 to 3, the name, bands 4 to 7, then the strip. The bands start under the control row, so it covers none
-     of their names; scene-card.js reads --keep-top to start the move from there. */
-  .card { --nh: calc(17vw * .82 + 22px); }
+     of their names; scene-card.js reads --keep-top to start the move from there. The name's row (--nh) is its
+     width's size, 17vw at .82 and 11 px over and under, unless the stage is too short for that and seven bands that
+     hold their labels: then the name gives way, as large as the room left (--room) allows. A band 29.25 px tall
+     still holds its labels: a status label is 28.1 px tall, and a number's 30 px line runs past the band by under
+     half a pixel each way, where the bar clips it and the digits leave it empty. */
+  .card { --room: calc(100svh - var(--keep-top) - var(--strip) - 7 * 29.25px); --nh: min(17vw * .82 + 22px, var(--room)); }
   .bars { top: var(--keep-top); display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)) var(--nh) repeat(4, minmax(0, 1fr)); }
   .bar:nth-child(4) { grid-row: 5; }
   .bar:nth-child(5) { grid-row: 6; }
@@ -578,9 +582,9 @@ html.motion body:has(#tx:not([hidden])) .ch .ident { padding-bottom: max(15vh, 1
   .name {
     top: calc(var(--keep-top) + (100% - var(--keep-top) - var(--strip) - var(--nh)) * 3 / 7); height: var(--nh); transform: none;
     flex-direction: row; justify-content: center; align-items: center; gap: .25em;
-    font-size: 17vw; font-stretch: 105%; line-height: .82;
+    font-size: min(17vw, (var(--room) - 22px) / .82); font-stretch: 105%; line-height: .82;
   }
-  .name:lang(zh) { font-size: 13vw; }
+  .name:lang(zh) { font-size: min(13vw, var(--room) - 22px); }
   .strip { grid-template-columns: 1fr; gap: 9px; padding: 14px 16px; align-content: center; }
   .who { font-size: 16px; }
   .how { display: none; }
@@ -649,6 +653,17 @@ html.motion body:has(#tx:not([hidden])) .ch .ident { padding-bottom: max(15vh, 1
     height: 20px; margin-right: -4px; padding-top: 12px;
   }
   :is(.od-x, .od-chips, .od-quote) button { min-height: 44px; }
+}
+
+/* ───────── The phone station under 520 px tall (a phone held sideways, a laptop window zoomed in). The page there is
+   always the plain page (motion needs a stage 520 px tall, maths.js), so the first screen may be taller than the
+   window: each band is 44 px tall, a link's height on the phone station, and the name keeps its width's size. The
+   stage keeps the window's height, which the driver reads as the screen's (driver.js), so the bars, the name and
+   the strip are placed on the card instead, out of the stage's clip. Should the stage round up to 520 and motion
+   come on, the rule lets go. */
+@media (max-width: 1000px) and (max-height: 519.98px) {
+  html:not(.motion) .card { --room: calc(17vw * .82 + 22px); height: calc(var(--keep-top) + 7 * 44px + var(--nh) + var(--strip)); }
+  html:not(.motion) .card .stage { position: static; }
 }
 
 /* ───────── Windows 431 to 1000 px wide (the phone station wider than any phone): the subtitle keeps its place, and
