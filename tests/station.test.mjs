@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clamp, ease, mix, progress, activeChannel, motionAllowed, placeOf, placeTop } from '../station/js/maths.js';
+import { clamp, ease, mix, progress, activeChannel, motionAllowed, placeOf, placeTop, relaidOut } from '../station/js/maths.js';
 import { fill } from '../station/js/strings.js';
 import { on, emit } from '../station/js/state.js';
 import { layWall } from '../station/js/wall.js';
@@ -70,6 +70,18 @@ test('a place survives a change of layout and keeps its place', () => {
   assert.equal(y2, 1550);
   assert.deepEqual(placeOf(y2, tops2, heights2), p);
   assert.equal(placeTop(placeOf(4700, tops, heights), tops, heights), 4700);
+  // The place is put back after any real change of layout, with motion on or off: motion turning on or off,
+  // the stage's height, or the window's width. A phone's toolbar showing or hiding changes none of them.
+  const phone = { motion: false, vh: 844, width: 390 }; // the plain page (paused, or reduced motion)
+  assert.equal(relaidOut(phone, { ...phone }), false);
+  assert.equal(relaidOut(phone, { motion: false, vh: 390, width: 844 }), true); // turned sideways
+  assert.equal(relaidOut(phone, { motion: false, vh: 844, width: 600 }), true); // the plain page reflows with the width
+  assert.equal(relaidOut(phone, { motion: true, vh: 844, width: 390 }), true);
+  const laptop = { motion: true, vh: 900, width: 1440 };
+  assert.equal(relaidOut(laptop, { ...laptop }), false);
+  assert.equal(relaidOut(laptop, { motion: true, vh: 800, width: 1440 }), true);
+  assert.equal(relaidOut(laptop, { motion: true, vh: 900, width: 990 }), true); // channel 6 is shorter on the phone station
+  assert.equal(relaidOut(laptop, { motion: false, vh: 900, width: 1440 }), true);
 });
 test('emit isolates listeners: a throwing one does not stop the next, a late one waits for the next emit', () => {
   const seen = [];

@@ -1,6 +1,6 @@
 // The scroll driver: one scroll listener, each channel's progress, the current channel, and the
 // switch that turns the pinned motion on and off. CSS pins the stages (html.motion); this only measures.
-import { progress, activeChannel, motionAllowed, placeOf, placeTop } from './maths.js';
+import { progress, activeChannel, motionAllowed, placeOf, placeTop, relaidOut } from './maths.js';
 import { state, emit } from './state.js';
 
 const root = document.documentElement;
@@ -90,8 +90,8 @@ function evaluate() {
   const h = screenHeight();
   const on = motionAllowed({ reduced: reduceQuery.matches && !played, vh: h, paused });
   const flipped = on !== state.motion;
-  if (ready && !flipped && h === vh && innerWidth === width) return; // a toolbar, not a new layout
-  const relayout = ready && (flipped || (on && h !== vh));
+  const relayout = ready && relaidOut({ motion: state.motion, vh, width }, { motion: on, vh: h, width: innerWidth });
+  if (ready && !relayout) return; // a toolbar, not a new layout
   if (flipped) {
     state.motion = on;
     root.classList.toggle('motion', on);
