@@ -192,7 +192,20 @@ import createGlobe from 'https://esm.sh/cobe@0.6.3';
     });
 
     canvas.style.opacity = '1';
+    run();
   }
+
+  // Draw only while the canvas is on screen and the tab is visible: cobe asks for every frame otherwise. Paused,
+  // phi stands still, so back on screen the globe turns on from where it was; toggle(true) draws at once.
+  var onScreen = false;
+  function run() {
+    if (globe) globe.toggle(onScreen && !document.hidden);
+  }
+  new IntersectionObserver(function (entries) {
+    onScreen = entries[entries.length - 1].isIntersecting;
+    run();
+  }).observe(canvas);
+  document.addEventListener('visibilitychange', run);
 
   // cobe bakes the sphere's radius in at construction time, so a globe built at
   // one width keeps drawing at that scale after its canvas is resized: the sphere
