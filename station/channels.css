@@ -172,6 +172,9 @@ html.motion .shunlu:not(.agreed) .s-lock .open, html.motion .shunlu.agreed .s-lo
   color: var(--cream); background: radial-gradient(60% 55% at 34% 62%, #2A1608 0%, #0A0507 75%);
 }
 .c-art, .c-copy { position: relative; }
+/* The drawing's frame. On the phone station in motion it is the room the copy leaves above it (below); elsewhere it
+   is no box of its own, and the drawing is the world's grid item. */
+.c-shot { display: contents; }
 .c-marq {
   position: absolute; left: 0; top: 5vh; pointer-events: none; white-space: nowrap;
   font: 500 15vw/1 var(--serif); text-transform: uppercase; color: transparent; -webkit-text-stroke: 1px #6B5330;
@@ -712,7 +715,9 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
      is scanned, each bottle named as the scan lights it (the gin "not tonight"); then (p .43 to .51) the camera
      pulls back and over to the glass for the pour and the cherry, and the shelf fades. The bottles' names go
      first, before they would shrink under 12 px; once the glass is in (p .5) it is named, beside it, low enough
-     that the Next bumper and, while a cut is on, the transport (--mt) leave the name clear. --u is one unit of
+     that the Next bumper and, while a cut is on, the transport (--mt) leave the name clear. The copy stands on
+     --keep-low, as channel 4's does, and the drawing has the room it leaves above it (.c-shot, --cy: its height), so
+     a longer line takes room from the picture and never puts a control under the subtitle. --u is one unit of
      the drawing in the shelf shot: as large as the width, and the room above the copy in either shot, allow; the
      glass shot is .78 of it, and stands at most 40 px below the controls, so the band under them is never bare.
      Under the drawing the copy: the heading stays; under it the three steps (to p .55), the paragraph (p .565 to
@@ -721,7 +726,7 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
      visitor inside the copy sees the last state at once. */
   html.motion .cock {
     height: calc(3.6 * 100vh); height: calc(3.6 * 100svh);
-    --cy: calc(100svh - var(--keep-low) - 250px);
+    --cy: 100cqh;
     --u: min(88vw / 490, (var(--cy) - 20px) / 310, (var(--cy) - var(--keep-top) + 4px) / 212);
     --x0: calc(var(--pad) - var(--u) * 10);
     --y0: calc(var(--cy) - var(--u) * 332 - max(0px, (var(--cy) - var(--keep-top) - var(--u) * 310) / 2));
@@ -737,7 +742,8 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
   }
   html.motion .cock:has(.c-copy :focus-visible) { --ci: 1; --cs: 1; --cq: 1; --cl: 1; --gate: 1; }
   html.motion body:has(#tx:not([hidden])) .cock { --mt: calc(var(--keep-note) - 52px); }
-  html.motion .cock .world { display: block; padding: 0; }
+  html.motion .cock .world { display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: 10px; align-items: stretch; height: 100svh; padding: 0 0 var(--keep-low); }
+  html.motion .c-shot { grid-area: 1 / 1; display: block; position: relative; container-type: size; }
   html.motion .c-art {
     position: absolute; left: var(--x0); top: var(--y0); width: calc(var(--u) * 800); max-width: none; transform-origin: 0 0;
     transform: translate(calc(var(--cam) * (100vw - var(--pad) - var(--x0) - var(--u) * 608.4)), calc(var(--cam) * (var(--y2) - var(--y0) - var(--u) * 76.44))) scale(calc(1 - var(--cam) * .22));
@@ -747,7 +753,7 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
   html.motion .c-art .bot text { font-size: 21px; opacity: calc(var(--on) * (1 - var(--cam) * 8)); transform: none; }
   html.motion .c-art .made { font-size: 44px; text-anchor: end; transform: translate(-115px, 174px); }
   html.motion .c-art .made-s { font-size: 30px; text-anchor: end; transform: translate(-115px, 180px); }
-  html.motion .c-copy { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--cy) + 10px); display: grid; row-gap: 10px; align-content: start; max-width: none; }
+  html.motion .c-copy { grid-area: 2 / 1; display: grid; row-gap: 10px; align-content: start; max-width: none; padding: 0 var(--pad); }
   html.motion .c-copy > * { grid-column: 1; margin: 0; }
   html.motion .c-copy > :is(h3, ol, p) { pointer-events: none; }
   html.motion .c-copy h3 { opacity: var(--ci); }
@@ -923,7 +929,7 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
     transform: translate(calc(var(--cam) * (100vw - var(--side) - var(--x0) - var(--u) * 608.4)), calc(var(--cam) * (var(--y2) - var(--y0) - var(--u) * 76.44))) scale(calc(1 - var(--cam) * .22));
   }
   html.motion .c-art .glass { opacity: var(--cam); }
-  html.motion .c-copy { left: var(--side); right: var(--side); }
+  html.motion .c-copy { padding-inline: var(--side); }
 
   /* Channel 4. The hall fills the stage as on a phone; the copy keeps to the column. */
   html.motion .u-copy { padding-inline: var(--side); }
