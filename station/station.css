@@ -418,6 +418,12 @@ html.motion body:has(#tx:not([hidden])) .ch .ident { padding-bottom: max(15vh, 1
 .lang-toggle span[data-lang="zh"] { font-family: var(--han); font-weight: 600; }
 .lang-toggle span.active { background: #fff; color: #000; }
 @media (hover: hover) { .lang-toggle:hover span:not(.active) { color: #fff; text-decoration: underline; text-underline-offset: 3px; } }
+/* Forced colours paint every button alike, so Sound when on, and the language in use, take the mode's own
+   highlight colours in place of white. */
+@media (forced-colors: active) {
+  .ctl button[aria-pressed="true"]:not(.lang-toggle) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: ButtonText; }
+  .lang-toggle span.active { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
 
 .rail { position: fixed; z-index: 50; right: 18px; top: 50%; transform: translateY(-50%); display: grid; gap: 6px; justify-items: end; }
 .rail a {
