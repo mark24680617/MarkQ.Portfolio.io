@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clamp, ease, mix, progress, activeChannel, motionAllowed, placeOf, placeTop, relaidOut, staticAllowed } from '../station/js/maths.js';
+import { clamp, ease, mix, progress, activeChannel, motionAllowed, placeOf, placeTop, relaidOut, staticAllowed, askShown } from '../station/js/maths.js';
 import { fill } from '../station/js/strings.js';
 import { on, emit } from '../station/js/state.js';
 import { layWall } from '../station/js/wall.js';
@@ -95,6 +95,20 @@ test('static shows at most once in any 400 ms, so rocking across a channel\'s ed
   for (let from = 0; from < 3000; from += 10) {
     assert.ok(shown.filter((t) => t >= from && t < from + 1000).length <= 3, `three flashes at most in the second from ${from} ms`);
   }
+});
+test('the first screen\'s Ask field takes taps while it shows at half or more, and none (out of the Tab order) below', () => {
+  // station.css fades the field with the card's move m as 1 - 3m: half shown at m = 1/6.
+  const css = readFileSync(new URL('../station/station.css', import.meta.url), 'utf8');
+  assert.match(css, /\.card\.moving :is\(\.who, \.strip \.mid\) \{ opacity: calc\(1 - var\(--m\) \* 3\); \}/);
+  assert.equal(askShown(0), true);
+  assert.equal(askShown(0.1), true); // shown at .7
+  assert.equal(askShown(1 / 6), true); // exactly half
+  assert.equal(askShown(0.17), false);
+  assert.equal(askShown(1), false);
+  // scene-card.js makes the field inert exactly when it shows under half.
+  const card = readFileSync(new URL('../station/js/scene-card.js', import.meta.url), 'utf8');
+  assert.match(card, /ask\.inert = !askShown\(m\);/);
+  assert.doesNotMatch(card, /ask\.inert = true/);
 });
 test('emit isolates listeners: a throwing one does not stop the next, a late one waits for the next emit', () => {
   const seen = [];

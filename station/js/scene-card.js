@@ -4,7 +4,7 @@
 // light, and .held and .still on a bar that was hovered or focused when the card left rest. At progress 0, or
 // with motion off, it leaves nothing behind.
 import { layWall } from './wall.js';
-import { clamp, ease, mix } from './maths.js';
+import { clamp, ease, mix, askShown } from './maths.js';
 import { state, on } from './state.js';
 import { progressOf } from './driver.js';
 import { channelName } from './strings.js';
@@ -78,7 +78,7 @@ export function initCard() {
     card.classList.toggle('seen', seen); // station.css gives the monitors their pictures on a .seen card
     if (seen) video.poster ||= video.dataset.poster; // not in the markup, so the first screen requests no picture
     card.classList.toggle('walled', m > 0.5);
-    ask.inert = true;
+    ask.inert = !askShown(m); // while it shows at half or more it takes taps; then none, and it leaves the Tab order
     card.style.setProperty('--m', m.toFixed(4));
     card.style.setProperty('--t', t.toFixed(4));
     bars.forEach((b, i) => {
