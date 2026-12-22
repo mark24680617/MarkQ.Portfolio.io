@@ -13,7 +13,7 @@ A single-page portfolio for myself.
 
 ## Tech
 
-Plain **HTML / CSS / vanilla JavaScript** — no build step. The only libraries are cobe for the globe (loaded from esm.sh by `globe.js`) and Three.js for the gallery. Motion is one scroll listener that writes each channel's progress to a CSS variable. Fonts are self-hosted.
+Plain **HTML / CSS / vanilla JavaScript** — no build step. The only libraries are cobe for the globe (loaded from esm.sh by `globe.js`) and Three.js for the gallery. Motion is one scroll listener that writes each channel's progress to a CSS variable. The home page's fonts are self-hosted.
 
 - `index.html` — the station page: all the markup and all the English copy
 - `station/station.css`, `station/channels.css` — the station's styles: the shared layer, then one rule set per scene
