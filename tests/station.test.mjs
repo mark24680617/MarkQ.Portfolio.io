@@ -705,6 +705,42 @@ test('every src and href on the page points to an existing file', () => {
   }
 });
 
+test('the head carries the link-preview tags, once each, with the title and description the page already has', () => {
+  const head = PAGE.slice(PAGE.indexOf('<head'), PAGE.indexOf('</head>'));
+  const metas = startTags(head).filter((t) => t.tag === 'meta');
+  const valueOf = (key, name) => {
+    const found = metas.filter((m) => m.attrs[key] === name);
+    assert.equal(found.length, 1, `${key}="${name}" should appear once, found ${found.length}`);
+    assert.ok(!own(found[0].attrs, 'data-i18n-attr') && !own(found[0].attrs, 'data-i18n'), `${name} must not be translated by script`);
+    return found[0].attrs.content;
+  };
+  const title = /<title[^>]*>([^<]*)<\/title>/.exec(head)[1];
+  const description = metas.find((m) => m.attrs.name === 'description').attrs.content;
+  assert.equal(valueOf('property', 'og:type'), 'website');
+  assert.equal(valueOf('property', 'og:url'), 'https://markqiu.me/');
+  assert.equal(valueOf('property', 'og:title'), title);
+  assert.equal(valueOf('property', 'og:description'), description);
+  assert.equal(valueOf('property', 'og:image'), 'https://markqiu.me/station/img/share.png');
+  assert.equal(valueOf('property', 'og:image:width'), '1200');
+  assert.equal(valueOf('property', 'og:image:height'), '630');
+  assert.equal(valueOf('name', 'twitter:card'), 'summary_large_image');
+});
+
+test('the share image og:image names is a PNG of the stated size and weighs 250 000 bytes or less', () => {
+  const head = PAGE.slice(PAGE.indexOf('<head'), PAGE.indexOf('</head>'));
+  const prop = (name) => startTags(head).find((t) => t.tag === 'meta' && t.attrs.property === name)?.attrs.content;
+  const url = prop('og:image');
+  assert.ok(url && url.startsWith('https://markqiu.me/'), 'og:image is missing or is not on markqiu.me');
+  const file = ROOT + url.slice('https://markqiu.me/'.length);
+  assert.ok(existsSync(file), `${url} has no file in the repository`);
+  const bytes = readFileSync(file);
+  assert.equal(bytes.subarray(1, 4).toString('latin1'), 'PNG', 'the file is not a PNG');
+  assert.equal(bytes.subarray(12, 16).toString('latin1'), 'IHDR');
+  assert.equal(String(bytes.readUInt32BE(16)), prop('og:image:width'), 'the PNG width differs from og:image:width');
+  assert.equal(String(bytes.readUInt32BE(20)), prop('og:image:height'), 'the PNG height differs from og:image:height');
+  assert.ok(bytes.length <= 250000, `the share image weighs ${bytes.length} bytes`);
+});
+
 test('every url() in the two stylesheets points to a file in the repo', () => {
   let checked = 0;
   for (const sheet of ['station/station.css', 'station/channels.css']) {
