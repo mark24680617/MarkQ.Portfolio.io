@@ -977,6 +977,17 @@ test('the static sound plays only while the Sound button is shown', () => {
   assert.match(player[1], /btn\.getClientRects\(\)\.length/, 'the player does not ask whether the button is shown');
 });
 
+test('a laptop guide row\'s travel is read from where its last block ends, not from the row\'s own box', () => {
+  // A row in motion is a max-content flex strip of blocks capped by max-width. WebKit sizes that strip from its
+  // blocks' widths before the cap, so its box is far wider than its blocks (3664 px for 1836 px of blocks at
+  // 1440x900), and a travel read from the box slides two rows wholly off the page by the channel's end.
+  const src = readFileSync(ROOT + 'station/js/guide.js', 'utf8');
+  const width = src.match(/\n  const width = \(row\) => ([\s\S]*?);\n  const measure/);
+  assert.ok(width, 'guide.js no longer has its row-width reader');
+  assert.doesNotMatch(width[1], /row\.getBoundingClientRect\(\)\.width/, 'a laptop row\'s width is still its own box');
+  assert.match(width[1], /lastElementChild/, 'a laptop row\'s width does not come from its last block');
+});
+
 test('an armed info card\'s body is never drawn until its panel is shown', () => {
   // .info-body { display: grid } beats the browser's own rule that hides a popover that is not shown, so without
   // this rule the body is drawn, in the browser's popover look, for the frame between the card opening and its

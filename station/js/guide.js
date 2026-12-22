@@ -69,8 +69,14 @@ export function initGuide() {
   // Each row's travel, against the page's visible width (a classic scrollbar is not part of it). The row's width
   // is rounded up, not to the nearest pixel as scrollWidth is, so its last block stops a full padding from the edge.
   // On a phone a row off the stage is shrunk to nothing, so its width is read from the layout, not from its box.
-  // There, the rows' windows from their travels and the channel's pinned span.
-  const width = (row) => (phone.matches ? parseFloat(getComputedStyle(row).width) : row.getBoundingClientRect().width);
+  // There, the rows' windows from their travels and the channel's pinned span. On a laptop the row's own box is not
+  // trusted either: WebKit sizes the max-content strip from its blocks' widths before their max-width, so the box is
+  // far wider than the blocks; the width is where its last block ends, plus the row's right padding.
+  const width = (row) => {
+    if (phone.matches) return parseFloat(getComputedStyle(row).width);
+    const left = row.getBoundingClientRect().left, end = row.lastElementChild.getBoundingClientRect().right;
+    return end - left + parseFloat(getComputedStyle(row).paddingRight);
+  };
   const measure = () => {
     const travels = rows.map((row) => travel(Math.ceil(width(row)), page.clientWidth));
     rows.forEach((row, i) => {
