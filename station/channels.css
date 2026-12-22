@@ -619,6 +619,12 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
   @media (scripting: enabled) { .polaroid span { font-size: 12px; } }
   @media (scripting: none) { .out .globe-container { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 }
+/* From 431 to 1000 px wide channels 1 and 2 keep their copy to the column's measure (560 px at most), as channels 3
+   and 4 do, rather than run the window's width. No phone (430 px and under) reaches this rule, and in motion the
+   column already holds the copy to it. */
+@media (min-width: 431px) and (max-width: 1000px) {
+  .m-chat, .s-copy { max-width: 560px; }
+}
 
 /* Short laptop screens in motion: channel 1's seven steps take two columns and its scene keeps close to the bars.
    (A window 1000 px wide and under lays channel 1 out in the phone block below, which sets its own padding.) */
