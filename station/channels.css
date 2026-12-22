@@ -388,7 +388,7 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
 .out .go { grid-column: 1; grid-row: 2; align-self: start; justify-self: start; }
 .out .globe-container { grid-column: 2; grid-row: 1 / span 2; margin: 0 auto; }
 
-/* Ported from style.css (the globe and its prints). globe.js places the prints and adds the pins and stems.
+/* The globe and its prints. globe.js places the prints and adds the pins and stems.
    Changes: captions use the text face at 11px or more and sit below the picture, so they can wrap;
    the pins take globe.js's own marker orange. */
 .globe-container { position: relative; width: 700px; max-width: 100%; aspect-ratio: 1; margin-left: auto; margin-right: auto; overflow: visible; display: block; }
