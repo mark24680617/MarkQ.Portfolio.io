@@ -24,7 +24,8 @@ export function initMovie() {
   const sec = document.getElementById('make-me-a-movie');
   const box = document.getElementById('typed');
   // The untyped rest of the sentence, kept in place but unseen, so the bubble has its final size from the
-  // first letter and no word jumps to the next line as it is typed. A screen reader still hears it whole.
+  // first letter and no word jumps to the next line as it is typed. A screen reader hears neither part: both are
+  // aria-hidden, and a visually hidden copy in the bubble (index.html) reads the whole sentence once.
   const rest = sec.querySelector('.m-rest');
   const pictures = [...sec.querySelectorAll('img[data-src]')];
   const video = sec.querySelector('video');

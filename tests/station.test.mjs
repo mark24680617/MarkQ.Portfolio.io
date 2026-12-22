@@ -951,6 +951,22 @@ test('only keyboard focus holds channel 1\'s card up, never a mouse click', () =
   assert.match(css, /html\.motion \.m-chat:has\(\.m-out :focus-visible\) \.m-talk \{[^}]*opacity: 0/, 'keyboard focus no longer hides the chat');
 });
 
+test('channel 1\'s brief reaches the accessibility tree once and whole, never in pieces as it types', () => {
+  // scene-movie.js splits the sentence between #typed and .m-rest while it types, so a screen reader could hear it in
+  // two parts. Both are hidden from the tree; a visually hidden copy in the same bubble, under the same key, reads it.
+  const bubble = channelHtml(1).match(/<p class="m-ask">([\s\S]*?)<\/p>/);
+  assert.ok(bubble, 'channel 1 has no p.m-ask');
+  const tags = startTags(bubble[1]);
+  const typedSpan = tags.find((t) => t.attrs.id === 'typed'), rest = tags.find((t) => hasClass(t, 'm-rest'));
+  assert.ok(typedSpan && rest, 'the bubble lacks #typed or .m-rest');
+  for (const t of [typedSpan, rest]) assert.equal(t.attrs['aria-hidden'], 'true', `${t.attrs.id ? '#typed' : '.m-rest'} is in the accessibility tree`);
+  const copies = tags.filter((t) => hasClass(t, 'vh'));
+  assert.equal(copies.length, 1, 'the bubble needs one visually hidden copy of the brief');
+  assert.equal(copies[0].attrs['data-i18n'], 's.movie.brief');
+  const text = (src, t) => src.slice(t.end, src.indexOf('<', t.end));
+  assert.equal(text(bubble[1], copies[0]), text(PAGE, TAGS.find((t) => t.attrs['data-s'] === 'movie.brief')));
+});
+
 test('an armed info card\'s body is never drawn until its panel is shown', () => {
   // .info-body { display: grid } beats the browser's own rule that hides a popover that is not shown, so without
   // this rule the body is drawn, in the browser's popover look, for the frame between the card opening and its
