@@ -518,7 +518,9 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
   }
   .ident { padding: 64px var(--pad) 32px; gap: 18px; }
   .ident h2 { font-stretch: 100%; }
-  html.motion .ch .ident { padding: 11vh var(--pad) 13vh; }
+  /* In motion the title card fills the stage between the zones: the number starts under the control row and
+     the name and status end above the subtitle, so all of it lies clear of the furniture. */
+  html.motion .ch .ident { padding: var(--keep-top) var(--pad) var(--keep-low); }
 
   /* Bands 1 to 3, the name, bands 4 to 7, then the strip. The bands start under the control row, so it covers none
      of their names; scene-card.js reads --keep-top to start the move from there. */

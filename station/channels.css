@@ -238,7 +238,7 @@ html.motion .c-steps li { --on: clamp(0, calc((var(--p, 0) - var(--at)) * 30), 1
   html.motion .c-copy .credits { margin-top: clamp(10px, calc(10px + (100svh - 680px) * .0364), 18px); }
   html.motion .c-copy > .info { margin-top: clamp(6px, calc(6px + (100svh - 680px) * .0318), 13px); }
 }
-/* On a phone the labels are hidden, so the skipped bottle is told apart by its faint fill and dashed outline. */
+/* On a phone the skipped bottle is told apart by its faint fill and dashed outline as well as by its label. */
 @media (max-width: 760px) {
   html.motion .c-art .skip path { fill-opacity: calc(var(--on) * .06); }
 }
@@ -569,9 +569,12 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
 
   .cock .world { gap: 28px; padding: calc(3vh + 18vw) var(--pad) 56px; }
   .c-marq { top: 3vh; }
-  /* At phone width the drawing's own labels would render under 10px, so they go; the skipped bottle reads as skipped by its dashed outline. */
+  /* At phone width the drawing's own labels would render under 10px, so they go; the skipped bottle reads as skipped
+     by its dashed outline and by its own two labels, kept and set large enough to read (12 px at 360 wide). */
   .c-art :is(.bot text, .made-s) { display: none; }
   .c-art .skip path { fill-opacity: .06; stroke-dasharray: 7 6; }
+  .c-art .skip text { display: inline; font-size: 31px; }
+  .c-art .skip text:last-of-type { transform: translateY(12px); }
   .c-art .made { font-size: 56px; }
   .c-copy h3 { margin-bottom: 14px; }
   .c-steps li { font-size: 16px; }
@@ -603,4 +606,178 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
     html.motion .movie .world { gap: 14px; padding-top: calc(4vh + 4px); padding-bottom: calc(4vh + 4px); }
     html.motion .m-chat { gap: 8px; }
   }
+}
+
+/* ───────── Phones in motion: channels 1 to 4 on a tall screen, inside the zones of station.css. A picture or a
+   drawing may run under the furniture (the control row, the bumper, the subtitle); every text and control lies
+   in the text zone, from --keep-note down to --keep-low. What does not fit at once is shown in turn, by --p:
+   a part that is not shown is faded out and takes no tap. */
+@media (max-width: 760px) {
+  /* Channel 1. The frame sits at the top, its foot on --keep-note, and under it the caption line says "Nothing
+     filmed yet" until the first pictures come in (p .34), then names the film (the one line goes before the other
+     comes, so the two never lie over each other). Below it the chat, in turn: the heading with the brief and the
+     quote (in from p .21, as soon as the brief is typed, to .48); the heading with the seven steps, from p .52 to
+     .73; then the product card takes the whole text zone, from p .79. The card's link and Details take taps from
+     p .77 (.made); a keyboard visitor inside the card sees it at once. The frame comes a little closer all the
+     way through (it grows from its foot), so no stretch of the scroll leaves the stage still; the caption line,
+     which lives inside the frame, is scaled back about the same point, so it keeps its place inside the side
+     padding. */
+  html.motion .movie {
+    --e: clamp(0, calc((var(--p, 0) - .73) / .03), 1);
+    --f: clamp(0, calc((var(--p, 0) - .76) / .03), 1);
+    --q: clamp(0, calc((var(--p, 0) - .21) / .06), 1);
+    --tk: clamp(0, calc((var(--p, 0) - .48) / .02), 1);
+    --sp: clamp(0, calc((var(--p, 0) - .49) / .03), 1);
+  }
+  html.motion .movie .world { display: grid; align-content: start; gap: 10px; padding: calc(var(--keep-note) - 88vw * 672 / 1600) var(--pad) 0; }
+  html.motion .movie .m-fig { gap: 8px; }
+  html.motion .m-screen { overflow: visible; transform: scale(calc(1 + var(--p, 0) * .05)); transform-origin: 50% 100%; }
+  html.motion .m-empty { inset: calc(100% + 8px) 0 auto; height: auto; padding: 0; place-items: start; text-align: left;
+    opacity: calc(1 - var(--s1) * 2); transform: scale(calc(1 / (1 + var(--p, 0) * .05))); transform-origin: 50% -8px; }
+  html.motion .m-fig figcaption { opacity: calc((var(--s1) * 2 - 1) * (1 - var(--e))); }
+  html.motion .m-chat { position: static; gap: 10px; }
+  html.motion .m-chat h3 { margin-bottom: 0; opacity: calc(1 - var(--e)); }
+  html.motion .m-talk { grid-template-rows: auto auto; }
+  html.motion .m-ask { grid-area: 1 / 1; opacity: calc(1 - var(--tk)); }
+  html.motion .m-quote { grid-area: 2 / 1; opacity: calc(var(--q) * (1 - var(--tk))); }
+  html.motion .m-steps { grid-row: 1 / span 2; grid-column: 1; align-self: start; margin-top: 0; opacity: var(--sp); }
+  html.motion .m-out { position: absolute; grid-area: auto; top: var(--keep-note); left: var(--pad); right: var(--pad); }
+  html.motion .movie:has(.m-out :focus-visible) :is(.m-chat h3, figcaption) { opacity: 0; }
+
+  /* Channel 2. The map leads, as large as the stage leaves above the trip card, which stands on --keep-low; the
+     card's last line says the contact details stay hidden, then (p .5 to .54) that both sides agreed. From p .54
+     the rest of the card folds away and that line rises to the top of the text zone, while the map moves so its
+     road on to LAX fills the band under the controls, cut off at --keep-note; the heading and the paragraph come
+     in under the line (p .5725), and the paragraph gives way to the link, the credits and Details (p .785 to .8).
+     The card drops in from above, so none of its lines passes below the text zone on the way.
+     The labels sit where the card and the furniture leave them room, at a size that stays 12 px or more. While a
+     cut is on, the transport takes the row under the controls, so LAX's label waits lower, by the road, and the
+     road on to LAX comes to rest under the transport (--mt). The channel is 3.8 screens long here, so each part
+     holds for half a screen of scroll or more. A keyboard visitor inside the copy sees the last state at once. */
+  html.motion .shunlu {
+    height: calc(3.8 * 100vh); height: calc(3.8 * 100svh);
+    --cardh: 268px;
+    --mt: var(--keep-top);
+    --mav: calc(100svh - var(--keep-low) - var(--cardh) - 8px - var(--keep-top));
+    --mapw: min(88vw, var(--mav) / .4785);
+    --mtop: calc(var(--keep-top) - var(--mapw) * .085 + (var(--mav) - var(--mapw) * .4785) / 2);
+    --cb: clamp(0, calc((var(--p, 0) - .54) / .015), 1);
+    --pr: clamp(0, calc((var(--p, 0) - .55) / .02), 1);
+    --cp: clamp(0, calc((var(--p, 0) - .5625) / .01), 1);
+    --cl: clamp(0, calc((var(--p, 0) - .785) / .015), 1);
+    --gate: clamp(0, calc((var(--p, 0) - .785) * 10000), 1);
+  }
+  html.motion .shunlu:has(.s-copy :focus-visible) { --cb: 1; --pr: 1; --cp: 1; --cl: 1; --gate: 1; }
+  html.motion body:has(#tx:not([hidden])) .shunlu { --mt: calc(var(--keep-note) - 52px); }
+  html.motion .shunlu .world { display: block; padding: 0; }
+  html.motion .shunlu .s-side { display: contents; }
+  html.motion .s-map {
+    position: absolute; left: calc((100% - var(--mapw)) / 2); top: var(--mtop); width: var(--mapw);
+    transform: translateY(calc(var(--pr) * (var(--mt) + 4px - var(--mtop) - var(--mapw) * .0565)));
+    clip-path: inset(0 0 calc(var(--pr) * (var(--mapw) * .5635 - var(--keep-note) + var(--mt) + 4px)) 0);
+  }
+  html.motion .s-map text { font-size: 46px; }
+  html.motion .s-map .pin:first-of-type text { text-anchor: middle; transform: translate(-10px, -75px); opacity: calc(1 - var(--pr)); }
+  html.motion #s-pick text { text-anchor: end; transform: translate(518px, 74px); }
+  html.motion body:has(#tx:not([hidden])) .s-map .pin:nth-of-type(2) text { transform: translateY(calc((1 - var(--pr)) * 164px)); }
+  html.motion .s-card {
+    transform: translateY(calc((var(--in) - 1) * 44px)) rotate(calc((1 - var(--in)) * 3deg));
+    position: absolute; left: var(--pad); right: var(--pad); bottom: var(--keep-low); height: var(--cardh);
+    grid-template-rows: auto auto auto 1fr; gap: 8px; padding: 12px; background: none; box-shadow: none; isolation: isolate;
+  }
+  html.motion .s-card::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    background: #fff; box-shadow: 0 34px 60px -22px rgba(0, 0, 0, .45); opacity: calc(1 - var(--cb));
+  }
+  html.motion .s-card > :not(.s-lock) { opacity: calc(1 - var(--cb)); }
+  html.motion .s-tog span { padding-block: 9px; }
+  html.motion .s-when { padding-top: 8px; }
+  html.motion .s-lock { align-self: end; height: 56px; transform: translateY(calc(var(--pr) * (var(--keep-note) + var(--keep-low) + 68px - 100svh))); }
+  html.motion .s-lock > span { min-height: 0; height: 100%; }
+  html.motion .s-copy { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--keep-note) + 66px); display: grid; row-gap: 10px; align-content: start; }
+  html.motion .s-copy > * { grid-column: 1; }
+  html.motion .s-copy > :is(h3, p) { margin: 0; pointer-events: none; }
+  html.motion .s-copy h3 { opacity: var(--cp); }
+  html.motion .s-copy > p:not(.credits) { grid-row: 2 / span 3; align-self: start; opacity: calc(var(--cp) * (1 - var(--cl))); }
+  html.motion .s-copy > :is(.go, .credits, .info) { margin: 0; opacity: var(--cl); transform: scale(var(--gate)); }
+  html.motion .s-copy > .go { grid-row: 2; justify-self: start; }
+  html.motion .s-copy > .credits { grid-row: 3; }
+  html.motion .s-copy > .info { grid-row: 4; }
+
+  /* Channel 3. The marquee runs across the top. The drawing is filmed in two shots: close on the shelf while it
+     is scanned, each bottle named as the scan lights it (the gin "not tonight"); then (p .43 to .51) the camera
+     pulls back and over to the glass for the pour and the cherry, and the shelf fades. The bottles' names go
+     first, before they would shrink under 12 px; once the glass is in (p .5) it is named, beside it, low enough
+     that the Next bumper and, while a cut is on, the transport (--mt) leave the name clear. --u is one unit of
+     the drawing in the shelf shot: as large as the width, and the room above the copy in either shot, allow; the
+     glass shot is .78 of it, and stands at most 40 px below the controls, so the band under them is never bare.
+     Under the drawing the copy: the heading stays; under it the three steps (to p .55), the paragraph (p .565 to
+     .785), then the link, the credits and Details (from p .8). The channel is 3.6 screens long here, so each part
+     holds for half a screen of scroll or more. A keyboard visitor inside the copy sees the last state at once. */
+  html.motion .cock {
+    height: calc(3.6 * 100vh); height: calc(3.6 * 100svh);
+    --cy: calc(100svh - var(--keep-low) - 250px);
+    --u: min(88vw / 490, (var(--cy) - 20px) / 310, (var(--cy) - var(--keep-top) + 4px) / 212);
+    --x0: calc(var(--pad) - var(--u) * 10);
+    --y0: calc(var(--cy) - var(--u) * 332 - max(0px, (var(--cy) - var(--keep-top) - var(--u) * 310) / 2));
+    --mt: var(--keep-top);
+    --y2: min(max(var(--keep-top) - 4px + min(40px, max(0px, (var(--cy) - var(--keep-top) + 4px - var(--u) * 212) / 2)), var(--mt) - 4px), var(--cy) - var(--u) * 212);
+    --cam: clamp(0, calc((var(--p, 0) - .43) / .08), 1);
+    --mk: clamp(0, calc((var(--p, 0) - .5) / .03), 1);
+    --ci: clamp(0, calc((var(--p, 0) - .1) / .04), 1);
+    --cs: clamp(0, calc((var(--p, 0) - .55) / .01), 1);
+    --cq: clamp(0, calc((var(--p, 0) - .555) / .01), 1);
+    --cl: clamp(0, calc((var(--p, 0) - .785) / .015), 1);
+    --gate: clamp(0, calc((var(--p, 0) - .785) * 10000), 1);
+  }
+  html.motion .cock:has(.c-copy :focus-visible) { --ci: 1; --cs: 1; --cq: 1; --cl: 1; --gate: 1; }
+  html.motion body:has(#tx:not([hidden])) .cock { --mt: calc(var(--keep-note) - 52px); }
+  html.motion .cock .world { display: block; padding: 0; }
+  html.motion .c-art {
+    position: absolute; left: var(--x0); top: var(--y0); width: calc(var(--u) * 800); max-width: none; transform-origin: 0 0;
+    transform: translate(calc(var(--cam) * (100vw - var(--pad) - var(--x0) - var(--u) * 608.4)), calc(var(--cam) * (var(--y2) - var(--y0) - var(--u) * 76.44))) scale(calc(1 - var(--cam) * .22));
+  }
+  html.motion .c-art :is(.bot, .c-art > rect:not(.scan)) { opacity: calc(1 - var(--cam)); }
+  html.motion .c-art :is(.bot text, .made-s) { display: inline; }
+  html.motion .c-art .bot text { font-size: 21px; opacity: calc(var(--on) * (1 - var(--cam) * 8)); transform: none; }
+  html.motion .c-art .made { font-size: 44px; text-anchor: end; transform: translate(-115px, 174px); }
+  html.motion .c-art .made-s { font-size: 30px; text-anchor: end; transform: translate(-115px, 180px); }
+  html.motion .c-copy { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--cy) + 10px); display: grid; row-gap: 10px; align-content: start; max-width: none; }
+  html.motion .c-copy > * { grid-column: 1; margin: 0; }
+  html.motion .c-copy > :is(h3, ol, p) { pointer-events: none; }
+  html.motion .c-copy h3 { opacity: var(--ci); }
+  html.motion .c-steps { grid-row: 2 / span 3; align-self: start; opacity: calc(var(--ci) * (1 - var(--cs))); }
+  html.motion .c-copy > p:not(.credits) { grid-row: 2 / span 3; align-self: start; opacity: calc(var(--cq) * (1 - var(--cl))); }
+  html.motion .c-copy > :is(.go, .credits, .info) { opacity: var(--cl); transform: scale(var(--gate)); }
+  html.motion .c-copy > .go { grid-row: 2; justify-self: start; }
+  html.motion .c-copy > .credits { grid-row: 3; }
+  html.motion .c-copy > .info { grid-row: 4; }
+
+  /* Channel 4. The hall fills the stage above the copy: the photo, and over it the canvas where the sun gathers,
+     share the first row of a two-row grid, so the picture takes all the copy leaves, the band under the controls
+     included, and the sun opens onto the hall from p .62 as before. The copy stands on --keep-low and comes in
+     from above: the heading stays; under it the line about the tour (p .4 to .745), then the link, the note, the
+     credits and Details (from p .775; before that they take no tap). At the channel's 3.4 screens each part holds
+     for half a screen of scroll or more. A keyboard visitor inside the copy sees the last state at once. */
+  html.motion .suns {
+    --uq: clamp(0, calc((var(--p, 0) - .745) / .015), 1);
+    --ul: clamp(0, calc((var(--p, 0) - .76) / .015), 1);
+    --gate: clamp(0, calc((var(--p, 0) - .76) * 10000), 1);
+  }
+  html.motion .suns:has(.u-copy :focus-visible) { --uq: 1; --ul: 1; --gate: 1; }
+  html.motion .suns .world { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100svh; padding: 0 0 var(--keep-low); }
+  html.motion .u-shot { grid-area: 1 / 1; height: 100%; }
+  html.motion .suns canvas { grid-area: 1 / 1 / 2 / 2; inset: 0; height: 100%; aspect-ratio: auto; }
+  html.motion .u-copy {
+    grid-area: 2 / 1; display: grid; row-gap: 10px; align-content: start; max-width: none; padding: 12px var(--pad) 0;
+    transform: translateY(calc((var(--t) - 1) * 20px));
+  }
+  html.motion .u-copy > * { grid-column: 1; margin: 0; }
+  html.motion .u-copy > :is(h3, p) { pointer-events: none; }
+  html.motion .u-copy > p:not(.credits) { grid-row: 2 / span 4; align-self: start; opacity: calc(1 - var(--uq)); }
+  html.motion .u-copy > :is(.go, small, .credits, .info) { opacity: var(--ul); transform: scale(var(--gate)); }
+  html.motion .u-copy > .go { grid-row: 2; justify-self: start; }
+  html.motion .u-copy > small { grid-row: 3; }
+  html.motion .u-copy > .credits { grid-row: 4; }
+  html.motion .u-copy > .info { grid-row: 5; }
 }
