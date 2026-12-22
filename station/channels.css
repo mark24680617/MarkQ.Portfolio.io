@@ -752,7 +752,10 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
     --gate: clamp(0, calc((var(--p, 0) - .7925) * 10000), 1);
   }
   html.motion .cock:has(.c-copy :focus-visible) { --ci: 1; --cs: 1; --cq: 1; --cl: 1; --gate: 1; }
-  html.motion body:has(#tx:not([hidden])) .cock { --mt: calc(var(--keep-note) - 52px); }
+  /* While a cut is on its bumper takes the row under the transport (112 to 156 px), which on a short stage is where
+     the glass is named; so the name and its line stand lower in the drawing (--md, in its units): .372 of a unit for
+     each px the stage is short of 771 px, at most 83 (at 375 by 548), which starts the name 4 px or more under it. */
+  html.motion body:has(#tx:not([hidden])) .cock { --mt: calc(var(--keep-note) - 52px); --md: clamp(0px, calc((771px - 100svh) * .372), 83px); }
   html.motion .cock .world { display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: 10px; align-items: stretch; height: 100svh; padding: 0 0 var(--keep-low); }
   html.motion .c-shot { grid-area: 1 / 1; display: block; position: relative; container-type: size; }
   html.motion .c-art {
@@ -762,8 +765,8 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
   html.motion .c-art :is(.bot, .c-art > rect:not(.scan)) { opacity: calc(1 - var(--cam)); }
   html.motion .c-art :is(.bot text, .made-s) { display: inline; }
   html.motion .c-art .bot text { font-size: 21px; opacity: calc(var(--on) * (1 - var(--cam) * 8)); transform: none; }
-  html.motion .c-art .made { font-size: 44px; text-anchor: end; transform: translate(-115px, 174px); }
-  html.motion .c-art .made-s { font-size: 30px; text-anchor: end; transform: translate(-115px, 180px); }
+  html.motion .c-art .made { font-size: 44px; text-anchor: end; transform: translate(-115px, calc(174px + var(--md, 0px))); }
+  html.motion .c-art .made-s { font-size: 30px; text-anchor: end; transform: translate(-115px, calc(180px + var(--md, 0px))); }
   html.motion .c-copy { grid-area: 2 / 1; display: grid; row-gap: 10px; align-content: start; max-width: none; padding: 0 var(--pad); }
   html.motion .c-copy > * { grid-column: 1; margin: 0; }
   html.motion .c-copy > :is(h3, ol, p) { pointer-events: none; }
