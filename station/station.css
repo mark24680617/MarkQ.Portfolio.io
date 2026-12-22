@@ -197,6 +197,9 @@ html.motion .ch .ident {
 }
 html.motion .ch .ident .n { font-size: min(50vh, 32vw); }
 html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%); }
+/* While a cut is on, its transport stands at the foot on the right (62 px up, 49 px tall), so the title card's
+   status line ends 8 px above it. */
+html.motion body:has(#tx:not([hidden])) .ch .ident { padding-bottom: max(15vh, 119px); }
 
 /* ───────── Channel 0: the test card. Seven bars, one per channel; the name across them; a black strip below. */
 .card .stage { height: 100vh; height: 100svh; overflow: hidden; overflow: clip; background: #000; }
@@ -537,6 +540,8 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
   /* In motion the title card fills the stage between the zones: the number starts under the control row and
      the name and status end above the subtitle, so all of it lies clear of the furniture. */
   html.motion .ch .ident { padding: var(--keep-top) var(--pad) var(--keep-low); }
+  /* While a cut is on its transport takes the row under the controls, so the number starts on the row below. */
+  html.motion body:has(#tx:not([hidden])) .ch .ident { padding: calc(var(--keep-note) - 52px) var(--pad) var(--keep-low); }
   /* Channel 6 is shorter on a phone, 2.2 screens, and its title card takes longer to lift, from p .02 to .2, so it
      goes up with the finger and does not pop; its line and link then come in turn (channels.css). */
   html.motion .out { height: calc(2.2 * 100vh); height: calc(2.2 * 100svh); --k: clamp(0, calc((var(--p, 0) - .02) / .18), 1); }
