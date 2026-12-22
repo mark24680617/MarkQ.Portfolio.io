@@ -123,7 +123,9 @@ function clock() {
     timer = setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
   };
   return (running) => {
-    document.querySelector('p.clock').hidden = !running;
+    const el = document.querySelector('p.clock');
+    el.hidden = !running;
+    el.classList.add('switched'); // station.css keeps the place of a clock not yet switched
     clearTimeout(timer);
     if (running) tick();
   };

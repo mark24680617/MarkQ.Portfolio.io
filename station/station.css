@@ -285,13 +285,16 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
    the script that starts the clock removes `hidden`. Styled here so it is ready then. */
 .clock { display: flex; align-items: center; gap: 9px; font: 700 15px/1 var(--display); font-stretch: 85%; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .clock i { width: 11px; height: 11px; border-radius: 50%; background: #FF3B1F; }
-/* The clock is shown by the script, after the first paint, and only while motion is on. Its place in the strip is
-   kept, empty and unseen, from the first paint and on the plain page too, so nothing in the strip moves when it
-   appears or goes. The time is not written yet: an unseen 00:00:00 holds its width (the digits are tabular).
-   Without script it stays hidden and takes no room. `!important` because `[hidden]` is. */
-@media (scripting: enabled) {
-  .strip .clock[hidden] { display: flex !important; visibility: hidden; }
-  .strip .clock[hidden] time:empty::before { content: "00:00:00"; }
+/* The clock shows only while motion is on, and the script that turns motion on runs after the first paint. Where
+   motion is about to come on (script on, no wish for reduced motion, a screen at least 520px tall: the driver's
+   own bound), the clock's place is kept, empty and unseen, from the first paint until the script switches the
+   clock on or off (.switched, furniture.js), so nothing in the strip moves when it appears. Its time is not
+   written yet: an unseen 00:00:00 holds its width (the digits are tabular). A switched-off clock takes no room, so
+   the plain page lays out as if there were no clock, however it came about (reduced motion, a short window, Pause
+   motion), and so does a page without script. `!important` because `[hidden]` is. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 520px) {
+  .strip .clock[hidden]:not(.switched) { display: flex !important; visibility: hidden; }
+  .strip .clock[hidden]:not(.switched) time:empty::before { content: "00:00:00"; }
 }
 
 /* ───────── Channel 0 in motion: the bars fly into the monitor wall of a master control room, then channel 1
