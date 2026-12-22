@@ -182,6 +182,7 @@ import createGlobe from 'https://esm.sh/cobe@0.6.3';
       glowColor: [0, 0, 0],
       markers: markerData,
       onRender: function (state) {
+        queued = globe.shouldRender; // after this draw cobe asks for the next frame only while it is on
         if (!paused) phi += speed;
         var cp = phi + phiOffset + dragOffset.phi;
         var ct = 0.2 + thetaOffset + dragOffset.theta;
@@ -191,21 +192,28 @@ import createGlobe from 'https://esm.sh/cobe@0.6.3';
       },
     });
 
+    queued = true; // a new globe draws its first frame at the next one
     canvas.style.opacity = '1';
     run();
   }
 
-  // Draw only while the canvas is on screen and the tab is visible: cobe asks for every frame otherwise. Paused,
-  // phi stands still, so back on screen the globe turns on from where it was; toggle(true) draws at once.
+  // Draw only while the canvas is on screen: cobe asks for every frame otherwise. A hidden tab runs no animation
+  // frames, so nothing is drawn there either. Paused, phi stands still, so back on screen the globe turns on from
+  // where it was. One draw loop at most: a frame cobe has asked for stays queued after the globe is turned off
+  // (until the next frame, or until the tab comes back), and toggle(true) draws at once and asks for a frame of its
+  // own; so while a frame is still queued the globe is only switched back on, and that frame carries the loop on.
   var onScreen = false;
+  var queued = false; // the globe has a frame queued
   function run() {
-    if (globe) globe.toggle(onScreen && !document.hidden);
+    if (!globe) return;
+    if (!onScreen) globe.toggle(false);
+    else if (queued) globe.shouldRender = true;
+    else globe.toggle(true);
   }
   new IntersectionObserver(function (entries) {
     onScreen = entries[entries.length - 1].isIntersecting;
     run();
   }).observe(canvas);
-  document.addEventListener('visibilitychange', run);
 
   // cobe bakes the sphere's radius in at construction time, so a globe built at
   // one width keeps drawing at that scale after its canvas is resized: the sphere
