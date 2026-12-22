@@ -183,7 +183,8 @@ import createGlobe from 'https://esm.sh/cobe@0.6.3';
       markers: markerData,
       onRender: function (state) {
         queued = globe.shouldRender; // after this draw cobe asks for the next frame only while it is on
-        if (!paused) phi += speed;
+        // It turns by itself only while motion is on: not after Pause motion, nor on the plain page. A drag still turns it.
+        if (!paused && document.documentElement.classList.contains('motion')) phi += speed;
         var cp = phi + phiOffset + dragOffset.phi;
         var ct = 0.2 + thetaOffset + dragOffset.theta;
         state.phi = cp;

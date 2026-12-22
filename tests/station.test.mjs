@@ -1004,3 +1004,17 @@ test('On demand builds no element from a string: the visitor\'s words and every 
     assert.ok(!src.includes(sink), `ondemand.js uses ${sink}`);
   }
 });
+
+test('the globe turns by itself only while motion is on, and never for a visitor who asks for reduced motion', () => {
+  // No station module tells globe.js anything, so its own turn reads the page's motion state, html.motion, on every
+  // frame: after "Pause motion", and on the plain page of a window under 520 px tall, the globe stands still (a drag
+  // still turns it), and "Play motion" starts it again. Its speed is 0 when the system asks for reduced motion, so
+  // "Play motion" does not start it for that visitor.
+  const src = readFileSync(ROOT + 'globe.js', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
+  assert.equal([...src.matchAll(/phi \+= speed/g)].length, 1, 'globe.js turns the globe in more than one place, or in none');
+  const turn = src.match(/if \((.+)\) phi \+= speed;/);
+  assert.ok(turn, 'the globe\'s own turn has no condition');
+  assert.match(turn[1], /!paused/, 'the globe turns by itself during a drag');
+  assert.match(turn[1], /document\.documentElement\.classList\.contains\('motion'\)/, 'the globe turns by itself with motion off');
+  assert.match(src, /speed = prefersReduced \? 0 : /, 'the globe has a speed of its own for a visitor who asks for reduced motion');
+});
