@@ -788,6 +788,59 @@ test('the column of the wider phone station is set and used only in blocks no ph
   assert.ok(seen.includes('subtitle'), 'station.css caps no subtitle');
 });
 
+test("the laptop card's name is sized by the stage's height as well as its width, and never over its width's size", () => {
+  // Sized by the window's width alone, the name lies on the bars' numbers and labels in a window that is wide for
+  // its height. Its size is clamp(a px floor, the room between the numbers and the labels, its width's size): the
+  // room follows the stage's height (svh, less the strip) and the numbers' size (--bf); the width's size is still
+  // --fs-h1, 19.4vw (16vw in Chinese). Every custom property it reads is declared on :root or on the name itself,
+  // so none is undefined where the name reads it (that would void the whole font).
+  const css = readFileSync(ROOT + 'station/station.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = {};
+  for (let i = 0, depth = 0, head = 0; i < css.length; i++) {
+    if (css[i] === '{' && depth++ === 0) { rules[css.slice(head, i).trim()] = i + 1; }
+    else if (css[i] === '}' && --depth === 0) head = i + 1;
+  }
+  const decls = (sel) => {
+    assert.ok(sel in rules, `station.css has no top-level ${sel} rule`);
+    const start = rules[sel];
+    const body = css.slice(start, css.indexOf('}', start));
+    return Object.fromEntries(body.split(';').filter((d) => d.includes(':'))
+      .map((d) => [d.slice(0, d.indexOf(':')).trim(), d.slice(d.indexOf(':') + 1).trim()]));
+  };
+  // The arguments of a function call, split at the commas that are not inside a nested call.
+  const args = (s) => {
+    const out = [];
+    let depth = 0, from = s.indexOf('(') + 1;
+    for (let i = from; i < s.length; i++) {
+      if (s[i] === '(') depth++;
+      else if (s[i] === ')' && depth-- === 0) { out.push(s.slice(from, i).trim()); break; }
+      else if (s[i] === ',' && depth === 0) { out.push(s.slice(from, i).trim()); from = i + 1; }
+    }
+    return out;
+  };
+  const root = decls(':root'), name = decls('.name'), zh = decls('.name:lang(zh)');
+  const local = (s) => s.replace(/var\((--[\w-]+)\)/g, (m, p) => (p in name ? `(${local(name[p])})` : m));
+  // The size in the font shorthand is what comes after the weight, up to the "/" of the line height.
+  const shorthand = name.font.replace(/^\d+\s+/, '');
+  let depth = 0, cut = -1;
+  for (let i = 0; i < shorthand.length && cut < 0; i++) {
+    if (shorthand[i] === '(') depth++;
+    else if (shorthand[i] === ')') depth--;
+    else if (shorthand[i] === '/' && depth === 0) cut = i;
+  }
+  assert.equal(root['--fs-h1'], '19.4vw', "the name's width's size is no longer 19.4vw");
+  for (const [lang, size, wide] of [['English', name['font-size'] ?? shorthand.slice(0, cut), 'var(--fs-h1)'], ['Chinese', zh['font-size'], '16vw']]) {
+    const full = local(size);
+    assert.match(full, /^clamp\(/, `the ${lang} name's size is not a clamp(): ${size}`);
+    const [floor, room, top] = args(full);
+    assert.ok(/^\d+px$/.test(floor) && parseFloat(floor) > 0, `the ${lang} name has no px floor: ${floor}`);
+    assert.equal(top, wide, `the ${lang} name's upper bound is not ${wide}`);
+    assert.match(room, /\dsvh\b/, `the ${lang} name's room does not follow the stage's height`);
+    for (const p of ['--strip', '--bf']) assert.ok(room.includes(`var(${p})`), `the ${lang} name's room does not read ${p}`);
+    for (const [, p] of full.matchAll(/var\((--[\w-]+)\)/g)) assert.ok(p in root, `the ${lang} name reads ${p}, which :root does not declare`);
+  }
+});
+
 test('the lifting ident is one shared motion rule in station.css, not a channel\'s own', () => {
   const sheet = (f) => readFileSync(ROOT + f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const station = sheet('station/station.css');

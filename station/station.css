@@ -105,6 +105,7 @@
 
   --pad: 5vw;          /* side margin of every channel */
   --strip: 112px;      /* height of the test card's black strip; the monitor wall reads it */
+  --bf: clamp(30px, 4.6vw, 72px); /* size of the test card's bar numbers; the name reads it too */
   color-scheme: dark;
 }
 
@@ -201,7 +202,6 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
 .card .stage { height: 100vh; height: 100svh; overflow: hidden; overflow: clip; background: #000; }
 .bars { position: absolute; inset: 0 0 var(--strip) 0; display: flex; }
 .bar {
-  --bf: clamp(30px, 4.6vw, 72px);
   position: relative; flex: 1 1 0; min-width: 0; overflow: hidden;
   display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
   padding: 64px 14px 18px;
@@ -249,7 +249,16 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
 .name {
   position: absolute; z-index: 3; left: 0; right: 0; top: calc(50% - var(--strip) / 2); transform: translateY(-50%);
   display: flex; flex-direction: column; align-items: center; pointer-events: none;
-  font: 900 var(--fs-h1)/.82 var(--display); font-stretch: 150%; letter-spacing: -.03em; text-transform: uppercase;
+  /* The name gives way to the bars' numbers and labels: it is 19.4vw unless the room between them is less, and then
+     as large as the room allows. --up is the room above its centre (half the bars' height) up to 14px under the
+     numbers, whose foot is 64px + .8 of their size down the bar; --down, the room below it down to 12px over the
+     labels, whose top is 78px up from the bars' foot (in the narrowest windows a label wraps to two lines and the
+     Q's tail can pass over it; the 2px more above keeps it clear). Its ink reaches .83 of its size above the
+     centre (the tops of MARK) and .92 below (the Q's tail); in Chinese, one line, .58 above. It stops at 64px,
+     under 520px tall. */
+  --up: calc(50svh - var(--strip) / 2 - 64px - .8 * var(--bf) - 14px);
+  --down: calc(50svh - var(--strip) / 2 - 78px - 12px);
+  font: 900 clamp(64px, min(var(--up) / .83, var(--down) / .92), var(--fs-h1))/.82 var(--display); font-stretch: 150%; letter-spacing: -.03em; text-transform: uppercase;
   color: #fff; -webkit-text-stroke: .034em #000; paint-order: stroke fill; text-shadow: .035em .035em 0 #000;
 }
 
@@ -487,7 +496,7 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
 }
 .ident h2[data-i18n]:lang(zh) { font-size: calc(var(--fs-h2) * .82); }
 .off h2:lang(zh) { font-size: clamp(48px, 11vw, 180px); line-height: 1; }
-.name:lang(zh) { font-size: 16vw; font-weight: 700; line-height: 1; letter-spacing: .06em; }
+.name:lang(zh) { font-size: clamp(64px, var(--up) / .58, 16vw); font-weight: 700; line-height: 1; letter-spacing: .06em; }
 :is(.who, .how, .ident .st, .guitar):lang(zh) { line-height: 1.6; }
 :is(.umd span, .rail .nm, .ctl button, .credits > span:first-child, .badge):lang(zh) { letter-spacing: .04em; }
 
