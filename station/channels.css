@@ -317,8 +317,10 @@ html.motion .suns:not(.copy-in) .u-copy:not(:has(:focus-visible)) { pointer-even
 /* A title breaks inside a word only when that word alone is wider than its line. */
 .g-b h4 { font: 800 var(--fs-h4)/1.08 var(--display); font-stretch: 110%; overflow-wrap: break-word; }
 /* The one title with a word too long for the narrowest block (WorkFlow_Customize; the plain page's narrowest title
-   is 254 px wide, the phone's in motion 275) is set smaller, in either layout, so the word stays whole. */
+   is 254 px wide, the phone's in motion 275) is set smaller, in either layout, so the word stays whole. A laptop's
+   guide in motion has room for it at the guide's floor for a title, 20 px (the word is then 270 px). */
 .g-b h4.g-long, html.motion .g-b h4.g-long { font-size: 18.5px; }
+@media (min-width: 1001px) { html.motion .g-b h4.g-long { font-size: 20px; } }
 .g-b > p { font-size: 16.5px; line-height: 1.4; }
 .g-b .info { margin-top: auto; }
 .g-b.test { --fg: #fff; --muted: #C9C7C0; background: #000; color: #fff; padding-bottom: 18px; }
