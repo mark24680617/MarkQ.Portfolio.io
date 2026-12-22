@@ -84,6 +84,16 @@ html.motion .m-colour { clip-path: inset(0 calc(100% - var(--w) * 100%) 0 0); }
 html.motion .m-screen .m-edge { display: block; left: calc(var(--w) * 100%); width: 3px; background: var(--yellow); opacity: calc(var(--w) * (1 - var(--w)) * 60); }
 html.motion .m-film { display: block; object-fit: cover; opacity: var(--v); }
 html.motion .m-fig figcaption { opacity: var(--s1); }
+/* Two-column windows (1001px and up): the steps' spacing follows the stage's height, tight at 680px and under, roomy
+   at 900px and over (clamp(tight, tight + --sh * slope, roomy)), so all seven end above the subtitle on a short
+   window. Only a narrow window needs it, where the chat's column is narrow and wraps its lines most: from 1180px wide
+   the spacing opens again with the width (--sh is the larger of the two), so a wide short window, whose scene is
+   centred on a frame taller than the stage, keeps its chat where it was. Chinese keeps its own line height. */
+@media (min-width: 1001px) {
+  html.motion .movie { --sh: max(100svh - 680px, 100vw - 1180px); }
+  html.motion .m-steps { row-gap: clamp(1px, calc(1px + var(--sh) * .0182), 5px); margin-top: clamp(0px, calc(var(--sh) * .0273), 6px); }
+  html.motion .m-steps:not(:lang(zh)) { line-height: clamp(18px, calc(18px + var(--sh) * .0205), 22.5px); }
+}
 
 /* ───────── Channel 2: Shunlu. A road from Irvine to LAX; the rider is picked up, both sides agreed. */
 .shunlu .world {
