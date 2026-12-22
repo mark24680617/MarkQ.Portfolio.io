@@ -245,6 +245,11 @@ html.motion body:has(#tx:not([hidden])) .ch .ident { padding-bottom: max(15vh, 1
 }
 .bar:focus-visible :is(.peek, .mini) { opacity: 1; }
 .bar:focus-visible b { color: #fff; mix-blend-mode: difference; }
+/* Forced colours drop the ring's shadows, and the preview picture covers the outline drawn inside the bar; so in
+   that mode the ring keeps its shadows, in the mode's own text and canvas colours. */
+@media (forced-colors: active) {
+  .bar:focus-visible::after { forced-color-adjust: none; box-shadow: inset 0 0 0 5px CanvasText, inset 0 0 0 9px Canvas, inset 0 0 0 12px CanvasText; }
+}
 
 /* The wall clock, the master-control line and the preview tally belong to the moving card, not the plain one. */
 .wclock, .mcr { display: none; }
