@@ -90,7 +90,9 @@ function tab() {
     }
     const c = document.createElement('canvas');
     c.width = c.height = 32;
-    const x = c.getContext('2d');
+    // Kept in memory, not on the GPU: toDataURL then reads no pixels back from the GPU, which made the change of
+    // channel wait for it (up to 280 ms while the GPU was busy).
+    const x = c.getContext('2d', { willReadFrequently: true });
     const link = railLink(n);
     x.fillStyle = link.style.getPropertyValue('--c');
     x.fillRect(0, 0, 32, 32);
