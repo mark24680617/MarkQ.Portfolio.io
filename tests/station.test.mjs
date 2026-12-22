@@ -109,7 +109,7 @@ for (const [W, H, strip] of [[1440, 900, 112], [1920, 1080, 112], [1024, 768, 11
     for (let i = 1; i < 7; i++) assert.ok(near(wall[i], 0.005), `wall[${i}] is 16:9`);
     if (clock) assert.ok(near(clock, 0.005));
     assert.ok(near(wall[0], phone ? 0.005 : 0.05));
-    assert.equal(phone, W <= 760);
+    assert.equal(phone, W <= 1000);
     if (phone) {
       assert.equal(clock, null);
       from.forEach((r, i) => { assert.ok(Math.abs(r[3] - (H - strip) / 7) < eps && r[2] === W); assert.ok(Math.abs(r[1] - i * (H - strip) / 7) < eps); });
@@ -123,16 +123,23 @@ for (const [W, H, strip] of [[1440, 900, 112], [1920, 1080, 112], [1024, 768, 11
   });
 }
 
-test('layWall follows the phone rule it is given: a 753-wide stage in a desktop window gets the desktop wall', () => {
-  const W = 753, H = 1024, strip = 112;
+test('layWall follows the phone rule it is given: a 993-wide stage in a desktop window gets the desktop wall', () => {
+  // A 1008 px window with a 15 px scrollbar: the page shows the desktop station, its stage is 993 px wide.
+  const W = 993, H = 700, strip = 112;
   const d = layWall(W, H, strip, { phone: false });
   assert.equal(d.phone, false);
   assert.ok(Array.isArray(d.clock) && d.clock.length === 4 && d.clock[2] > 0 && d.clock[3] > 0);
   d.from.forEach((r, i) => assert.deepEqual(r, [i * W / 7, 0, W / 7, H - strip]));
   assert.ok(d.wall[0][2] >= 2.9 * d.wall[1][2]);
-  const left = layWall(W, H, strip);   // left out, the rule is still W <= 760
+  const left = layWall(W, H, strip);   // left out, the rule is still W <= 1000
   assert.equal(left.phone, true);
   assert.equal(left.clock, null);
+});
+
+test('layWall left to its own rule takes the phone wall up to 1000 px wide and the desktop wall from 1001', () => {
+  assert.equal(layWall(1000, 700, 178).phone, true);
+  assert.equal(layWall(768, 954, 178).phone, true);
+  assert.equal(layWall(1001, 632, 112).phone, false);
 });
 
 test("layWall leaves a phone's name row between bands 3 and 4", () => {
@@ -714,12 +721,12 @@ test('every url() in the two stylesheets points to a file in the repo', () => {
   assert.ok(checked > 0, 'no url() found in the two stylesheets');
 });
 
-test('the three zones a phone scene keeps clear of are defined, in px, in a max-width: 760px block of station.css', () => {
-  // The next task fits every scene between --keep-top, --keep-note and --keep-low; a rename or a move out of the
-  // phone block would leave its scenes reading an undefined property.
+test('the three zones a phone scene keeps clear of are defined, in px, in a max-width: 1000px block of station.css', () => {
+  // Every scene fits between --keep-top, --keep-note and --keep-low on a window 1000 px wide and under; a rename or
+  // a move out of the phone block would leave its scenes reading an undefined property.
   const css = readFileSync(ROOT + 'station/station.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const bodies = [];
-  for (const m of css.matchAll(/@media[^{]*\(max-width:\s*760px\)[^{]*\{/g)) {
+  for (const m of css.matchAll(/@media[^{]*\(max-width:\s*1000px\)[^{]*\{/g)) {
     const start = m.index + m[0].length;
     let depth = 1, i = start;
     for (; depth > 0 && i < css.length; i++) {
@@ -728,11 +735,57 @@ test('the three zones a phone scene keeps clear of are defined, in px, in a max-
     }
     bodies.push(css.slice(start, i - 1));
   }
-  assert.ok(bodies.length > 0, 'station.css has no max-width: 760px block');
+  assert.ok(bodies.length > 0, 'station.css has no max-width: 1000px block');
   for (const name of ['--keep-top', '--keep-note', '--keep-low']) {
     assert.ok(bodies.some((b) => new RegExp(`(^|[{;\\s])${name}\\s*:\\s*\\d+(\\.\\d+)?px\\s*[;}]`).test(b)),
-      `${name} is not defined in px inside a max-width: 760px block`);
+      `${name} is not defined in px inside a max-width: 1000px block`);
   }
+});
+
+test('the phone station is bounded at 1000 px wherever the bound is written: both stylesheets and the scripts', () => {
+  // A window is the phone station at 1000 px and under and the laptop station at 1001 px and over. The scripts
+  // that lay a scene out (the wall, the guide's rows) must follow the same rule as the stylesheets, or a window
+  // between the old bound and the new one gets one station's layout and the other's arithmetic.
+  const strip = (f) => readFileSync(ROOT + f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
+  for (const sheet of ['station/station.css', 'station/channels.css']) {
+    const bounds = [...strip(sheet).matchAll(/\((max|min)-width:\s*(\d+)px\)/g)].map((m) => `${m[1]}-width: ${m[2]}px`);
+    assert.ok(bounds.includes('max-width: 1000px'), `${sheet} has no max-width: 1000px block`);
+    assert.ok(!bounds.includes('max-width: 760px'), `${sheet} still bounds a block at 760px`);
+  }
+  for (const script of ['station/js/scene-card.js', 'station/js/guide.js']) {
+    const rules = [...strip(script).matchAll(/matchMedia\('([^']*)'\)/g)].map((m) => m[1]).filter((r) => /width/.test(r));
+    assert.deepEqual(rules, ['(max-width: 1000px)'], `${script} reads ${rules.join(', ')}`);
+  }
+});
+
+test('the column of the wider phone station is set and used only in blocks no phone reaches (431 to 1000 px wide)', () => {
+  // The phone station runs up to 1000 px wide, but a window wider than every phone (430 px is the widest of the
+  // six phone sizes) sizes its scenes from a centred column, --col wide from --side. Every rule that sets or reads
+  // either, and the subtitle's cap, lies inside a min-width: 431px and max-width: 1000px block, so the phones
+  // paint exactly as before.
+  const bounded = /@media[^{]*\(min-width:\s*431px\)[^{]*\(max-width:\s*1000px\)/;
+  const seen = [];
+  for (const sheet of ['station/station.css', 'station/channels.css']) {
+    const css = readFileSync(ROOT + sheet, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const stack = [];
+    let buf = '';
+    for (const ch of css) {
+      if (ch === '{') { stack.push(buf.trim()); buf = ''; continue; }
+      if (ch !== '}' && ch !== ';') { buf += ch; continue; }
+      if (/--(col|side)\b/.test(buf)) {
+        seen.push(sheet);
+        assert.ok(stack.some((h) => bounded.test(h)), `${sheet}: "${stack.at(-1)} { ${buf.trim()} }" is not inside a 431 to 1000 px block`);
+      }
+      if (/^\s*max-width:\s*min\(100vw - 20px, 560px\)/.test(buf)) {
+        assert.ok(stack.some((h) => bounded.test(h)), `${sheet}: the subtitle's cap is not inside a 431 to 1000 px block`);
+        seen.push('subtitle');
+      }
+      if (ch === '}') stack.pop();
+      buf = '';
+    }
+  }
+  assert.ok(seen.includes('station/channels.css'), 'channels.css sets no column');
+  assert.ok(seen.includes('subtitle'), 'station.css caps no subtitle');
 });
 
 test('the lifting ident is one shared motion rule in station.css, not a channel\'s own', () => {

@@ -239,7 +239,7 @@ html.motion .c-steps li { --on: clamp(0, calc((var(--p, 0) - var(--at)) * 30), 1
   html.motion .c-copy > .info { margin-top: clamp(6px, calc(6px + (100svh - 680px) * .0318), 13px); }
 }
 /* On a phone the skipped bottle is told apart by its faint fill and dashed outline as well as by its label. */
-@media (max-width: 760px) {
+@media (max-width: 1000px) {
   html.motion .c-art .skip path { fill-opacity: calc(var(--on) * .06); }
 }
 
@@ -502,7 +502,7 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
   font: 700 13px/1 var(--display); font-stretch: 85%; letter-spacing: .03em; text-transform: uppercase;
 }
 @media (hover: hover) { .info-x:hover { background: #fff; color: #000; } }
-@media (max-width: 760px) {
+@media (max-width: 1000px) {
   .info-body:popover-open, .info-body:popover-open[data-side="start"] { inset: 12px; width: auto; max-height: calc(100svh - 24px); }
 }
 
@@ -514,16 +514,20 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
 :is(.g-b .when, .info summary, .info-body .lbl, .info-x):lang(zh) { letter-spacing: .04em; }
 .info-name:lang(zh) { font-weight: 700; letter-spacing: 0; line-height: 1.12; }
 
-/* ───────── Tablets: two-column scenes stack where the side column would be too narrow. */
+/* ───────── Windows 1000 px wide and under (the phone station): the two-column scenes stack, on the plain page and
+   in motion, and the guide's header sits over its blocks. The phone blocks below set the rest. */
 @media (max-width: 1000px) {
-  .shunlu .world { grid-template-columns: minmax(0, 1fr); padding: 9vh var(--pad) 10vh; }
-  .shunlu .s-side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .cock .world { grid-template-columns: minmax(0, 1fr); padding-left: var(--pad); }
+  .movie .world { grid-template-columns: minmax(0, 1fr); }
+  .m-fig { order: -1; }
+  .shunlu .world { grid-template-columns: minmax(0, 1fr); }
+  .cock .world { grid-template-columns: minmax(0, 1fr); }
   .c-copy { max-width: 560px; }
+  .g-row { padding: 0 var(--pad); }
+  .g-h { position: static; grid-column: 1 / -1; width: auto; }
   .out .world { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; align-content: center; row-gap: 22px; }
   .o-copy, .out .go, .out .globe-container { grid-column: 1; grid-row: auto; }
   .o-copy { margin-bottom: 0; }
-  .out .globe-container { order: 2; margin-top: 10px; }
+  .out .globe-container { order: 2; }
   .out .go { order: 1; }
   /* In motion the container takes at most 60% of the stage's height, so a finger always has page to grab outside
      the canvas (on the canvas a sideways drag turns the globe and a vertical swipe scrolls the page). Where that
@@ -540,17 +544,9 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
   @media (max-width: 768px) { html.motion .out .world { --w0: 480px; --p0: 68px; --r: .141667; } }
   @media (max-width: 480px) { html.motion .out .world { --w0: 320px; --p0: 48px; --r: .15; --cx: 8px; } }
 }
-@media (max-width: 900px) {
-  .movie .world { grid-template-columns: minmax(0, 1fr); padding-right: var(--pad); }
-  .m-fig { order: -1; }
-  .m-chat { max-width: 560px; }
-  html.motion .movie .world { align-content: center; }
-  .g-row { padding: 0 var(--pad); }
-  .g-h { position: static; grid-column: 1 / -1; width: auto; padding: 16px 18px; }
-}
 
-/* ───────── Phones. */
-@media (max-width: 760px) {
+/* ───────── Phones, and windows up to 1000 px wide. */
+@media (max-width: 1000px) {
   .movie .world { gap: 22px; padding: calc(4vh + 28px) var(--pad) calc(4vh + 36px); }
   .movie .world::before, .movie .world::after { height: 4vh; }
   .m-chat { gap: 10px; max-width: none; }
@@ -558,7 +554,6 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
   .m-ask { font-size: 16px; }
   .m-steps { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 4px 12px; }
   .m-steps li { font-size: 14px; }
-  html.motion .movie .world { padding-top: calc(4vh + 12px); padding-bottom: calc(4vh + 12px); }
 
   .shunlu .world { gap: 28px; padding: 40px var(--pad) 56px; }
   .s-han { font-size: 70vw; top: 22%; }
@@ -602,21 +597,18 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
   @media (scripting: none) { .out .globe-container { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 }
 
-/* Short screens in motion: channel 1's seven steps take two columns and its scene keeps close to the bars. */
+/* Short laptop screens in motion: channel 1's seven steps take two columns and its scene keeps close to the bars.
+   (A window 1000 px wide and under lays channel 1 out in the phone block below, which sets its own padding.) */
 @media (max-height: 640px) {
   html.motion .m-steps { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 4px 12px; }
   html.motion .movie .world { padding-top: calc(8vh + 6px); padding-bottom: calc(8vh + 6px); }
-  @media (max-width: 760px) {
-    html.motion .movie .world { gap: 14px; padding-top: calc(4vh + 4px); padding-bottom: calc(4vh + 4px); }
-    html.motion .m-chat { gap: 8px; }
-  }
 }
 
-/* ───────── Phones in motion: channels 1 to 4 on a tall screen, inside the zones of station.css. A picture or a
-   drawing may run under the furniture (the control row, the bumper, the subtitle); every text and control lies
-   in the text zone, from --keep-note down to --keep-low. What does not fit at once is shown in turn, by --p:
-   a part that is not shown is faded out and takes no tap. */
-@media (max-width: 760px) {
+/* ───────── Phones in motion, and windows up to 1000 px wide: channels 1 to 6 inside the zones of station.css. A
+   picture or a drawing may run under the furniture (the control row, the bumper, the subtitle); every text and
+   control lies in the text zone, from --keep-note down to --keep-low. What does not fit at once is shown in turn,
+   by --p: a part that is not shown is faded out and takes no tap. */
+@media (max-width: 1000px) {
   /* Channel 1. The frame sits at the top, its foot on --keep-note, and under it the caption line says "Nothing
      filmed yet" until the first pictures come in (p .34), then names the film (the one line goes before the other
      comes, so the two never lie over each other). Below it the chat, in turn: the heading with the brief and the
@@ -855,4 +847,83 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
     opacity: var(--gk);
     transform: translateY(calc((1 - var(--gk)) * 16px)) scale(clamp(0, calc((var(--gk) - .05) * 10000), 1));
   }
+}
+
+/* ───────── In motion on a window 431 to 1000 px wide (wider than any phone; the six phone sizes never reach these
+   rules): channels 1 to 4 and 6 take one measure, a column as wide as the stage less its side padding, at most
+   560 px (about 70 characters of the 16 px copy, the plain page's own measure for channel 3's copy), centred on
+   the stage. --col is its width and --side where it starts; on a phone they would be 88vw and --pad. A picture
+   is sized from the column, up to a cap of its own, and on a tall stage the scene's text zone starts lower (or the
+   scene stands in the middle), so no stretch of stage under the scene is left bare. Same parts, same order, same
+   progress values as on a phone. */
+@media (min-width: 431px) and (max-width: 1000px) {
+  html.motion { --col: min(88vw, 560px); --side: calc(50vw - var(--col) / 2); }
+
+  /* Channel 1. The frame is as wide as the column, and no taller than the stage leaves once the chat and the card
+     have room under it (360 px with the zones); it is never shorter than the phone's own frame, which is as tall
+     as the band above --keep-note. The frame, the caption line and the chat stand together in the middle of the
+     text zone, from --keep-note down to --keep-low, where they fit in it (300 px for the chat, the card and the
+     caption line under the frame); where they do not, the zone's top comes up as far as it must, and the frame
+     may run under the band of the bumper and the transport, as on a phone. The frame's foot is never above
+     --keep-note, so every text lies in the text zone, and the frame never comes closer past the stage's top edge.
+     The product card comes in over the chat, in the chat's place, not at --keep-note (the chat's area is as tall
+     as the card, so neither overflows). */
+  html.motion .movie { --fw: min(var(--col), max(var(--keep-note), 100svh - 444px) * 1600 / 672); --fh: calc(var(--fw) * 672 / 1600); }
+  html.motion .movie .world {
+    align-content: safe center;
+    padding: max(var(--fh) * .05, var(--keep-note) - var(--fh), min(var(--keep-note), 100svh - var(--keep-low) - var(--fh) * 1.05 - 300px)) var(--side) var(--keep-low);
+  }
+  html.motion .movie .m-fig { width: var(--fw); justify-self: center; }
+  html.motion .m-chat { position: relative; grid-template-rows: auto 1fr; }
+  html.motion .m-chat h3 { grid-area: 1 / 1; }
+  html.motion .m-out { position: relative; inset: auto; grid-area: 1 / 1 / 3 / 2; }
+
+  /* Channel 2. The map is as wide as the column, or as the stage leaves above the card. Once the card folds, the
+     map, the line that says both sides agreed and the copy stand together: on a phone the map rises so its road on
+     to LAX fills the band under the controls (or the transport), from --mt + 4 px down to --keep-note. Here the
+     band starts --s lower (--bt), so the map, the line and the copy (about 246 px of it) stand in the middle of
+     the stage, but never lower than the map already stands: on a tall stage it does not move, and the copy takes
+     the card's place under it. The band is as tall as the map where the stage allows, with the copy's 290 px still
+     under it; its foot (--kz, --keep-note on a phone) is where the line comes to rest, and the copy comes in under
+     it. */
+  html.motion .shunlu {
+    --mapw: min(var(--col), var(--mav) / .4785);
+    --s: clamp(0px, (100svh - var(--keep-low) - var(--mt) - 4px - var(--mapw) * .5635 - 246px) / 2, var(--mtop) + var(--mapw) * .0565 - var(--mt) - 4px);
+    --bt: calc(var(--mt) + 4px + var(--s));
+    --kz: clamp(var(--keep-note), var(--bt) + var(--mapw) * .5635, 100svh - var(--keep-low) - 290px);
+  }
+  html.motion .s-map {
+    transform: translateY(calc(var(--pr) * (var(--bt) - var(--mtop) - var(--mapw) * .0565)));
+    clip-path: inset(0 0 calc(var(--pr) * (var(--mapw) * .5635 - var(--kz) + var(--bt))) 0);
+  }
+  html.motion .s-card { left: var(--side); right: var(--side); }
+  html.motion .s-lock { transform: translateY(calc(var(--pr) * (var(--kz) + var(--keep-low) + 68px - 100svh))); }
+  html.motion .s-copy { left: var(--side); right: var(--side); top: calc(var(--kz) + 66px); }
+
+  /* Channel 3. The drawing is as wide as the column allows (the shelf is 490 of its units across) and starts at
+     the column's left; the glass shot ends at the column's right. The glass stands in the middle of the room
+     above the copy, as the shelf does, rather than at most 40 px below the controls: on a tall stage that room is
+     too deep to leave its lower half bare. Where the stage is much wider than the column, the empty glass would
+     stand beside the shelf in the first shot (on a phone it is off the screen's edge until the camera moves), so
+     it comes in with the camera's move instead (--cam, p .43 to .51). */
+  html.motion .cock {
+    --u: min(var(--col) / 490, (var(--cy) - 20px) / 310, (var(--cy) - var(--keep-top) + 4px) / 212);
+    --x0: calc(var(--side) - var(--u) * 10);
+    --y2: min(max(var(--keep-top) - 4px + max(0px, (var(--cy) - var(--keep-top) + 4px - var(--u) * 212) / 2), var(--mt) - 4px), var(--cy) - var(--u) * 212);
+  }
+  html.motion .c-art {
+    transform: translate(calc(var(--cam) * (100vw - var(--side) - var(--x0) - var(--u) * 608.4)), calc(var(--cam) * (var(--y2) - var(--y0) - var(--u) * 76.44))) scale(calc(1 - var(--cam) * .22));
+  }
+  html.motion .c-art .glass { opacity: var(--cam); }
+  html.motion .c-copy { left: var(--side); right: var(--side); }
+
+  /* Channel 4. The hall fills the stage as on a phone; the copy keeps to the column. */
+  html.motion .u-copy { padding-inline: var(--side); }
+
+  /* Channel 6. The globe keeps its own size; the line and the link keep to the column. */
+  html.motion :is(.o-copy, .out .go) { margin-inline: calc(var(--side) - var(--pad)); }
+
+  /* An open card's Details panel is as wide as the column (on a phone it is as wide as the screen less 12 px at
+     each side), in the middle of the window, so its lines keep the copy's measure. */
+  .info-body:popover-open, .info-body:popover-open[data-side="start"] { width: min(100vw - 24px, 560px); margin: auto; }
 }

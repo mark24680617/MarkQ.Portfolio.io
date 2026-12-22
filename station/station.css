@@ -499,14 +499,9 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
   .bar, .bar .peek, .bar .mini, .rail a { transition: none; }
 }
 
-/* ───────── Tablets: the guide and long names need a little less. */
+/* ───────── Phones, and every window up to 1000 px wide (small tablets, tablets held upright, narrow desktop
+   windows): the phone station. The test card's bars become seven bands with the name across the middle. */
 @media (max-width: 1000px) {
-  .tx, .next { bottom: 96px; }
-  .card.moving .mcr { flex-wrap: wrap; align-content: center; gap: 8px 14px; }
-}
-
-/* ───────── Phones: the test card's bars become seven bands with the name across the middle. */
-@media (max-width: 760px) {
   :root {
     --strip: 178px;
     --fs-body: 16px; --fs-h5: 20px; --fs-h4: 24px; --fs-h3: 29px; --fs-h2: clamp(34px, 10.5vw, 56px);
@@ -569,7 +564,7 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
   .card.moving :is(.b1, .pvw) .tally { right: 5px; top: 5px; padding: 4px 5px; font-size: 12px; }
   .card.moving .wclock { display: none; }
   .card.moving .name { transform: translateY(calc(var(--m) * -100vh)); font-stretch: calc(105% - var(--m) * 55%); }
-  .card.moving .mcr { left: 16px; right: 16px; bottom: 40px; }
+  .card.moving .mcr { left: 16px; right: 16px; bottom: 40px; flex-wrap: wrap; align-content: center; gap: 8px 14px; }
   .mcr b { font-size: 20px; }
 
   /* At the page's end the last line, the copyright, ends above --keep-low, clear of the subtitle. */
@@ -611,6 +606,13 @@ html.motion .ch:has(.world :focus-visible) .ident { transform: translateY(-101%)
     height: 20px; margin-right: -4px; padding-top: 12px;
   }
   :is(.od-x, .od-chips, .od-quote) button { min-height: 44px; }
+}
+
+/* ───────── Windows 431 to 1000 px wide (the phone station wider than any phone): the subtitle keeps its place, and
+   its lines keep the scenes' measure, the column of channels.css (560 px at most), rather than run the window's
+   width. The six phone sizes never reach this rule. */
+@media (min-width: 431px) and (max-width: 1000px) {
+  .sub { max-width: min(100vw - 20px, 560px); }
 }
 
 /* ───────── Narrow phones (320 wide): the controls draw in to keep one row, and wrap before they would leave the screen. */

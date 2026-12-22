@@ -22,7 +22,7 @@ export function initCard() {
   const ask = document.getElementById('ask0');
   const pv = document.getElementById('pv');
   const pvn = document.getElementById('pvn');
-  const narrow = matchMedia('(max-width: 760px)'), hover = matchMedia('(hover: hover)'); // station.css's own rules
+  const narrow = matchMedia('(max-width: 1000px)'), hover = matchMedia('(hover: hover)'); // station.css's own rules
   // start: where the bars stood when this move left rest; held: the bar that was hovered or focused then.
   // resting: the card has been drawn at rest since the last measure, so start can be read from the page.
   let lay, lit = -1, start = null, held = null, resting = false;

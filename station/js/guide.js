@@ -62,7 +62,7 @@ export function initGuide() {
   const world = sec.querySelector('.world');
   const rows = [...sec.querySelectorAll('.g-row')];
   const page = document.documentElement;
-  const phone = matchMedia('(max-width: 760px)'); // channels.css's own rule
+  const phone = matchMedia('(max-width: 1000px)'); // channels.css's own rule
   const WIN = ['--a', '--b', '--in', '--out', '--fade'];
   let wins = null; // the rows' windows while a phone shows one row at a time
 
