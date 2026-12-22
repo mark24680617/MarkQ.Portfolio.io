@@ -41,6 +41,10 @@ export const placeOf = (scrollY, tops, heights) => {
 // The scroll position of a place in the layout the tops and heights describe.
 export const placeTop = ({ n, f }, tops, heights) => tops[n] + f * heights[n];
 
+// Static (the burst and its sound) shows at most once in any 400 ms: a visitor rocking the scroll across a channel's
+// edge then sees three flashes a second at most, the general flash threshold. `last` is when static last showed.
+export const staticAllowed = (now, last) => now - last >= 400;
+
 // Whether a resize laid the page out again, so the visitor's place must be put back: motion turned on or off, or the
 // stage's height or the window's width changed, with motion on or off. A phone's toolbar showing or hiding changes
 // none of these (the stage is 100svh), so it leaves the page alone.

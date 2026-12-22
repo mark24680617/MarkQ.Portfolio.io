@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clamp, ease, mix, progress, activeChannel, motionAllowed, placeOf, placeTop, relaidOut } from '../station/js/maths.js';
+import { clamp, ease, mix, progress, activeChannel, motionAllowed, placeOf, placeTop, relaidOut, staticAllowed } from '../station/js/maths.js';
 import { fill } from '../station/js/strings.js';
 import { on, emit } from '../station/js/state.js';
 import { layWall } from '../station/js/wall.js';
@@ -82,6 +82,19 @@ test('a place survives a change of layout and keeps its place', () => {
   assert.equal(relaidOut(laptop, { motion: true, vh: 800, width: 1440 }), true);
   assert.equal(relaidOut(laptop, { motion: true, vh: 900, width: 990 }), true); // channel 6 is shorter on the phone station
   assert.equal(relaidOut(laptop, { motion: false, vh: 900, width: 1440 }), true);
+});
+test('static shows at most once in any 400 ms, so rocking across a channel\'s edge flashes three times a second at most', () => {
+  assert.equal(staticAllowed(0, -Infinity), true); // the first change of channel
+  assert.equal(staticAllowed(399, 0), false);
+  assert.equal(staticAllowed(400, 0), true);
+  // Ten crossings a second for three seconds.
+  let last = -Infinity;
+  const shown = [];
+  for (let t = 0; t < 3000; t += 100) if (staticAllowed(t, last)) { last = t; shown.push(t); }
+  assert.deepEqual(shown, [0, 400, 800, 1200, 1600, 2000, 2400, 2800]);
+  for (let from = 0; from < 3000; from += 10) {
+    assert.ok(shown.filter((t) => t >= from && t < from + 1000).length <= 3, `three flashes at most in the second from ${from} ms`);
+  }
 });
 test('emit isolates listeners: a throwing one does not stop the next, a late one waits for the next emit', () => {
   const seen = [];

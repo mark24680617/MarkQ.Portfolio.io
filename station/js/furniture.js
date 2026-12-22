@@ -2,6 +2,7 @@
 // marker, the Next bumper, the tab's title and icon, the Pacific-time clock, the number keys, the optional
 // static sound and burst, and the Channels list.
 import { jump, progressOf } from './driver.js';
+import { staticAllowed } from './maths.js';
 import { state, on, emit } from './state.js';
 import { s, channelName } from './strings.js';
 
@@ -227,9 +228,14 @@ export function initFurniture() {
   channelNow();
   setClock(state.motion);
 
+  // A change inside 400 ms of the last static changes the channel as before and shows no static.
+  let lastStatic = -Infinity;
   on('channel', (n, prev) => {
     channelNow();
     if (isSeam(n, prev)) return;
+    const now = performance.now();
+    if (!staticAllowed(now, lastStatic)) return;
+    lastStatic = now;
     hiss();
     if (state.motion) flash();
   });
