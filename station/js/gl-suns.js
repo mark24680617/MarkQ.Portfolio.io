@@ -5,6 +5,7 @@ import { clamp, ease, mix } from './maths.js';
 import { state } from './state.js';
 import { SUN_POINTS } from './sunpoints.js';
 import { gatherAt } from './scene-suns.js';
+import { roomOn } from './gl-numbers.js';
 
 const VERTEX = `
   attribute vec3 four; attribute vec4 seed; attribute vec4 far;
@@ -50,7 +51,6 @@ export function makeSuns({ T, aim, size, look, narrow }) {
     stage = sec.querySelector('.stage'),
     world = sec.querySelector('.world');
   const shot = sec.querySelector('.u-shot'),
-    row = sec.querySelector('.ident .row'),
     ident = sec.querySelector('.ident');
 
   // The 4: points inside the letter as the station's own font draws it, 2.15 high as the other numbers are.
@@ -139,17 +139,13 @@ export function makeSuns({ T, aim, size, look, narrow }) {
   function draw({ a, k, p }) {
     const [W, H] = size(),
       phone = narrow.matches,
-      s = H / 10,
-      pad = parseFloat(getComputedStyle(ident).paddingLeft);
+      s = H / 10;
     // The 4 stands where the other numbers do; the sun where the flat one is: over the photo's middle, a little high.
-    const top = phone ? 64 : 58,
-      bottom = row.offsetTop - (phone ? 14 : 20),
-      right = phone ? W - pad : W - 90;
-    const f = Math.min((bottom - top) / 2.15, ((right - pad) * (phone ? 0.78 : 0.6)) / 2.6) * 0.94,
+    const { x, y, s: f } = roomOn(ident, W, phone, 2.6, 2.15),
       wide = shot.offsetWidth,
       high = shot.offsetHeight;
     const at = (sx, sy, r, v) => v.set((sx - W / 2) / s, (H / 2 - sy) / s, 0, r / s);
-    at(phone ? W / 2 : mix(pad, right, 0.6), (top + bottom) / 2, f, u.uFour.value);
+    at(x, y, f, u.uFour.value);
     const R = Math.min(wide, high) * (phone ? 0.24 : 0.25);
     at(wide / 2, high * 0.44, R, u.uSun.value);
     const gather = gatherAt(p);

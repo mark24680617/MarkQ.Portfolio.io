@@ -147,17 +147,26 @@ export function makeWall({ T, aim, project, size, look, narrow, repaint }, src, 
     sets[6].show(drawn(bars), 384 / 272);
   };
   // The clip on the big screen: each new frame of it asks for one drawing.
-  const onFrame = () => {
-    repaint(view);
-    if (!video.paused)
-      video.requestVideoFrameCallback ? video.requestVideoFrameCallback(onFrame) : requestAnimationFrame(onFrame);
+  // One request at a time: one left over when the clip paused answers when it plays again.
+  let waiting = false;
+  const follow = () => {
+    if (waiting || video.paused) return;
+    waiting = true;
+    const next = () => {
+      waiting = false;
+      repaint(view);
+      follow();
+    };
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(next);
+    else requestAnimationFrame(next);
   };
   video.addEventListener('playing', () => {
     if (!clip) {
       clip = new T.VideoTexture(video);
       sets[0].show(clip, 16 / 9, 1.14);
     }
-    onFrame();
+    repaint(view);
+    follow();
   });
 
   // Where each set stands: [x, y, z, yaw, scale], and the room they take.

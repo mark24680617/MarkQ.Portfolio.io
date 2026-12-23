@@ -88,7 +88,6 @@ export function makeGuitar({ T, aim, project, size, look, narrow, again }, src, 
     again();
   });
   box.append(button);
-  off.querySelector('.mid').append(box);
 
   const v = new T.Vector3(),
     target = new T.Vector3(0, 3, 0);
@@ -125,5 +124,16 @@ export function makeGuitar({ T, aim, project, size, look, narrow, again }, src, 
       height: `${Math.max(...ys) - top}px`,
     });
   }
-  return { scene, cam, draw, host: () => off, moving: ringing, anytime: true };
+  return {
+    scene,
+    cam,
+    draw,
+    host: () => off,
+    moving: ringing,
+    ready: () => off.querySelector('.mid').append(box),
+    // On the laptop station the room lies beside the words, so it can come in at any time; on the phone it moves them.
+    get anytime() {
+      return !narrow.matches;
+    },
+  };
 }

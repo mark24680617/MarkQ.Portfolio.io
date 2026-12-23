@@ -106,6 +106,7 @@ export function initSuns() {
   on('measure', () => {
     size();
     paint();
+    sync(); // the 3D sun may have gone (gl.js: drop)
   });
   size();
   paint();

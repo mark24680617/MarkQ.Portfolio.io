@@ -13,6 +13,8 @@ html.motion .numbered .ident { isolation: isolate; }
 html.motion .card.three.moving .bar { background-color: color-mix(in srgb, var(--c) calc(var(--solid, 1) * 100%), transparent); background-image: none; }
 html.motion .card.three.moving .bar::before, html.motion .card.three.moving .wclock { display: none; }
 html.motion .card.three.moving .bar :is(.peek, .mini, .feed) { opacity: 0; }
+/* A bar that was previewing under the pointer keeps its picture until it turns, as on the flat wall. */
+html.motion .card.three.moving .held :is(.peek, .mini) { opacity: var(--solid, 1); }
 html.motion .card.three.moving .bar:not(:focus-visible) :is(b, .umd) { opacity: calc(var(--label, 1) - var(--t) * 3); }
 /* A small set has room for its number and name only, however near the camera is. */
 html.motion .card.three.walled .bar:not(.b1) .umd .s { display: none; }
@@ -22,7 +24,7 @@ html.motion .card.three.moving :is(.b1, .pvw) .tally { right: auto; left: 48px; 
 /* Channel 2. The road stands on the big characters, under the card and the copy. */
 html.motion .three .s-map { visibility: hidden; }
 html.motion .shunlu.three .s-han { z-index: 0; }
-html.motion .shunlu.three canvas.gl { z-index: 1; }
+html.motion .shunlu.three .world > canvas.gl { z-index: 1; }
 html.motion .shunlu.three :is(.s-side, .s-card, .s-copy) { z-index: 2; }
 .gl-tag { position: absolute; left: 0; top: 0; z-index: 2; padding: 5px 9px; background: #000; color: #fff; font: 700 14px/1.2 var(--text); white-space: nowrap; pointer-events: none; opacity: 0; }
 /* Two probes read by gl-road.js: the phone's room for the road over the trip card, then over the line both agreed. */
@@ -42,12 +44,12 @@ html.motion .suns.three canvas.gl { inset: 0; grid-area: auto; height: 100%; }
 @media (min-width: 1001px) {
   .g-room { position: absolute; right: 84px; bottom: 74px; width: min(37vw, 74svh); height: min(72svh, 48vw); pointer-events: none; }
   .g-room button { pointer-events: auto; }
-  html.motion .shunlu.three canvas.gl { -webkit-mask: linear-gradient(90deg, #000 calc(var(--gl-side, 100%) - 40px), transparent calc(var(--gl-side, 100%) + 10px)); mask: linear-gradient(90deg, #000 calc(var(--gl-side, 100%) - 40px), transparent calc(var(--gl-side, 100%) + 10px)); }
+  html.motion .shunlu.three .world > canvas.gl { -webkit-mask: linear-gradient(90deg, #000 calc(var(--gl-side, 100%) - 40px), transparent calc(var(--gl-side, 100%) + 10px)); mask: linear-gradient(90deg, #000 calc(var(--gl-side, 100%) - 40px), transparent calc(var(--gl-side, 100%) + 10px)); }
 }
 @media (max-width: 1000px) {
   .g-room { position: relative; height: min(84vw, 380px); margin-top: 24px; }
   html.motion .card.three.moving :is(.b1, .pvw) .tally { left: 28px; top: 4px; }
   html.motion .gl-a { top: var(--mt); bottom: calc(var(--keep-low) + var(--cardh) + 4px); }
   html.motion .gl-b { top: var(--mt); height: calc(var(--kz, var(--keep-note)) - var(--mt)); }
-  html.motion .shunlu.three canvas.gl { -webkit-mask: linear-gradient(#000 calc(var(--gl-end, 100%) - 22px), transparent var(--gl-end, 100%)); mask: linear-gradient(#000 calc(var(--gl-end, 100%) - 22px), transparent var(--gl-end, 100%)); }
+  html.motion .shunlu.three .world > canvas.gl { -webkit-mask: linear-gradient(#000 calc(var(--gl-end, 100%) - 22px), transparent var(--gl-end, 100%)); mask: linear-gradient(#000 calc(var(--gl-end, 100%) - 22px), transparent var(--gl-end, 100%)); }
 }

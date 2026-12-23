@@ -6,7 +6,23 @@ import { clamp, ease, mix } from './maths.js';
 
 const RAD = Math.PI / 180;
 
-export function makeNumbers({ T, aim, size, look, narrow }, src, env) {
+// The room for a number on its title card: from under the controls (and an On demand cut's transport) to the card's name.
+// w and h: the number's own size. Returns where its middle goes, in px, and the px to one of its units.
+export function roomOn(ident, W, phone, w, h) {
+  const css = getComputedStyle(ident),
+    pad = parseFloat(css.paddingLeft);
+  const top = phone ? parseFloat(css.paddingTop) + 4 : 58,
+    bottom = ident.querySelector('.row').offsetTop - (phone ? 14 : 20);
+  const right = phone ? W - pad : W - 90,
+    wide = (right - pad) * (phone ? 0.78 : 0.6);
+  return {
+    x: phone ? W / 2 : mix(pad, right, 0.6),
+    y: (top + bottom) / 2,
+    s: Math.min((bottom - top) / h, wide / w) * 0.94,
+  };
+}
+
+export function makeNumbers({ T, aim, size, look, narrow, again }, src, env) {
   // Looked up once: a part leaves `src` when it joins its number.
   const parts = {};
   src.traverse((o) => {
@@ -118,6 +134,7 @@ export function makeNumbers({ T, aim, size, look, narrow }, src, env) {
       m.map = t;
       m.color.set('#fff');
       m.needsUpdate = true;
+      again();
     });
     o.scale.setScalar(scale);
     wall6.add(o);
@@ -146,8 +163,7 @@ export function makeNumbers({ T, aim, size, look, narrow }, src, env) {
     const scene = new T.Scene(),
       cam = new T.PerspectiveCamera(30, 1, 0.1, 100),
       group = new T.Group();
-    const ident = document.querySelector(`[data-ch="${n}"] .ident`),
-      row = ident.querySelector('.row');
+    const ident = document.querySelector(`[data-ch="${n}"] .ident`);
     scene.environment = env;
     scene.environmentIntensity = 0.72;
     group.add(object);
@@ -172,21 +188,14 @@ export function makeNumbers({ T, aim, size, look, narrow }, src, env) {
     const target = new T.Vector3(0, over / 2, 0);
 
     const draw = ({ a, k }) => {
-      const [W, H] = size(),
-        phone = narrow.matches,
-        pad = parseFloat(getComputedStyle(ident).paddingLeft);
-      // The room over the name: from under the controls to the name and its line.
-      const top = phone ? 64 : 58,
-        bottom = row.offsetTop - (phone ? 14 : 20),
-        right = phone ? W - pad : W - 90;
-      const s = Math.min((bottom - top) / tall, ((right - pad) * (phone ? 0.78 : 0.6)) / wide) * 0.94;
+      const { x, y, s } = roomOn(ident, size()[0], narrow.matches, wide, tall);
       own(a, k);
       group.rotation.set(
         (mix(-16, 9, ease(a)) + look.y * 5) * RAD,
         (mix(-78, -20, ease(a)) + k * 62 + look.x * 9) * RAD,
         0,
       );
-      aim(cam, { target, s, sx: phone ? W / 2 : mix(pad, right, 0.6), sy: (top + bottom) / 2 });
+      aim(cam, { target, s, sx: x, sy: y });
     };
     return { scene, cam, draw, host: () => ident, keep: true };
   });

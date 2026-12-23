@@ -91,11 +91,13 @@ export function initCard() {
     syncVideo(video, state.channel === 0 && m > 0.5 && p < 0.96);
     if (wall3d) {
       wall3d({ p, t, from: start || lay.from, strip, head, seen, lit }).forEach((o, i) => {
-        // At the end of the take channel 1's link is the whole stage, in its yellow, as on the flat wall.
-        const r = i ? o.r : o.r.map((v, k) => mix(v, lay.full[k], clamp((t - 0.75) * 5)));
+        // In the take channel 1's link grows to the whole stage, in its yellow. The others, whose sets leave the screen,
+        // go to their places on the flat wall once their names have faded, so a Tab still finds them on the stage.
+        const to = i ? lay.wall[i] : lay.full, r = o.r.map((v, k) => mix(v, to[k], clamp(i ? (t - 0.2) * 8 : (t - 0.75) * 5)));
         bars[i].style.setProperty('--m', o.m.toFixed(4));
         bars[i].style.setProperty('--solid', o.solid.toFixed(3)); // how much of the flat bar still covers the set
         bars[i].style.setProperty('--label', o.label.toFixed(3));
+        if (bars[i] === held) held.classList.toggle('still', !o.m); // its number keeps the resting look until it moves
         put(bars[i], r);
       });
       return;

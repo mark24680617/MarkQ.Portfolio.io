@@ -1,5 +1,5 @@
 // Shared state and a tiny event bus. Events: progress (n, p), channel (n, prev), motion (isOn),
-// measure (), remote ().
+// measure (), remote (), frame () after each frame of scroll, lean () when the mouse moves the 3D wall, strum ().
 export const state = { motion: false, channel: 0 };
 
 const listeners = new Map();

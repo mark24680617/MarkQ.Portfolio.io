@@ -24,7 +24,8 @@ let T,
   W = 0,
   H = 0,
   spinning = 0,
-  asked = false;
+  asked = false,
+  more = null; // loads the rest of the pictures, at the first scroll with motion on
 
 // Points the camera so that `target` lands on the screen point (sx, sy) with `s` px to a unit there.
 function aim(cam, { target, yaw = 0, pitch = 0, s, sx, sy }) {
@@ -82,6 +83,7 @@ function freeze(v) {
   v.still.setAttribute('aria-hidden', 'true');
   v.still.width = canvas.width;
   v.still.height = canvas.height;
+  v.still.style.cssText = canvas.style.cssText; // the live canvas's size on the page, which is the stage's and not its host's
   paint(v);
   v.still.getContext('2d').drawImage(canvas, 0, 0);
   host.prepend(v.still);
@@ -121,6 +123,10 @@ const again = () => {
 function direct() {
   if (!state.motion || !renderer) return;
   const now = sight();
+  if (more && now.y > 0) {
+    more().catch(console.error);
+    more = null;
+  }
   for (const w of waiting.filter((v) => v.anytime || canSwap(now, v.n))) {
     waiting.splice(waiting.indexOf(w), 1);
     w.kinds.forEach((kind) => {
@@ -129,14 +135,14 @@ function direct() {
     w.sec.classList.add(...w.kinds.map((kind) => (kind === 'scene' ? 'three' : 'numbered')));
     w.ready?.();
   }
-  const on = liveAt(now, narrow.matches),
-    v = views[on.kind][on.n];
-  if (!v || !on.n) return; // the card draws the wall itself
-  if (on.kind === 'number') {
-    still(views.scene[on.n], LIFTED, v); // the scene this card lifts off
-    if (on.a < 1) still(views.scene[on.n - 1], now.ps[on.n - 1], v); // the scene it comes in under
+  const at = liveAt(now, narrow.matches),
+    v = views[at.kind][at.n];
+  if (!v || !at.n) return; // the card draws the wall itself
+  if (at.kind === 'number') {
+    still(views.scene[at.n], LIFTED, v); // the scene this card lifts off
+    if (at.a < 1) still(views.scene[at.n - 1], now.ps[at.n - 1], v); // the scene it comes in under
   }
-  show(v, on);
+  show(v, at);
 }
 
 function size() {
@@ -163,7 +169,7 @@ function lean() {
 
 // Back to the flat page, for good: the browser has taken the canvas away.
 function drop() {
-  renderer = live = null;
+  renderer = live = more = null;
   waiting.length = 0;
   useWall(null);
   document.querySelectorAll('.three, .numbered').forEach((el) => el.classList.remove('three', 'numbered'));
@@ -228,16 +234,18 @@ async function boot() {
       return view.places;
     });
   on('measure', () => {
-    if (renderer) {
-      size();
-      direct();
-    }
+    if (!renderer) return;
+    size();
+    direct();
+    if (live === views.scene[0]) emit('lean'); // the card drew before the canvas had its new size
   });
   on('frame', direct);
   // While motion is off the canvases are hidden (gl.css); when it comes back the picture is drawn again.
   on('motion', (isOn) => {
     if (isOn) direct();
   });
+  // The words beside a picture, and the tags on the road, take another room in the other language.
+  document.addEventListener('langchange', again);
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     addEventListener(
       'pointermove',
@@ -254,8 +262,8 @@ async function boot() {
   }
   await add(0, ['scene'], view);
 
-  // The rest at the first scroll. Each part stands alone: one that fails leaves its section flat.
-  const rest = async () => {
+  // The rest. Each part stands alone: one that fails leaves its section flat.
+  more = async () => {
     const day = room(
       ['#ffffff', 0.62],
       [
@@ -275,8 +283,7 @@ async function boot() {
     await part('./gl-suns.js', null, (m) => add(4, ['number', 'scene'], m.makeSuns(kit)));
     await part('./gl-guitar.js', 'guitar', (m, src) => add(7, ['scene'], m.makeGuitar(kit, src, day)));
   };
-  if (scrollY > 0) rest();
-  else addEventListener('scroll', rest, { once: true, passive: true });
+  direct();
 }
 
 export function initGl() {
