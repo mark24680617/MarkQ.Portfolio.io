@@ -9,6 +9,7 @@ import { state, on } from './state.js';
 import { progressOf } from './driver.js';
 import { channelName } from './strings.js';
 import { syncVideo } from './video.js';
+import { gl } from './gl.js';
 
 const BOX = ['--x', '--y', '--w', '--h'];
 
@@ -27,6 +28,7 @@ export function initCard() {
   // resting: the card has been drawn at rest since the last measure, so start can be read from the page.
   // seen: the first screen has been on screen. A page that loads on a later channel leaves the card moving at
   // progress 1, off screen; the wall's pictures (the monitors', and the clip's poster) wait until it is seen.
+  let strip = 0, head = 0;
   let lay, lit = -1, start = null, held = null, resting = false, seen = false;
 
   const put = (el, r) => r.forEach((v, k) => el.style.setProperty(BOX[k], v.toFixed(1)));
@@ -81,6 +83,17 @@ export function initCard() {
     ask.inert = !askShown(m); // while it shows at half or more it takes taps; then none, and it leaves the Tab order
     card.style.setProperty('--m', m.toFixed(4));
     card.style.setProperty('--t', t.toFixed(4));
+    if (gl.wall) {
+      light(m >= 1 && t < 0.02 ? 1 + Math.min(5, Math.floor(clamp((p - 0.34) / 0.34) * 6)) : -1);
+      if (p < 1 || state.channel === 0) gl.wall.draw({ p, t, from: start || lay.from, strip, head, seen, lit, stage }).forEach((o, i) => {
+        const b = bars[i], full = i || !t ? o.r : o.r.map((v, k) => mix(v, lay.full[k], clamp((t - 0.75) * 5)));
+        b.style.setProperty('--m', o.m.toFixed(4));
+        b.style.setProperty('--solid', o.solid.toFixed(3));
+        b.style.setProperty('--label', o.label.toFixed(3));
+        put(b, full);
+      });
+      return syncVideo(video, state.channel === 0 && m > 0.5 && p < 0.96);
+    }
     bars.forEach((b, i) => {
       const mi = ease((p - 0.02 - i * 0.012) / 0.26); // each bar leaves a beat after the one before it
       let r = (start || lay.from)[i].map((v, k) => mix(v, lay.wall[i][k], mi));
@@ -102,9 +115,9 @@ export function initCard() {
   const measure = () => {
     const phone = narrow.matches;
     const css = getComputedStyle(card);
-    const strip = parseFloat(css.getPropertyValue('--strip'));
+    strip = parseFloat(css.getPropertyValue('--strip'));
     const nameRow = phone ? parseFloat(getComputedStyle(name).height) : 0;
-    const head = phone ? parseFloat(css.getPropertyValue('--keep-top')) : 0;
+    head = phone ? parseFloat(css.getPropertyValue('--keep-top')) : 0;
     lay = layWall(stage.clientWidth, stage.clientHeight, strip, { phone, nameRow, head });
     forget(); // rects read at an older size
     resting = false;

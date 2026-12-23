@@ -7,6 +7,7 @@
 // Imports nothing that touches the page on load, so node can test the timeline.
 import { clamp } from './maths.js';
 import { state, on } from './state.js';
+import { gl } from './gl.js';
 
 const PICKUP = 0.4;
 const BEHIND = 0.035;
@@ -50,6 +51,7 @@ export function initShunlu() {
     sec.classList.toggle('agreed', agree >= 0.5);
     place(car, carAt(p));
     place(rider, riderAt(p));
+    if (p > 0 || state.channel === 2) gl.road?.draw({ p, d: carAt(p), agree });
   };
 
   on('progress', (n, v) => {
@@ -61,5 +63,6 @@ export function initShunlu() {
     if (!isOn) p = 0;
     render();
   });
+  on('measure', () => { if (state.motion && state.channel === 2) render(); });
   render();
 }
