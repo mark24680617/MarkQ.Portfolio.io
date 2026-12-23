@@ -21,11 +21,19 @@ Plain **HTML / CSS / vanilla JavaScript** — no build step. The only libraries 
 - `station/fonts/`, `station/img/`, `station/media/` — self-hosted fonts with their licences, pictures, and the demo clip
 - `gallery.html`, `gallery.js` — photo gallery with lightbox (Three.js)
 - `globe.js` — interactive 3D globe (cobe)
+- `index.md`, `zh/index.md`, `zh/index.html`, `llms.txt`, `sitemap.xml` — the site as text, for search engines and
+  agents that run no scripts. `tools/text.mjs` makes them, and the structured data in `index.html`, from the page's own copy
+- `robots.txt` lets every crawler in, `.nojekyll` makes GitHub Pages serve the `.md` files as they are, and the
+  32-character `.txt` file proves to IndexNow that the site is ours
 - `i18n-zh.js`, `i18n.js` — EN/中文 switch. English is the authored default and
   lives in the HTML; `i18n-zh.js` holds only the Chinese. `?lang=zh` deep-links
   into Chinese and the choice persists in `localStorage`.
 
 Run `node --test tests/` to run every test.
+
+Run `node tools/text.mjs` after any copy change, in English or Chinese: it rewrites the
+text files and dates the changed pages in the sitemap.
+`tests/text.test.mjs` fails while they are out of date.
 
 Run the translation gate with `node --test tests/i18n.test.mjs` before committing
 any copy change. It fails on a missing key, a key nothing uses, English left

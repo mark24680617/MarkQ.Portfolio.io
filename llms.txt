@@ -1,0 +1,31 @@
+# Mark Qiu
+
+> Mark Qiu is a product engineer who takes products from a first idea to people using them: Make Me a Movie, Shunlu, CocktailSteps and Ten Thousand Suns.
+
+Mark Qiu (邱天承 in Chinese) is the founder of LUQ LABS. The home page is an animated TV station; the text versions below hold its main text without the pictures.
+
+## The site
+
+- [Everything as text, in English](https://markqiu.me/index.md): products, work history, other projects, school and contact links
+- [中文文字版](https://markqiu.me/zh/index.md): 产品、工作经历、其他作品、学校和联系方式
+- [中文网页](https://markqiu.me/zh/): 同样的内容，网页形式
+- [Home page](https://markqiu.me/): the full site, in English and Chinese
+- [Photo gallery](https://markqiu.me/gallery.html): Photographs by Mark Qiu: Japan, California, Arizona, Oregon, México, Shanghai, Yunnan, Sichuan and the Silk Road.
+
+## Products
+
+- [Make Me a Movie](https://makemeamovie.app/): Live. A chat agent that turns a written brief into a finished short film.
+- [Shunlu 顺路](https://shunlu.app/): On the App Store since November 2026, in Chinese and English.
+- [CocktailSteps](https://cocktailsteps.com/): Live. Built for OpenAI Build Week.
+- [Ten Thousand Suns](https://luqlabs.com/ten_thousand_suns/): Open to visit. Presented at the United Nations.
+
+## The products' own pages for agents
+
+- [Make Me a Movie](https://makemeamovie.app/llms.txt)
+- [Shunlu 顺路](https://shunlu.app/llms.txt)
+
+## Contact
+
+- [Email](mailto:mark24680617@gmail.com)
+- [LinkedIn](https://www.linkedin.com/in/mark-q-4a1901237/)
+- [GitHub](https://github.com/mark24680617)

@@ -1,0 +1,47 @@
+/* The Chinese text page, zh/index.html: the station's colours and faces, no pictures and no script. */
+@font-face { font-family: "Anybody"; src: url(fonts/anybody-latin-wdth-wght.woff2) format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url(fonts/figtree-latin-wght.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+:root {
+  --han: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --display: "Anybody", "Arial Black", var(--han);
+  --edge: clamp(20px, 5vw, 72px);
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: #000; color: #fff; font: 400 17px/1.85 "Figtree", var(--han); -webkit-text-size-adjust: 100%;
+  border-top: 14px solid; border-image: linear-gradient(90deg, #ECE658 0 14.3%, #C4321C 0 28.6%, #C69856 0 42.9%, #F5C56A 0 57.2%, #2EC4B6 0 71.5%, #2B59E0 0 85.8%, #D9D7CF 0) 14;
+}
+header { padding: clamp(48px, 9vw, 120px) var(--edge) clamp(40px, 6vw, 80px); }
+h1 { font: 700 clamp(64px, 17vw, 200px)/1 var(--han); letter-spacing: .04em; }
+h1 span { display: block; margin-top: .6em; font: 900 .3em/1 var(--display); font-stretch: 125%; letter-spacing: -.01em; color: #ECE658; }
+header p { max-width: 30em; margin-top: 28px; font-size: clamp(18px, 2vw, 22px); }
+a { color: inherit; text-underline-offset: .28em; text-decoration-thickness: 2px; }
+a:hover { text-decoration-thickness: 4px; }
+a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.open { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.open a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
+.open a:first-child { padding: 0 24px; background: #ECE658; color: #000; text-decoration: none; }
+.open a:first-child:hover { background: #fff; }
+
+section, footer { padding-bottom: clamp(40px, 6vw, 72px); }
+h2 { display: flex; align-items: baseline; gap: .5em; padding: 14px var(--edge); background: var(--c); color: var(--ink); font: 900 clamp(26px, 4.6vw, 52px)/1.15 var(--display); font-stretch: 118%; }
+[style*="#050407"] h2 { border-block: 2px solid var(--ink); }
+h2 b { font-stretch: 150%; }
+section > :not(h2, article), footer > p { max-width: calc(42em + 2 * var(--edge)); padding-inline: var(--edge); }
+section > p { margin-top: 18px; }
+section > .st { margin-top: 26px; font-size: 1.2em; font-weight: 700; line-height: 1.6; }
+article { display: grid; padding: 26px var(--edge) 0; }
+h3 { font: 700 24px/1.4 "Figtree", var(--han); }
+.when { color: #2EC4B6; font-weight: 700; }
+article > :not(h3, .when) { max-width: 42em; margin-top: 8px; }
+ul { margin-top: 14px; padding-left: 1.2em; }
+section > ul { padding-left: calc(var(--edge) + 1.2em); }
+li { margin-top: 4px; }
+.built { color: #C9C7C0; }
+.links { display: flex; flex-wrap: wrap; gap: 0 26px; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+@media (min-width: 800px) {
+  article { grid-template-columns: 12em 1fr; column-gap: 32px; }
+  article > * { grid-column: 2; }
+  .when { grid-area: 1 / 1; line-height: 34px; }
+}

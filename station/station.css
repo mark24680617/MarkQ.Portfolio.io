@@ -412,6 +412,7 @@ html.motion body:has(#tx:not([hidden])) .ch .ident { padding-bottom: max(15vh, 1
 }
 @media (hover: hover) { .off li a:hover { background: var(--yellow); color: #000; } }
 .guitar { margin-top: 5vh; font: 600 var(--fs-h5)/1.35 var(--text); }
+.in-zh a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1vh; color: inherit; font: 600 var(--fs-small)/1.4 var(--han); text-underline-offset: .3em; }
 .off .note { padding: 0 var(--pad) 90px; font-size: var(--fs-small); color: #4A4843; }
 
 /* ───────── Fixed chrome: controls, channel rail, subtitle line, Next bumper, transport. */

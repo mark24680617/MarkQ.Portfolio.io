@@ -279,7 +279,7 @@ window.MQ_I18N_ZH = {
 
   /* gallery */
   "gallery.meta.title": "相册 — 邱天承",
-  "gallery.meta.description": "摄影相册 — 邱天承",
+  "gallery.meta.description": "邱天承的摄影作品：日本、加州、亚利桑那、俄勒冈、墨西哥、上海、云南、四川和丝绸之路。",
   "gallery.backlink.aria": "返回作品集",
   "gallery.navhint": "滚动 · 方向键 · 触摸",
   "gallery.noscript": "需要启用 JavaScript。<a href=\"index.html\" style=\"color:#fff;\">返回作品集</a>",
