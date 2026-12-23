@@ -167,7 +167,7 @@ function drop() {
   waiting.length = 0;
   useWall(null);
   document.querySelectorAll('.three, .numbered').forEach((el) => el.classList.remove('three', 'numbered'));
-  document.querySelectorAll('canvas.gl').forEach((el) => el.remove());
+  document.querySelectorAll('canvas.gl, .gl-tag, .gl-a, .gl-b, .g-room').forEach((el) => el.remove());
   emit('measure');
 }
 

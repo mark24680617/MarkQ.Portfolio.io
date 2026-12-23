@@ -110,17 +110,19 @@ export function makeGuitar({ T, aim, project, size, look, narrow, again }, src, 
       sy: r.top - (o.bottom - H) + r.height / 2,
     });
     pair.updateMatrixWorld(true);
-    const at = [
-      [-1.15, -1.6],
-      [1.15, 1.3],
-    ].map(([x, y]) => project(cam, v.set(x, y, 0.4).applyMatrix4(guitar.matrixWorld)));
-    const left = Math.min(at[0][0], at[1][0]),
-      top = Math.min(at[0][1], at[1][1]);
+    // The button lies over the guitar's body, whichever way that leans.
+    const at = [-1.2, 1.2].flatMap((x) =>
+      [-1.62, 1.36].map((y) => project(cam, v.set(x, y, 0.4).applyMatrix4(guitar.matrixWorld))),
+    );
+    const xs = at.map((q) => q[0]),
+      ys = at.map((q) => q[1]),
+      left = Math.min(...xs),
+      top = Math.min(...ys);
     Object.assign(button.style, {
       left: `${left + o.left - r.left}px`,
       top: `${top + o.bottom - H - r.top}px`,
-      width: `${Math.abs(at[0][0] - at[1][0])}px`,
-      height: `${Math.abs(at[0][1] - at[1][1])}px`,
+      width: `${Math.max(...xs) - left}px`,
+      height: `${Math.max(...ys) - top}px`,
     });
   }
   return { scene, cam, draw, host: () => off, moving: ringing, anytime: true };
