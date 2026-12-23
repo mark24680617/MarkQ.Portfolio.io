@@ -273,6 +273,7 @@ window.MQ_I18N_ZH = {
   "s.live.over": "你点的节目播完了。",
   "s.still.pause": "暂停动效",
   "s.still.play": "播放动效",
+  "s.off.strum": "拨一下吉他弦",
   "s.title.ch": "{n} {name}，邱天承",
   "s.movie.brief": "做一部 30 秒的短片，讲一条害羞的小龙和一只睿智的老乌龟。",
 

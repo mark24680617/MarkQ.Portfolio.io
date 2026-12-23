@@ -15,7 +15,7 @@ import { initInfo } from './info.js';
 import { initOnDemand } from './ondemand.js';
 import { on } from './state.js';
 import { s } from './strings.js';
-import { bootGl } from './gl.js';
+import { initGl } from './gl.js';
 
 // Pause motion / Play motion. The label is the state, so the button carries no aria-pressed.
 function wireStill() {
@@ -67,5 +67,5 @@ start();
 // After start(), so the jump is measured in the layout the visitor will see.
 goToHash();
 addEventListener('hashchange', goToHash);
-const later = () => (window.requestIdleCallback || setTimeout)(() => bootGl().catch(console.error));
-if (document.readyState === 'complete') later(); else addEventListener('load', later);
+// Last: the 3D pictures are extra, and wait until the page has loaded.
+initGl();

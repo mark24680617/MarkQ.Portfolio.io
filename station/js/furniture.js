@@ -149,6 +149,19 @@ function sound() {
     src.connect(band).connect(gain).connect(ac.destination);
     src.start();
   };
+  // The guitar's chord, G major from the sixth string up: each string a burst of noise that a short echo of itself
+  // smooths into a note (Karplus and Strong), one after another as a thumb runs over them.
+  const strum = () => [98, 123.47, 146.83, 196, 246.94, 392].forEach((hz, i) => {
+    const rate = ac.sampleRate, len = Math.floor(rate * 1.8), lag = Math.round(rate / hz);
+    const buf = ac.createBuffer(1, len, rate), d = buf.getChannelData(0);
+    for (let k = 0; k < len; k++) d[k] = k < lag ? Math.random() * 2 - 1 : (d[k - lag] + d[k - lag + 1]) * 0.4985;
+    const src = ac.createBufferSource(), gain = ac.createGain();
+    src.buffer = buf;
+    gain.gain.setValueAtTime(0.09, ac.currentTime);
+    gain.gain.linearRampToValueAtTime(0, ac.currentTime + 1.8 + i * 0.034);
+    src.connect(gain).connect(ac.destination);
+    src.start(ac.currentTime + i * 0.034);
+  });
   btn.addEventListener('click', () => {
     const next = btn.getAttribute('aria-pressed') !== 'true';
     btn.setAttribute('aria-pressed', String(next));
@@ -158,7 +171,9 @@ function sound() {
   });
   // Only while the button is shown (station.css takes it away at 1000 px and under), so the sound never plays
   // where the visitor has no button to stop it; the button keeps its state for when it comes back.
-  return () => { if (ac && btn.getAttribute('aria-pressed') === 'true' && btn.getClientRects().length) hiss(); };
+  const allowed = () => ac && btn.getAttribute('aria-pressed') === 'true' && btn.getClientRects().length;
+  on('strum', () => { if (allowed()) strum(); });
+  return () => { if (allowed()) hiss(); };
 }
 
 // A third of a second of visual static over the page. Made the first time it is needed.

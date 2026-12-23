@@ -9,9 +9,13 @@ import { state, on } from './state.js';
 import { progressOf } from './driver.js';
 import { channelName } from './strings.js';
 import { syncVideo } from './video.js';
-import { gl } from './gl.js';
 
 const BOX = ['--x', '--y', '--w', '--h'];
+
+// The 3D wall (gl.js), once it is ready: it draws the bars as seven TV sets and says where each one's face is, so the
+// links, numbers and labels stand on them. null: the flat wall.
+let wall3d = null;
+export const useWall = (draw) => { wall3d = draw; };
 
 export function initCard() {
   const card = document.getElementById('test-card');
@@ -28,8 +32,7 @@ export function initCard() {
   // resting: the card has been drawn at rest since the last measure, so start can be read from the page.
   // seen: the first screen has been on screen. A page that loads on a later channel leaves the card moving at
   // progress 1, off screen; the wall's pictures (the monitors', and the clip's poster) wait until it is seen.
-  let strip = 0, head = 0;
-  let lay, lit = -1, start = null, held = null, resting = false, seen = false;
+  let lay, strip = 0, head = 0, lit = -1, start = null, held = null, resting = false, seen = false;
 
   const put = (el, r) => r.forEach((v, k) => el.style.setProperty(BOX[k], v.toFixed(1)));
   const drop = (el, props) => props.forEach((k) => el.style.removeProperty(k));
@@ -54,7 +57,7 @@ export function initCard() {
     resting = true;
     card.classList.remove('moving', 'seen', 'walled');
     drop(card, ['--m', '--t']);
-    bars.forEach((b) => drop(b, ['--m', ...BOX]));
+    bars.forEach((b) => drop(b, ['--m', '--solid', '--label', ...BOX]));
     drop(clock, BOX);
     ask.inert = false;
     light(-1);
@@ -83,16 +86,19 @@ export function initCard() {
     ask.inert = !askShown(m); // while it shows at half or more it takes taps; then none, and it leaves the Tab order
     card.style.setProperty('--m', m.toFixed(4));
     card.style.setProperty('--t', t.toFixed(4));
-    if (gl.wall) {
-      light(m >= 1 && t < 0.02 ? 1 + Math.min(5, Math.floor(clamp((p - 0.34) / 0.34) * 6)) : -1);
-      if (p < 1 || state.channel === 0) gl.wall.draw({ p, t, from: start || lay.from, strip, head, seen, lit, stage }).forEach((o, i) => {
-        const b = bars[i], full = i || !t ? o.r : o.r.map((v, k) => mix(v, lay.full[k], clamp((t - 0.75) * 5)));
-        b.style.setProperty('--m', o.m.toFixed(4));
-        b.style.setProperty('--solid', o.solid.toFixed(3));
-        b.style.setProperty('--label', o.label.toFixed(3));
-        put(b, full);
+    // While the wall holds, the preview light walks along channels 2 to 7.
+    light(m >= 1 && t < 0.02 ? 1 + Math.min(5, Math.floor(clamp((p - 0.34) / 0.34) * 6)) : -1);
+    syncVideo(video, state.channel === 0 && m > 0.5 && p < 0.96);
+    if (wall3d) {
+      wall3d({ p, t, from: start || lay.from, strip, head, seen, lit }).forEach((o, i) => {
+        // At the end of the take channel 1's link is the whole stage, in its yellow, as on the flat wall.
+        const r = i ? o.r : o.r.map((v, k) => mix(v, lay.full[k], clamp((t - 0.75) * 5)));
+        bars[i].style.setProperty('--m', o.m.toFixed(4));
+        bars[i].style.setProperty('--solid', o.solid.toFixed(3)); // how much of the flat bar still covers the set
+        bars[i].style.setProperty('--label', o.label.toFixed(3));
+        put(bars[i], r);
       });
-      return syncVideo(video, state.channel === 0 && m > 0.5 && p < 0.96);
+      return;
     }
     bars.forEach((b, i) => {
       const mi = ease((p - 0.02 - i * 0.012) / 0.26); // each bar leaves a beat after the one before it
@@ -103,9 +109,6 @@ export function initCard() {
       put(b, r);
     });
     if (lay.clock) put(clock, lay.clock);
-    // While the wall holds, the preview light walks along channels 2 to 7.
-    light(m >= 1 && t < 0.02 ? 1 + Math.min(5, Math.floor(clamp((p - 0.34) / 0.34) * 6)) : -1);
-    syncVideo(video, state.channel === 0 && m > 0.5 && p < 0.96);
   };
 
   // Sizes changed, or motion turned on or off (measure fires for both): lay the wall out again and redraw.
@@ -126,6 +129,7 @@ export function initCard() {
 
   on('progress', (n, p) => { if (n === 0) render(p); });
   on('measure', measure);
+  on('lean', () => render(progressOf(0))); // the mouse leaned the 3D wall
   const look = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     look.disconnect();

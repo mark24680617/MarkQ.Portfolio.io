@@ -968,13 +968,14 @@ test('channel 1\'s brief reaches the accessibility tree once and whole, never in
   assert.equal(text(bubble[1], copies[0]), text(PAGE, TAGS.find((t) => t.attrs['data-s'] === 'movie.brief')));
 });
 
-test('the static sound plays only while the Sound button is shown', () => {
+test('the static and the guitar sound only while the Sound button is shown', () => {
   // station.css takes the button away at 1000 px and under. A visitor who switched the sound on in a wider window
   // and then narrowed it would hear static on every channel change with no button to stop it.
   const src = readFileSync(ROOT + 'station/js/furniture.js', 'utf8');
-  const player = src.slice(src.indexOf('function sound()')).match(/\n  return \(\) => \{([^\n]*)\};/);
-  assert.ok(player, 'sound() no longer returns its one-line player');
-  assert.match(player[1], /btn\.getClientRects\(\)\.length/, 'the player does not ask whether the button is shown');
+  const sound = src.slice(src.indexOf('function sound()'), src.indexOf('\n}\n', src.indexOf('function sound()')));
+  assert.match(sound, /const allowed = \(\) => [^\n]*btn\.getClientRects\(\)\.length/, 'allowed() does not ask whether the button is shown');
+  assert.match(sound, /if \(allowed\(\)\) strum\(\)/);
+  assert.match(sound, /return \(\) => \{ if \(allowed\(\)\) hiss\(\); \};/);
 });
 
 test('a laptop guide row\'s travel is read from where its last block ends, not from the row\'s own box', () => {

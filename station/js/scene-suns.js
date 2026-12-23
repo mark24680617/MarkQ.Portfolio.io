@@ -66,9 +66,11 @@ export function initSuns() {
   };
 
   // One picture: gathered by progress with motion on, the whole sun without it.
-  const paint = (t = performance.now()) => (state.motion ? draw(gatherAt(p), t) : draw(1, REST));
+  const paint = (t = performance.now()) => !covered() && (state.motion ? draw(gatherAt(p), t) : draw(1, REST));
 
-  const running = () => state.motion && state.channel === CHANNEL;
+  // With the 3D sun in its place (gl-suns.js) the flat one rests.
+  const covered = () => state.motion && sec.classList.contains('three');
+  const running = () => state.motion && state.channel === CHANNEL && !covered();
   const loop = (t) => {
     paint(t);
     frame = running() ? requestAnimationFrame(loop) : 0;

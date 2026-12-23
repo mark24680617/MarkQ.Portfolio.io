@@ -28,6 +28,9 @@ export const scrollSpan = (n) => (state.motion ? Math.max(0, heights[n] - vh) : 
 
 export const progressOf = (n) => last[n] || 0;
 
+// Where the page stands, for the 3D canvas: the scroll, the stage's height, and each section's top, height and progress.
+export const sight = () => ({ y: scrollY, vh, tops, heights, ps: last });
+
 // Scroll to the start of channel n.
 export function go(n) {
   scrollTo({ top: sectionTop(n), behavior: 'instant' });
@@ -78,6 +81,7 @@ function frame() {
   if (now !== prev) state.channel = now;
   for (const [n, , p] of changed) emit('progress', n, p);
   if (now !== prev) emit('channel', now, prev);
+  emit('frame');
 }
 
 function schedule() {
