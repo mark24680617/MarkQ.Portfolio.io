@@ -1,0 +1,42 @@
+/* Channel 3's film (scene-bar.js): what changes while rendered frames stand in for the drawing's shapes. The drawing
+   keeps its words, so they stay live text in both languages, and its scan line, which runs behind the bottles. Without
+   the class .film nothing here applies, but for the canvas being away. */
+.c-film { display: none; }
+html.motion .film .c-film { display: block; position: absolute; z-index: 1; max-width: none; aspect-ratio: 1360 / 745; pointer-events: none; }
+html.motion .film .c-art :is(path, rect:not(.scan), line, circle) { display: none; }
+/* The line ends at the shelf, and glows: it is a tube of light, and the frames hold what the glass makes of it. */
+html.motion .film .c-art .scan { height: 262px; fill: #FFF3DC; filter: drop-shadow(0 0 5px #FFB45C); }
+
+/* A frame shows the drawing's units from x -10 to 830 and y 16 to 476; the drawing itself is x 20 to 820, y 70 to 470.
+   So a frame is 840 of its 800 units wide, and starts 30 units left of it and 54 above. */
+@media (min-width: 1001px) {
+  /* The bottles pour and the cherry falls where the name stands, so the drink is named once the cherry is in. */
+  html.motion .cock.film { --mk: clamp(0, calc((var(--p, 0) - .88) / .04), 1); }
+  /* The shot becomes a box of the drawing's size, and the canvas is laid out in shares of it. */
+  html.motion .film .c-shot { display: block; position: relative; width: min(100%, calc((100svh - var(--pt) - var(--pb)) * 2)); justify-self: center; }
+  html.motion .film .c-art { display: block; width: 100%; }
+  html.motion .film .c-film { left: -3.75%; top: -13.5%; width: 105%; }
+}
+
+@media (max-width: 1000px) {
+  /* The camera move of channels.css, with another end: the bottle pours 135 units above the point the glass shot is
+     hung by (y 168), and it must clear the controls. So the shot hangs lower, and on a short stage it is smaller
+     (--end is its size in shelf shots). */
+  html.motion .cock.film {
+    --end: .78;
+    --y2: min(max(var(--keep-top) + var(--u) * var(--end) * 135 + clamp(0px, (var(--cy) - var(--keep-top) - var(--u) * var(--end) * 419) / 2, 40px), var(--mt) - 4px), var(--cy) - var(--u) * var(--end) * 284);
+    --shot: translate(calc(var(--cam) * (100vw - var(--pad) - var(--x0) - var(--u) * var(--end) * 780)), calc(var(--cam) * (var(--y2) - var(--y0) - var(--u) * var(--end) * 98))) scale(calc(1 - var(--cam) * (1 - var(--end))));
+    --wipe: clamp(0, calc((var(--p, 0) - .45) / .06), 1);
+  }
+  html.motion .film .c-art { transform: var(--shot); }
+  html.motion .film .c-film {
+    left: var(--x0); top: var(--y0); width: calc(var(--u) * 840); transform-origin: 0 0;
+    transform: var(--shot) translate(calc(var(--u) * -30), calc(var(--u) * -54));
+    /* The shelf goes dark from the left as the glass comes in: a slanted edge follows the rye across. It ends between
+       the shelf's end (524 units along it) and the bottle that pours (566), so the one is gone and the other whole. */
+    --edge: calc(var(--u) * var(--wipe) * 566);
+    --dark: linear-gradient(64.4deg, transparent calc(var(--edge) - var(--u) * (42 + 180 * (1 - var(--wipe)))), #000 var(--edge));
+    -webkit-mask: var(--dark); mask: var(--dark);
+  }
+}
+@media (max-width: 1000px) and (max-height: 600px) { html.motion .cock.film { --end: .6; } }

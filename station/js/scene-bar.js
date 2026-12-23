@@ -1,0 +1,138 @@
+// Channel 3: the bar in glass. The shelf, the two pours and the drink are a film rendered ahead in Blender, one file a
+// frame in station/bar/. This module draws the frame for the scroll position on a canvas in the drawing's place, so
+// nothing moves by itself. While the film is on, the section has the class .film: bar.css then hides the drawing's
+// shapes and keeps its words and its scan line. Without it (motion off, Save-Data, a failed or
+// unfinished load) the flat drawing stays as it is.
+// Imports nothing that touches the page on load, so node can test the timeline.
+import { clamp, mix } from './maths.js';
+import { state, on } from './state.js';
+
+const CHANNEL = 3;
+const WIDTH = 1360, HEIGHT = 745;
+const AT_ONCE = 6;
+
+// The film's timeline as [progress, frame]: the light sweeps the shelf (.14 to .40), the rye crosses (.43 to .52) and
+// pours (to .66), the bottles change places (to .74), the vermouth pours (to .82) and goes back (to .862), the cherry
+// drops and settles (to .92). Frames are spent where things move, so the steps between them are uneven.
+export const STOPS = [[0, 0], [0.14, 2], [0.40, 14], [0.43, 15], [0.52, 34], [0.66, 43], [0.74, 66], [0.82, 73], [0.862, 86], [0.92, 94], [1, 96]];
+export const FRAMES = STOPS.at(-1)[1] + 1;
+// The frames in which something is in the air: the rye over, the change of bottles, the vermouth back and the cherry.
+export const FLIGHTS = [[15, 34], [43, 66], [73, 94]];
+export const COARSE = 8;
+export const frameFile = (f) => `station/bar/${String(f).padStart(3, '0')}.webp`;
+
+// Where in the film progress p is, in frames: 25.4 is four tenths of the way from frame 25 to 26.
+export const frameAt = (p) => {
+  const q = clamp(p);
+  const i = Math.max(1, STOPS.findIndex(([at]) => q <= at));
+  const [p0, f0] = STOPS[i - 1], [p1, f1] = STOPS[i];
+  return mix(f0, f1, (q - p0) / (p1 - p0));
+};
+
+// The loaded frame nearest to a position, or -1. `has` tells whether a frame is loaded.
+export const nearest = (at, has) => {
+  let best = -1;
+  for (let f = 0; f < FRAMES; f++) if (has(f) && (best < 0 || Math.abs(f - at) < Math.abs(best - at))) best = f;
+  return best;
+};
+
+// What to draw at a position, as [frame, share] pairs that add up to 1. While the light and the levels change it is a mix
+// of the two neighbours. While a bottle or the cherry is in the air it is the nearer one alone: a mix would show
+// it twice. While a neighbour is missing it is the nearest frame there is.
+export const blend = (at, has) => {
+  const a = Math.floor(at), b = Math.ceil(at);
+  const flying = FLIGHTS.some(([from, to]) => at > from && at < to);
+  if (a !== b && !flying && has(a) && has(b)) return [[a, b - at], [b, at - a]];
+  const f = nearest(at, has);
+  return f < 0 ? [] : [[f, 1]];
+};
+
+// The next frame to load, or -1: first every eighth, so the whole film is there roughly, then the one nearest to the
+// visitor. `left` tells whether a frame has still to be asked for.
+export const nextFrame = (at, left) => {
+  for (let f = 0; f < FRAMES; f += COARSE) if (left(f)) return f;
+  return nearest(at, left);
+};
+
+export function initBar() {
+  const sec = document.getElementById('cocktailsteps');
+  const cv = sec.querySelector('.c-film');
+  const cx = cv.getContext('2d');
+  // Loaded pictures only. They stay Image elements, so the browser may drop what it has decoded.
+  const pics = [];
+  const asked = new Set();
+  let loading = 0, failed = false;
+  // The driver's last progress for this channel. It resets to 0 when motion turns off, as the driver's does.
+  let p = 0;
+
+  const has = (f) => Boolean(pics[f]);
+  const allowed = () => state.motion && !failed && !navigator.connection?.saveData;
+
+  const load = () => {
+    while (loading < AT_ONCE && !failed) {
+      const f = nextFrame(frameAt(p), (n) => !asked.has(n));
+      if (f < 0) return;
+      asked.add(f);
+      loading++;
+      const img = new Image();
+      img.onload = () => {
+        pics[f] = img;
+        loading--;
+        sync();
+      };
+      img.onerror = () => {
+        loading--;
+        // Without the rough film there is none; a later frame that fails is only a coarser step.
+        if (f % COARSE === 0) failed = true;
+        sync();
+      };
+      img.src = frameFile(f);
+    }
+  };
+
+  const draw = () => {
+    if (!cv.width) return;
+    cx.clearRect(0, 0, cv.width, cv.height);
+    // The frames are see-through, so their shares are added up: the usual way would leave the first one showing.
+    cx.globalCompositeOperation = 'lighter';
+    for (const [f, share] of blend(frameAt(p), has)) {
+      cx.globalAlpha = share;
+      cx.drawImage(pics[f], 0, 0, cv.width, cv.height);
+    }
+  };
+
+  // The canvas holds pixels only while the channel is current or next to it, and never more than a frame has.
+  const size = () => {
+    const near = sec.classList.contains('film') && Math.abs(state.channel - CHANNEL) <= 1;
+    const w = near ? Math.min(WIDTH, Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1))) : 0;
+    if (w !== cv.width) {
+      cv.width = w;
+      cv.height = Math.round(w * HEIGHT / WIDTH);
+    }
+  };
+
+  const sync = () => {
+    // Not before the page itself is loaded: the film would hold up its load event, and what waits for that.
+    if (document.readyState === 'complete' && allowed() && (state.channel === CHANNEL - 1 || state.channel === CHANNEL)) load();
+    let rough = true;
+    for (let f = 0; f < FRAMES; f += COARSE) rough &&= has(f);
+    // The film never starts under a visitor's eyes on a frame that is not the one for where they are.
+    const film = sec.classList.contains('film');
+    sec.classList.toggle('film', allowed() && rough && (film || has(Math.round(frameAt(p)))));
+    size();
+    draw();
+  };
+
+  on('progress', (n, v) => {
+    if (n !== CHANNEL) return;
+    p = v;
+    draw();
+  });
+  on('channel', sync);
+  on('measure', sync);
+  on('motion', (isOn) => {
+    if (!isOn) p = 0;
+    sync();
+  });
+  addEventListener('load', sync);
+}
