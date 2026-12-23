@@ -10,11 +10,11 @@ html.motion .numbered .ident { isolation: isolate; }
    set stands (--label). The pictures are on the sets' own screens, and the
    lamp on a set is its tally light. */
 .card:not(.moving) canvas.gl { visibility: hidden; }
-html.motion .card.three.moving .bar { background-color: color-mix(in srgb, var(--c) calc(var(--solid, 1) * 100%), transparent); background-image: none; }
+html.motion .card.three.moving .bar { pointer-events: var(--hit, auto); background-color: color-mix(in srgb, var(--c) calc(var(--solid, 1) * 100%), transparent); background-image: none; }
 html.motion .card.three.moving .bar::before, html.motion .card.three.moving .wclock { display: none; }
 html.motion .card.three.moving .bar :is(.peek, .mini, .feed) { opacity: 0; }
 /* A bar that was previewing under the pointer keeps its picture until it turns, as on the flat wall. */
-html.motion .card.three.moving .held :is(.peek, .mini) { opacity: var(--solid, 1); }
+html.motion .card.three.moving .held :is(.peek, .mini) { opacity: calc(var(--solid, 1) - var(--t) * 9); }
 html.motion .card.three.moving .bar:not(:focus-visible) :is(b, .umd) { opacity: calc(var(--label, 1) - var(--t) * 3); }
 /* A small set has room for its number and name only, however near the camera is. */
 html.motion .card.three.walled .bar:not(.b1) .umd .s { display: none; }

@@ -11,6 +11,7 @@ const CHANNEL = 3;
 const WIDTH = 1360, HEIGHT = 745;
 const AT_ONCE = 6;
 const AROUND = 4;
+const PENDING = 4;
 
 // The film's timeline as [progress, frame]: the light sweeps the shelf (.14 to .40), the rye crosses (.43 to .52) and
 // pours (to .66), the bottles change places (to .74), the vermouth pours (to .82) and goes back (to .862), the cherry
@@ -56,8 +57,9 @@ export const nextFrame = (at, left) => {
 };
 
 // The frames held decoded at a position: the rough film, and those around the visitor. A decoded frame takes 4 MB, all
-// of them nearly 400, which a phone may answer by closing the page.
-export const held = (at) => Array.from({ length: FRAMES }, (_, f) => f).filter((f) => f % COARSE === 0 || Math.abs(f - at) <= AROUND);
+// of them nearly 400, which a phone may answer by closing the page. The nearest comes first, so it is decoded first.
+export const held = (at) => Array.from({ length: FRAMES }, (_, f) => f).filter((f) => f % COARSE === 0 || Math.abs(f - at) <= AROUND)
+  .sort((a, b) => Math.abs(a - at) - Math.abs(b - at));
 
 export function initBar() {
   const sec = document.getElementById('cocktailsteps');
@@ -66,7 +68,7 @@ export function initBar() {
   const files = []; // the loaded frames, as they came
   const pics = new Map(); // the decoded ones; null while the browser decodes it, which it does off the main thread
   const asked = new Set();
-  let loading = 0, failed = false;
+  let loading = 0, decoding = 0, failed = false;
   // The driver's last progress for this channel. It resets to 0 when motion turns off, as the driver's does.
   let p = 0;
 
@@ -98,14 +100,20 @@ export function initBar() {
       pic.close();
       pics.delete(f);
     }
+    // A few at a time: a fast scroll would queue frames it has already passed. Each one done asks again for what is wanted.
     for (const f of wanted) {
+      if (decoding === PENDING) return;
       if (!files[f] || pics.has(f)) continue;
       pics.set(f, null);
+      decoding++;
       createImageBitmap(files[f]).then((pic) => pics.set(f, pic), () => {
         delete files[f];
         pics.delete(f);
         lost(f);
-      }).then(sync);
+      }).then(() => {
+        decoding--;
+        sync();
+      });
     }
   };
 
@@ -122,7 +130,7 @@ export function initBar() {
 
   // The canvas holds pixels only while the channel is current or next to it, and never more than a frame has.
   const size = () => {
-    const w = sec.classList.contains('film') && near() ? Math.min(WIDTH, Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1))) : 0;
+    const w = sec.classList.contains('film') ? Math.min(WIDTH, Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1))) : 0;
     if (w !== cv.width) {
       cv.width = w;
       cv.height = Math.round(w * HEIGHT / WIDTH);
@@ -131,13 +139,14 @@ export function initBar() {
 
   const sync = () => {
     // Not before the page itself is loaded: the film would hold up its load event, and what waits for that.
-    if (document.readyState === 'complete' && allowed() && (state.channel === CHANNEL - 1 || state.channel === CHANNEL)) load();
+    if (document.readyState === 'complete' && near()) load();
     hold();
     let rough = true;
     for (let f = 0; f < FRAMES; f += COARSE) rough &&= has(f);
-    // The film never starts under a visitor's eyes on a frame that is not the one for where they are.
+    // The film never starts under a visitor's eyes on a frame that is not the one for where they are. Far away its frames
+    // are given back, so there the drawing stands until they are decoded again.
     const film = sec.classList.contains('film');
-    sec.classList.toggle('film', allowed() && (film || (rough && has(Math.round(frameAt(p))))));
+    sec.classList.toggle('film', near() && (film || (rough && has(Math.round(frameAt(p))))));
     size();
     draw();
   };

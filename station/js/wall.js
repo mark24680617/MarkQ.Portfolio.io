@@ -24,3 +24,10 @@ export function layWall(W, H, strip, { phone = W <= 1000, nameRow = 0, head = 0 
   }
   return { phone, from, wall, full, clock };
 }
+
+// The part of rect [x, y, w, h] that is on the stage, or null if less than a usable strip of it is.
+export function onStage([x, y, w, h], [, , W, H]) {
+  const l = Math.max(0, x), u = Math.max(0, y);
+  const r = [l, u, Math.min(W, x + w) - l, Math.min(H, y + h) - u];
+  return Math.min(r[2], r[3]) < 24 ? null : r;
+}

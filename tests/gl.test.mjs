@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { liftAt, liveAt, canSwap, LIFTED } from '../station/js/gl-live.js';
+import { onStage } from '../station/js/wall.js';
 
 const ROOT = new URL('../', import.meta.url).pathname;
 const read = (f) => readFileSync(ROOT + f, 'utf8');
@@ -78,4 +79,12 @@ test('with motion off the page keeps its flat pictures', () => {
     if (!/\.(three|numbered)\b/.test(sel)) continue;
     assert.match(sel, /html\.motion/, `not scoped to motion: ${sel.trim()} { ${body.trim()} }`);
   }
+});
+
+test('3D: a set\'s link is the part of it on the stage, and none once the set has left', () => {
+  const stage = [0, 0, 1000, 600];
+  assert.deepEqual(onStage([100, 50, 200, 120], stage), [100, 50, 200, 120]);
+  assert.deepEqual(onStage([-80, 500, 200, 200], stage), [0, 500, 120, 100]);
+  assert.deepEqual(onStage([900, -40, 300, 200], stage), [900, 0, 100, 160]);
+  for (const gone of [[1000, 0, 200, 100], [-200, 0, 210, 100], [300, 590, 200, 100], [1400, 900, 50, 50]]) assert.equal(onStage(gone, stage), null);
 });

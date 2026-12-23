@@ -3,7 +3,7 @@
 // each bar's own --m and box (--x --y --w --h), the classes .moving, .seen and .walled, .pvw, the preview
 // light, and .held and .still on a bar that was hovered or focused when the card left rest. At progress 0, or
 // with motion off, it leaves nothing behind.
-import { layWall } from './wall.js';
+import { layWall, onStage } from './wall.js';
 import { clamp, ease, mix, askShown } from './maths.js';
 import { state, on } from './state.js';
 import { progressOf } from './driver.js';
@@ -57,7 +57,7 @@ export function initCard() {
     resting = true;
     card.classList.remove('moving', 'seen', 'walled');
     drop(card, ['--m', '--t']);
-    bars.forEach((b) => drop(b, ['--m', '--solid', '--label', ...BOX]));
+    bars.forEach((b) => drop(b, ['--m', '--solid', '--label', '--hit', ...BOX]));
     drop(clock, BOX);
     ask.inert = false;
     light(-1);
@@ -91,12 +91,15 @@ export function initCard() {
     syncVideo(video, state.channel === 0 && m > 0.5 && p < 0.96);
     if (wall3d) {
       wall3d({ p, t, from: start || lay.from, strip, head, seen, lit }).forEach((o, i) => {
-        // In the take channel 1's link grows to the whole stage, in its yellow. The others, whose sets leave the screen,
-        // go to their places on the flat wall once their names have faded, so a Tab still finds them on the stage.
-        const to = i ? lay.wall[i] : lay.full, r = o.r.map((v, k) => mix(v, to[k], clamp(i ? (t - 0.2) * 8 : (t - 0.75) * 5)));
+        // In the take channel 1's link grows to the whole stage, in its yellow. The others keep to the part of their set
+        // that is on the stage; a set that has left it leaves its link at its place on the flat wall, where a Tab finds it
+        // and a click does not.
+        const part = i ? onStage(o.r, lay.full) : o.r;
+        const r = i ? part || lay.wall[i] : o.r.map((v, k) => mix(v, lay.full[k], clamp((t - 0.75) * 5)));
         bars[i].style.setProperty('--m', o.m.toFixed(4));
         bars[i].style.setProperty('--solid', o.solid.toFixed(3)); // how much of the flat bar still covers the set
         bars[i].style.setProperty('--label', o.label.toFixed(3));
+        bars[i].style.setProperty('--hit', part ? 'auto' : 'none');
         if (bars[i] === held) held.classList.toggle('still', !o.m); // its number keeps the resting look until it moves
         put(bars[i], r);
       });
