@@ -690,10 +690,10 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
      The card drops in from above, so none of its lines passes below the text zone on the way.
      The labels sit where the card and the furniture leave them room, at a size that stays 12 px or more. While a
      cut is on, the transport takes the row under the controls, so LAX's label waits lower, by the road, and the
-     road on to LAX comes to rest under the transport (--mt). The channel is 3.8 screens long here, so each part
+     road on to LAX comes to rest under the transport (--mt). The channel is composed 3.8 screens long here, so each part
      holds for half a screen of scroll or more. A keyboard visitor inside the copy sees the last state at once. */
   html.motion .shunlu {
-    height: calc(3.8 * 100vh); height: calc(3.8 * 100svh);
+    height: calc(100vh + 2.8 * var(--pull) * 100vh); height: calc(100svh + 2.8 * var(--pull) * 100svh);
     --cardh: 268px;
     --mt: var(--keep-top);
     --mav: calc(100svh - var(--keep-low) - var(--cardh) - 8px - var(--keep-top));
@@ -753,10 +753,10 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
      glass shot is .78 of it, and stands at most 40 px below the controls, so the band under them is never bare.
      Under the drawing the copy: the heading stays; under it the three steps (to p .55), the paragraph (p .565 to
      .785), then the link, the credits and Details (from p .8; they take taps once half shown, --gate, p .7925).
-     The channel is 3.6 screens long here, so each part holds for half a screen of scroll or more. A keyboard
+     The channel is composed 3.6 screens long here, so each part holds for half a screen of scroll or more. A keyboard
      visitor inside the copy sees the last state at once. */
   html.motion .cock {
-    height: calc(3.6 * 100vh); height: calc(3.6 * 100svh);
+    height: calc(100vh + 2.6 * var(--pull) * 100vh); height: calc(100svh + 2.6 * var(--pull) * 100svh);
     --cy: 100cqh;
     --u: min(88vw / 490, (var(--cy) - 20px) / 310, (var(--cy) - var(--keep-top) + 4px) / 212);
     --x0: calc(var(--pad) - var(--u) * 10);
@@ -839,11 +839,13 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
      1.5 px of scroll; the slide starts at p .12, once the title card is up, and two changes of 0.2 of a stage and a
      rest of 0.3 of one at the end come on top, 70svh: the pinned span is (slide + 70svh) / .88. 42 px more keeps the
      speed under 1.5 when the rows' widths round up (8 px) and when a classic scrollbar of up to 17 px takes room in
-     a desktop window, so each of the three rows travels that much further than 100vw allows for (34 px). */
+     a desktop window, so each of the three rows travels that much further than 100vw allows for (34 px).
+     Those are the composed distances: --pull stretches them all, the changes and the rest in guide.js too, so the
+     slide runs at 1.125 px per px of scroll. */
   html.motion .guide {
     --hw: 128px; --gap: 16px; --bw: min(100vw - 2 * var(--pad) - 8px, 440px);
-    height: calc(100vh + (2 * var(--hw) - 200vw + 4 * var(--pad) + 10 * var(--bw) + 10 * var(--gap) + 70vh + 42px) / .88);
-    height: calc(100svh + (2 * var(--hw) - 200vw + 4 * var(--pad) + 10 * var(--bw) + 10 * var(--gap) + 70svh + 42px) / .88);
+    height: calc(100vh + (2 * var(--hw) - 200vw + 4 * var(--pad) + 10 * var(--bw) + 10 * var(--gap) + 70vh + 42px) / .88 * var(--pull));
+    height: calc(100svh + (2 * var(--hw) - 200vw + 4 * var(--pad) + 10 * var(--bw) + 10 * var(--gap) + 70svh + 42px) / .88 * var(--pull));
   }
   html.motion .guide .world {
     grid-template: minmax(0, 1fr) / minmax(0, 1fr); align-items: center; gap: 0;
@@ -864,7 +866,7 @@ html.motion .g-b > .tp { grid-area: 1 / 2; align-self: center; justify-self: end
   html.motion .g-b > .info { margin: -10px -6px -10px 0; }
   html.motion .g-b .info summary { min-height: 44px; }
 
-  /* Channel 6, Outside (2.2 screens long on a phone, its title card lifting from p .02 to .2: station.css). The
+  /* Channel 6, Outside (composed 2.2 screens long on a phone, its title card lifting from p .02 to .2: station.css). The
      globe stands at its fixed size, 320 px with 48 px prints (317 px on a 360 px page), in the middle of the
      stage between --keep-top and --keep-low: the prints reach up to 29 px above the container (one just turning
      onto the front included), and 3 px more keeps them clear of the control row's margin; they never reach below

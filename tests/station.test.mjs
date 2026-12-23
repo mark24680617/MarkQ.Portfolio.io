@@ -1058,3 +1058,24 @@ test("the phone card's name gives way by the stage's height, and under 520 px ta
   }
   assert.match(short['html:not(.motion) .card'].height, /7 \* 44px/, 'under 520 px tall the bands are not 44 px tall');
 });
+
+test('one scroll moves a scene 15% less on the laptop station and 25% less on the phone station, in every channel', () => {
+  // Each channel's length is what its scenes were composed for; --pull is how much further a visitor scrolls for the
+  // same move: 1 / .85 on the laptop station, 1 / .75 on the phone station. It stretches the pinned distance, a
+  // channel's height less its one screen, so no channel may set its height without it.
+  const read = (f) => readFileSync(ROOT + f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = read('station/station.css'), all = css + read('station/channels.css');
+  const pulls = [...css.matchAll(/--pull:\s*([^;]+);/g)].map((m) => Number(m[1]));
+  assert.equal(pulls.length, 2, 'station.css does not set --pull once for each station');
+  assert.ok(Math.abs(pulls[0] - 1 / 0.85) < 1e-3, `the laptop station's --pull is ${pulls[0]}`);
+  assert.ok(Math.abs(pulls[1] - 1 / 0.75) < 1e-3, `the phone station's --pull is ${pulls[1]}`);
+  assert.ok(css.indexOf('@media (max-width: 1000px)') < css.lastIndexOf('--pull:'), 'the second --pull is not the phone station\'s');
+  const channels = [...all.matchAll(/html\.motion \.(ch|movie|shunlu|cock|suns|guide|out) \{([^}]*)\}/g)]
+    .flatMap((m) => [...m[2].matchAll(/(?:^|[;\s])height:\s*([^;]+);/g)].map((h) => [m[1], h[1]]));
+  assert.deepEqual([...new Set(channels.map(([c]) => c))].sort(), ['ch', 'cock', 'guide', 'out', 'shunlu']);
+  for (const [c, h] of channels) {
+    assert.match(h, /^calc\(100s?vh \+ .*var\(--pull\)/, `.${c}'s height, ${h}, is not one screen and a pinned distance times --pull`);
+  }
+  // The guide's row changes and its rest are measured in scroll as well, so guide.js stretches them by the same.
+  assert.match(read('station/js/guide.js'), /getPropertyValue\('--pull'\)/, 'guide.js does not read --pull');
+});

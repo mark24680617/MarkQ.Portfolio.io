@@ -106,6 +106,7 @@
   --pad: 5vw;          /* side margin of every channel */
   --strip: 112px;      /* height of the test card's black strip; the monitor wall reads it */
   --bf: clamp(30px, 4.6vw, 72px); /* size of the test card's bar numbers; the name reads it too */
+  --pull: 1.1765;      /* how much further a visitor scrolls for the same move than the scenes were composed for: 1 / .85, 15% less sensitive */
   color-scheme: dark;
 }
 
@@ -165,8 +166,9 @@ a.skip:focus { transform: none; }
 /* ───────── Every channel: a full-width band in its colour, opened by its ident. */
 .ch { position: relative; }
 .stage { position: relative; }
-/* Motion on (script adds html.motion): each channel is --len screens tall and its stage pins for the length. */
-html.motion .ch { height: calc(var(--len) * 100vh); height: calc(var(--len) * 100svh); }
+/* Motion on (script adds html.motion): a channel composed --len screens long is one screen, its stage, and the rest of
+   that length times --pull, for which the stage pins. The channels that set their own height below keep to the same sum. */
+html.motion .ch { height: calc(100vh + (var(--len) - 1) * var(--pull) * 100vh); height: calc(100svh + (var(--len) - 1) * var(--pull) * 100svh); }
 html.motion .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; overflow: clip; }
 .world { position: relative; overflow: hidden; overflow: clip; min-height: 100vh; min-height: 100svh; }
 /* Where the ident and the world share a colour, the stage carries it too, so no dark hairline shows
@@ -547,6 +549,7 @@ html.motion body:has(#tx:not([hidden])) .ch .ident { padding-bottom: max(15vh, 1
     --strip: 178px;
     --fs-body: 16px; --fs-h5: 20px; --fs-h4: 24px; --fs-h3: 29px; --fs-h2: clamp(34px, 10.5vw, 56px);
     --pad: 6vw;
+    --pull: 1.3333;     /* 1 / .75, 25% less sensitive */
     /* Three zones a scene keeps clear of, each measured from an edge of the screen. */
     --keep-top: 60px;   /* the control row: 8 px down, 44 px tall, and 8 px under it */
     --keep-note: 164px; /* and under that two 44 px rows, 8 px apart, then 8 px: the transport while a cut is on, and the Next bumper */
@@ -559,9 +562,9 @@ html.motion body:has(#tx:not([hidden])) .ch .ident { padding-bottom: max(15vh, 1
   html.motion .ch .ident { padding: var(--keep-top) var(--pad) var(--keep-low); }
   /* While a cut is on its transport takes the row under the controls, so the number starts on the row below. */
   html.motion body:has(#tx:not([hidden])) .ch .ident { padding: calc(var(--keep-note) - 52px) var(--pad) var(--keep-low); }
-  /* Channel 6 is shorter on a phone, 2.2 screens, and its title card takes longer to lift, from p .02 to .2, so it
+  /* Channel 6 is shorter on a phone, composed 2.2 screens long, and its title card takes longer to lift, from p .02 to .2, so it
      goes up with the finger and does not pop; its line and link then come in turn (channels.css). */
-  html.motion .out { height: calc(2.2 * 100vh); height: calc(2.2 * 100svh); --k: clamp(0, calc((var(--p, 0) - .02) / .18), 1); }
+  html.motion .out { height: calc(100vh + 1.2 * var(--pull) * 100vh); height: calc(100svh + 1.2 * var(--pull) * 100svh); --k: clamp(0, calc((var(--p, 0) - .02) / .18), 1); }
 
   /* Bands 1 to 3, the name, bands 4 to 7, then the strip. The bands start under the control row, so it covers none
      of their names; scene-card.js reads --keep-top to start the move from there. The name's row (--nh) is its

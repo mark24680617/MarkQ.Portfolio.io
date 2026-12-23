@@ -40,8 +40,8 @@ export function revealAt(p, left, right, over, from, to, win) {
 }
 
 // The rows' windows on a phone, as progress, for rows that travel `travels` px over a pinned span of `span` px of
-// scroll on a stage `stage` px tall. The rows slide one after another, in order, from p 0.12 (the title card is up)
-// to 0.3 of a stage of scroll before the end, each by its own travel at one speed, so each row's share follows its
+// scroll on a stage `stage` px tall (its height times --pull). The rows slide one after another, in order, from p 0.12
+// (the title card is up) to 0.3 of a stage of scroll before the end, each by its own travel at one speed, so each row's share follows its
 // travel. Between two rows the change takes 0.2 of a stage of scroll: the first half fades the row out, the second
 // fades the next one in. For each row: its slide, a to b; the stretch it is on the stage at all, from to to (the
 // first row from the start, the last to the end); and how long each fade takes.
@@ -84,7 +84,9 @@ export function initGuide() {
       else row.style.removeProperty('--over');
     });
     const stage = sec.querySelector('.stage').offsetHeight, span = sec.offsetHeight - stage;
-    wins = state.motion && phone.matches && span > 0 ? rowWindows(travels, span, stage) : null;
+    // The changes and the rest are scroll, which the page stretches by --pull (station.css), so they are too.
+    const pull = parseFloat(getComputedStyle(page).getPropertyValue('--pull'));
+    wins = state.motion && phone.matches && span > 0 ? rowWindows(travels, span, stage * pull) : null;
     rows.forEach((row, i) => {
       if (!wins) return WIN.forEach((k) => row.style.removeProperty(k));
       // The first row is in from before the start and the last stays in past the end: neither fades there.
