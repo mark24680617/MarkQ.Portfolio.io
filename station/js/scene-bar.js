@@ -10,6 +10,7 @@ import { state, on } from './state.js';
 const CHANNEL = 3;
 const WIDTH = 1360, HEIGHT = 745;
 const AT_ONCE = 6;
+const AROUND = 4;
 
 // The film's timeline as [progress, frame]: the light sweeps the shelf (.14 to .40), the rye crosses (.43 to .52) and
 // pours (to .66), the bottles change places (to .74), the vermouth pours (to .82) and goes back (to .862), the cherry
@@ -54,18 +55,23 @@ export const nextFrame = (at, left) => {
   return nearest(at, left);
 };
 
+// The frames held decoded at a position: the rough film, and those around the visitor. A decoded frame takes 4 MB, all
+// of them nearly 400, which a phone may answer by closing the page.
+export const held = (at) => Array.from({ length: FRAMES }, (_, f) => f).filter((f) => f % COARSE === 0 || Math.abs(f - at) <= AROUND);
+
 export function initBar() {
   const sec = document.getElementById('cocktailsteps');
   const cv = sec.querySelector('.c-film');
   const cx = cv.getContext('2d');
-  // Loaded pictures only. They stay Image elements, so the browser may drop what it has decoded.
-  const pics = [];
+  const files = []; // the loaded frames, as they came
+  const pics = new Map(); // the decoded ones; null while the browser decodes it, which it does off the main thread
   const asked = new Set();
   let loading = 0, failed = false;
   // The driver's last progress for this channel. It resets to 0 when motion turns off, as the driver's does.
   let p = 0;
 
-  const has = (f) => Boolean(pics[f]);
+  const has = (f) => Boolean(pics.get(f));
+  const near = () => allowed() && Math.abs(state.channel - CHANNEL) <= 1;
   const allowed = () => state.motion && !failed && !navigator.connection?.saveData;
 
   const load = () => {
@@ -74,19 +80,32 @@ export function initBar() {
       if (f < 0) return;
       asked.add(f);
       loading++;
-      const img = new Image();
-      img.onload = () => {
-        pics[f] = img;
+      fetch(frameFile(f)).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((file) => { files[f] = file; }).catch(() => lost(f)).then(() => {
         loading--;
         sync();
-      };
-      img.onerror = () => {
-        loading--;
-        // Without the rough film there is none; a later frame that fails is only a coarser step.
-        if (f % COARSE === 0) failed = true;
-        sync();
-      };
-      img.src = frameFile(f);
+      });
+    }
+  };
+
+  // Without the rough film there is none; a later frame that fails is only a coarser step.
+  const lost = (f) => { if (f % COARSE === 0) failed = true; };
+
+  // Holds the frames for where the visitor is, and gives the others back.
+  const hold = () => {
+    const wanted = new Set(near() ? held(frameAt(p)) : []);
+    for (const [f, pic] of pics) {
+      if (!pic || wanted.has(f)) continue;
+      pic.close();
+      pics.delete(f);
+    }
+    for (const f of wanted) {
+      if (!files[f] || pics.has(f)) continue;
+      pics.set(f, null);
+      createImageBitmap(files[f]).then((pic) => pics.set(f, pic), () => {
+        delete files[f];
+        pics.delete(f);
+        lost(f);
+      }).then(sync);
     }
   };
 
@@ -97,14 +116,13 @@ export function initBar() {
     cx.globalCompositeOperation = 'lighter';
     for (const [f, share] of blend(frameAt(p), has)) {
       cx.globalAlpha = share;
-      cx.drawImage(pics[f], 0, 0, cv.width, cv.height);
+      cx.drawImage(pics.get(f), 0, 0, cv.width, cv.height);
     }
   };
 
   // The canvas holds pixels only while the channel is current or next to it, and never more than a frame has.
   const size = () => {
-    const near = sec.classList.contains('film') && Math.abs(state.channel - CHANNEL) <= 1;
-    const w = near ? Math.min(WIDTH, Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1))) : 0;
+    const w = sec.classList.contains('film') && near() ? Math.min(WIDTH, Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1))) : 0;
     if (w !== cv.width) {
       cv.width = w;
       cv.height = Math.round(w * HEIGHT / WIDTH);
@@ -114,11 +132,12 @@ export function initBar() {
   const sync = () => {
     // Not before the page itself is loaded: the film would hold up its load event, and what waits for that.
     if (document.readyState === 'complete' && allowed() && (state.channel === CHANNEL - 1 || state.channel === CHANNEL)) load();
+    hold();
     let rough = true;
     for (let f = 0; f < FRAMES; f += COARSE) rough &&= has(f);
     // The film never starts under a visitor's eyes on a frame that is not the one for where they are.
     const film = sec.classList.contains('film');
-    sec.classList.toggle('film', allowed() && rough && (film || has(Math.round(frameAt(p)))));
+    sec.classList.toggle('film', allowed() && (film || (rough && has(Math.round(frameAt(p))))));
     size();
     draw();
   };
@@ -126,6 +145,7 @@ export function initBar() {
   on('progress', (n, v) => {
     if (n !== CHANNEL) return;
     p = v;
+    hold();
     draw();
   });
   on('channel', sync);

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { STOPS, FRAMES, FLIGHTS, COARSE, frameFile, frameAt, nearest, blend, nextFrame } from '../station/js/scene-bar.js';
+import { STOPS, FRAMES, FLIGHTS, COARSE, frameFile, frameAt, nearest, blend, nextFrame, held } from '../station/js/scene-bar.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (f) => readFileSync(ROOT + f, 'utf8');
@@ -92,4 +92,13 @@ test('Bar: the film changes nothing unless motion is on and the section has its 
   const selectors = [...css.matchAll(/([^{}]+)\{[^{}]*\}/g)].map((m) => m[1].trim());
   assert.ok(selectors.length > 5);
   for (const s of selectors) assert.ok(s === '.c-film' || /^html\.motion .*\.film/.test(s), `${s} applies without the film`);
+});
+
+test('Bar: only the rough film and the frames around the visitor are held decoded', () => {
+  for (const at of [0, 8, 25.4, FRAMES - 1]) {
+    const kept = held(at);
+    for (let f = 0; f < FRAMES; f += COARSE) assert.ok(kept.includes(f), `coarse frame ${f} is dropped at ${at}`);
+    assert.ok(kept.includes(Math.floor(at)) && kept.includes(Math.ceil(at)), `a frame drawn at ${at} is not held`);
+    assert.ok(kept.length <= 22, `${kept.length} frames of 4 MB are held at ${at}`);
+  }
 });
