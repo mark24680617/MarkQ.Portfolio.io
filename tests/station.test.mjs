@@ -220,11 +220,11 @@ test('each cut adds up to the time it quotes', () => {
 test('findCut matches by keyword in both languages, first cut in order wins', () => {
   const hit = { 'The 30-second version': 0, 'The AI work, in a minute': 1, 'The App Store apps': 2,
     'Everything, in two minutes': 3, 'show me the AI agent work': 1, 'AI作品': 1, 'iphone apps': 2,
-    'everything': 3, '快一点': 0, '智能体': 1, '手机应用': 2, '全部': 3, 'quick AI tour': 0 };
+    'everything': 3, '快一点': 0, '快点': 0, '短一点的': 0, '最短的版本': 0, '简短介绍': 0, '智能体': 1, '手机应用': 2, '全部': 3, 'quick AI tour': 0 };
   for (const [text, want] of Object.entries(hit)) assert.equal(findCut(text), want, text);
 });
 test('findCut refuses empty, unrelated and look-alike input', () => {
-  for (const text of ['', '   ', 'blockchain', 'happy', 'small', 'curious', 'breakfast',
+  for (const text of ['', '   ', 'blockchain', 'happy', 'small', 'curious', 'breakfast', '我的简历', '短片', '快乐',
     '<img src=x onerror=alert(1)>', 'z'.repeat(5000)]) assert.equal(findCut(text), -1, text.slice(0, 20));
 });
 test('time helpers', () => {
@@ -1079,4 +1079,18 @@ test('one scroll moves a scene 15% less on the laptop station and 25% less on th
   }
   // The guide's row changes and its rest are measured in scroll as well, so guide.js stretches them by the same.
   assert.match(read('station/js/guide.js'), /getPropertyValue\('--pull'\)/, 'guide.js does not read --pull');
+});
+test('the home page takes its scripts from this site alone, the globe\'s library included', () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const [, lib] = readFileSync(root + 'globe.js', 'utf8').match(/^import createGlobe from '\.\/([^']+)';/) || [];
+  assert.ok(lib && existsSync(root + lib), 'globe.js does not import its library from a file of this site');
+  assert.doesNotMatch(readFileSync(root + lib, 'utf8'), /\bfrom\s*["']|\bimport\s*["'(]/, 'the library asks for another file');
+  assert.doesNotMatch(readFileSync(root + 'index.html', 'utf8'), /<script[^>]*\ssrc="(?:https?:)?\/\//);
+});
+test('every page names its icon, so no browser asks for a /favicon.ico that is not there', () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  for (const page of ['index.html', 'zh/index.html', 'gallery.html']) {
+    const [, icon] = readFileSync(root + page, 'utf8').match(/<link rel="icon" href="\/?([^"]+)"/) || [];
+    assert.ok(icon && existsSync(root + icon), page);
+  }
 });

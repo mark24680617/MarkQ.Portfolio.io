@@ -1,10 +1,11 @@
 import { clamp } from './maths.js';
 
-// English keywords match whole words with an optional plural "s"; Chinese keywords match as substrings.
+// English keywords match whole words with an optional plural "s"; Chinese keywords match as substrings, so none is a
+// single character: 简 alone would take 我的简历 (my resume) for a short version.
 const keys = (en, zh) => new RegExp(`(?<![a-z0-9])(?:${en.join('|')})s?(?![a-z0-9])|${zh.join('|')}`, 'i');
 
 export const CUTS = [   // segs: [channel, seconds]; each cut adds up to the length it quotes
-  { keys: keys(['30', 'short', 'quick', 'brief', 'fast', 'hurry', 'busy'], ['快', '短', '简']), segs: [[1, 14], [5, 10], [7, 6]] },
+  { keys: keys(['30', 'short', 'quick', 'brief', 'fast', 'hurry', 'busy'], ['快速', '快点', '快一点', '尽快', '简短', '简单', '简版', '短一点', '短点', '最短']), segs: [[1, 14], [5, 10], [7, 6]] },
   { keys: keys(['ai', 'agent', 'llm', 'model', 'gpt', 'claude'], ['智能', '模型']), segs: [[1, 26], [3, 16], [5, 12], [7, 6]] },
   { keys: keys(['app', 'ios', 'iphone', 'mobile', 'phone', 'swift'], ['手机', '应用']), segs: [[2, 24], [5, 15], [7, 6]] },
   { keys: keys(['every', 'everything', 'all', 'full', 'whole', 'tour', 'two minute'], ['全部', '所有', '完整']), segs: [[1, 26], [2, 20], [3, 18], [4, 18], [5, 18], [6, 12], [7, 8]] }
