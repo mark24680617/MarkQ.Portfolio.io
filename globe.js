@@ -91,7 +91,9 @@ import createGlobe from 'https://esm.sh/cobe@0.6.3';
     }
   }, { passive: true });
 
-  window.addEventListener('pointerup', function () {
+  // The canvas lets a vertical swipe scroll the page (touch-action: pan-y): the browser then takes the touch and
+  // cancels the pointer, which ends the drag as a lift of the finger would, so the globe turns on by itself.
+  function release() {
     if (pointerDown) {
       phiOffset += dragOffset.phi;
       thetaOffset += dragOffset.theta;
@@ -100,7 +102,9 @@ import createGlobe from 'https://esm.sh/cobe@0.6.3';
     pointerDown = null;
     canvas.style.cursor = 'grab';
     paused = false;
-  }, { passive: true });
+  }
+  window.addEventListener('pointerup', release, { passive: true });
+  window.addEventListener('pointercancel', release, { passive: true });
 
   function projectMarker(lat, lng, currentPhi, currentTheta) {
     var latRad = lat * DEG2RAD;
@@ -178,7 +182,9 @@ import createGlobe from 'https://esm.sh/cobe@0.6.3';
       glowColor: [0, 0, 0],
       markers: markerData,
       onRender: function (state) {
-        if (!paused) phi += speed;
+        queued = globe.shouldRender; // after this draw cobe asks for the next frame only while it is on
+        // It turns by itself only while motion is on: not after Pause motion, nor on the plain page. A drag still turns it.
+        if (!paused && document.documentElement.classList.contains('motion')) phi += speed;
         var cp = phi + phiOffset + dragOffset.phi;
         var ct = 0.2 + thetaOffset + dragOffset.theta;
         state.phi = cp;
@@ -187,8 +193,28 @@ import createGlobe from 'https://esm.sh/cobe@0.6.3';
       },
     });
 
+    queued = true; // a new globe draws its first frame at the next one
     canvas.style.opacity = '1';
+    run();
   }
+
+  // Draw only while the canvas is on screen: cobe asks for every frame otherwise. A hidden tab runs no animation
+  // frames, so nothing is drawn there either. Paused, phi stands still, so back on screen the globe turns on from
+  // where it was. One draw loop at most: a frame cobe has asked for stays queued after the globe is turned off
+  // (until the next frame, or until the tab comes back), and toggle(true) draws at once and asks for a frame of its
+  // own; so while a frame is still queued the globe is only switched back on, and that frame carries the loop on.
+  var onScreen = false;
+  var queued = false; // the globe has a frame queued
+  function run() {
+    if (!globe) return;
+    if (!onScreen) globe.toggle(false);
+    else if (queued) globe.shouldRender = true;
+    else globe.toggle(true);
+  }
+  new IntersectionObserver(function (entries) {
+    onScreen = entries[entries.length - 1].isIntersecting;
+    run();
+  }).observe(canvas);
 
   // cobe bakes the sphere's radius in at construction time, so a globe built at
   // one width keeps drawing at that scale after its canvas is resized: the sphere

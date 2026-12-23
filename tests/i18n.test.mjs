@@ -75,20 +75,20 @@ const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img',
   'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 
 // Text that stays English by policy.
-const ALLOWED = new Set(['MQ.', '← MQ.', 'LUQ LABS', 'LUQ LABS ↗', 'GitHub ↗',
+const ALLOWED = new Set(['MQ.', '← MQ.', 'LUQ LABS', 'GitHub ↗',
   'GitHub', 'LinkedIn', 'Devpost ↗', 'cocktailsteps.com ↗', 'luqlabs.com ↗', '0%',
   'Ten Thousand Suns', 'CitizenReady AI', 'Rental Note', 'Make Me a Movie',
-  'Shunlu 顺路', 'shunlu.app ↗', 'Cloudflare Workers',
+  'Shunlu', 'shunlu.app ↗', 'Cloudflare Workers', 'LAX', 'Cue',
   'CocktailSteps', 'Find a Job', 'LineCanary', 'LicenseLink',
   'WFC — WorkFlow_Customize',
-  // the product-card h3 "Lu Xun &amp; Han Pictorial Art" is intentionally
+  // the guide block h4 "Lu Xun &amp; Han Pictorial Art" is intentionally
   // unmarked; unmarkedText() decodes &amp; to a literal "&" before comparing.
   'Lu Xun & Han Pictorial Art',
   // the doctype declaration precedes the first real tag match, so it is
   // never inside a stack frame and always counts as loose text.
   '<!doctype html>',
-  'Python', 'C++', 'Go', 'TypeScript', 'Expo', 'StoreKit', 'S2S', 'Supabase',
-  'Firebase', 'Vercel', 'Godot', 'Three.js', 'WebGL', 'AI/ML', 'SM-2',
+  'Python', 'Go', 'TypeScript', 'Expo', 'StoreKit', 'S2S', 'Supabase',
+  'Vercel', 'Three.js', 'WebGL', 'AI/ML', 'SM-2',
   'Docker', 'Bun', 'Tauri', 'FastAPI', 'Next.js', 'OpenAI', 'Backblaze B2', 'MCP',
   'MySQL', 'Redis', 'Hive', 'Kratos', 'Gemini', 'Cloud Run', 'Node.js',
   'CALL-E']);
@@ -218,7 +218,8 @@ const TRANSLATABLE_ATTRS = ['alt', 'title', 'placeholder', 'aria-label'];
 // Attribute values that stay English by policy — the attribute equivalent of
 // ALLOWED above.
 const ATTR_ALLOWED = new Set([
-  '中文 / Chinese', // the toggle's constant aria-label, never translated
+  '中文 / Chinese', // the toggle's constant aria-label, never translated (gallery.html)
+  'EN 中文 / Chinese', // the same on the home page, holding the button's visible text (WCAG 2.5.3)
   'Mark Qiu', // meta[name="author"] — the byline is not translated
 ]);
 
@@ -276,4 +277,59 @@ test('no dictionary key is dead', () => {
   for (const key of Object.keys(zh)) {
     assert.ok(used.has(key), `"${key}" is in i18n-zh.js but no HTML uses it`);
   }
+});
+
+// The engine itself, run against a stand-in document: one [data-i18n-html] element (the name) and one
+// [data-i18n] element, each counting the writes it receives.
+function fakeElement(attrs, content) {
+  let html = content;
+  const el = {
+    writes: 0,
+    attrs: { ...attrs },
+    getAttribute: (n) => (Object.prototype.hasOwnProperty.call(el.attrs, n) ? el.attrs[n] : null),
+    setAttribute: (n, v) => { el.attrs[n] = String(v); },
+    get innerHTML() { return html; },
+    set innerHTML(v) { el.writes += 1; html = String(v); },
+    get textContent() { return html.replace(/<[^>]*>/g, ''); },
+    set textContent(v) { el.writes += 1; html = String(v); },
+  };
+  return el;
+}
+
+function runEngine() {
+  const name = fakeElement({ 'data-i18n-html': 'hero.title' }, '<span>Mark</span> <span>Qiu</span>');
+  const line = fakeElement({ 'data-i18n': 'card.onair' }, 'On air');
+  const nodes = { '[data-i18n-html]': [name], '[data-i18n]': [line] };
+  const document = {
+    documentElement: { lang: '' },
+    body: { classList: { toggle() {} } },
+    querySelectorAll: (sel) => nodes[sel] || [],
+    querySelector: () => null,
+    addEventListener() {},
+    dispatchEvent() {},
+  };
+  const { zh, genre } = loadDictionary();
+  const ctx = createContext({
+    window: { MQ_I18N_ZH: zh, MQ_I18N_GENRE: genre },
+    document,
+    location: { search: '', href: 'http://127.0.0.1/' },
+    localStorage: { getItem: () => null, setItem() {} },
+    history: { replaceState() {} },
+    URL, URLSearchParams, CustomEvent,
+  });
+  runInContext(read('i18n.js'), ctx);
+  return { name, line, I18N: ctx.window.I18N, zh, document };
+}
+
+test('an English load leaves markup alone, so the name keeps the elements the parser made; a switch still writes', () => {
+  const { name, line, I18N, zh, document } = runEngine();
+  assert.equal(name.writes, 0, 'the English load rewrote the name, replacing its spans');
+  assert.equal(line.writes, 1, 'plain text is still written on load, as it always was');
+  I18N.set('zh');
+  assert.equal(name.innerHTML, zh['hero.title']);
+  assert.equal(document.documentElement.lang, 'zh-Hans');
+  I18N.set('en');
+  assert.equal(name.innerHTML, '<span>Mark</span> <span>Qiu</span>');
+  assert.equal(name.writes, 2, 'one write each way');
+  assert.equal(document.documentElement.lang, 'en');
 });

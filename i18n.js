@@ -1,7 +1,8 @@
 /* i18n.js — the engine. English is never stored here: it is the authored text
    in the HTML, captured on first run and restored when switching back.
-   Classic script on purpose. A module would defer past script.js, and the hero
-   would animate in English before the swap landed. */
+   A classic script, loaded by index.html and gallery.html after i18n-zh.js
+   and before each page's modules; it applies the language as it runs, before
+   the modules run. */
 (function () {
   'use strict';
 
@@ -65,7 +66,10 @@
        they replace already contains inline tags. */
     document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
       var en = english(el, 'html');
-      el.innerHTML = zh ? (lookup(ZH, el.getAttribute('data-i18n-html')) || en) : en;
+      var html = zh ? (lookup(ZH, el.getAttribute('data-i18n-html')) || en) : en;
+      /* Written only when it differs: the same markup written again replaces the elements in it with new ones,
+         and on an English load the name would be painted twice. */
+      if (el.innerHTML !== html) el.innerHTML = html;
     });
 
     document.querySelectorAll('[data-i18n-attr]').forEach(function (el) {
@@ -101,9 +105,10 @@
     });
   }
 
-  /* aria-label is a constant identifying the control ("中文 / Chinese"), set
-     once in the markup — paintToggle only ever moves aria-pressed and the
-     active segment, never the label. A label that changes to name the
+  /* aria-label is a constant identifying the control, set once in each page's
+     markup ("EN 中文 / Chinese" on the home page, "中文 / Chinese" in the
+     gallery) — paintToggle only ever moves aria-pressed and the active
+     segment, never the label. A label that changes to name the
      opposite action contradicts aria-pressed's own state and fails WCAG
      2.5.3 Label in Name against the visible "EN 中文" text. */
   function paintToggle(lang) {

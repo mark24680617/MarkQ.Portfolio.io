@@ -1,0 +1,5 @@
+# Every crawler is welcome here, for search, for answers and for training.
+User-agent: *
+Allow: /
+
+Sitemap: https://markqiu.me/sitemap.xml
