@@ -16,7 +16,7 @@ I'm Mark, a product engineer. I take products from a first idea to people using 
 
 Live. A chat agent that turns a written brief into a finished short film.
 
-A chat-based AI agent for video and music. Making a film should feel like talking to ChatGPT or Claude, so it works right inside them: connect it once, ask in the chat, and a written brief comes back as a finished short film — script, voices, music, final cut — quoted first and never charged past what you approved. On the site, a chat agent for making a music video from your own song is in private testing. Every shot keeps a receipt anyone can check, without signing in. Formerly VeriStudio.
+A chat-based AI agent for video and music. Making a film should feel like talking to ChatGPT or Claude, so it works right inside them: connect it once, ask in the chat, and a written brief comes back as a finished short film — script, voices, music, final cut — quoted first and never charged past what you approved. On the site, a chat agent for making a music video from your own song is in private testing. Behind it is an agent orchestration system that takes a film from script and cast to the final cut, and an LLM gateway with fallback routing: when one model fails to write the script, another provider’s takes over. Every shot keeps a receipt anyone can check, without signing in. Formerly VeriStudio.
 
 - Hackathon Winner
 - Built with: Python, FastAPI, Next.js, MCP, Backblaze B2
@@ -121,9 +121,9 @@ Simple and reliable rental tracking for landlords and tenants — payments, leas
 
 Hackathon build
 
-An open-source job-application agent that writes each answer out of facts read from your resume, where TypeScript — not the Gemini prompt — rejects any draft that cites a fact the profile doesn’t hold or underlines a phrase missing from its own answer: one correction round, then a refusal naming what broke. Uncited prose renders plain and vouches for nothing. Built for the All Things Agentic hackathon.
+An open-source job-application agent that writes each answer out of facts read from your resume, where TypeScript — not the model — rejects any draft that cites a fact the profile doesn’t hold or underlines a phrase missing from its own answer: one correction round, then a refusal naming what broke. Uncited prose renders plain and vouches for nothing. Built for the All Things Agentic hackathon. Since then the live app has gained Jo, a chat agent that drafts and revises with you under the same citation check; nothing changes until you accept it.
 
-- Tags: Next.js, TypeScript, Gemini, Cloud Run
+- Tags: Next.js, TypeScript, Claude, Gemini, Cloud Run
 - Links: [Live App](https://find-a-job-572064776552.us-west1.run.app/), [GitHub](https://github.com/mark24680617/find_a_job)
 
 ### LineCanary

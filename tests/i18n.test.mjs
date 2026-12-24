@@ -90,7 +90,7 @@ const ALLOWED = new Set(['MQ.', '← MQ.', 'LUQ LABS', 'GitHub ↗',
   'Python', 'Go', 'TypeScript', 'Expo', 'StoreKit', 'S2S', 'Supabase',
   'Vercel', 'Three.js', 'WebGL', 'AI/ML', 'SM-2',
   'Docker', 'Bun', 'Tauri', 'FastAPI', 'Next.js', 'OpenAI', 'Backblaze B2', 'MCP',
-  'MySQL', 'Redis', 'Hive', 'Kratos', 'Gemini', 'Cloud Run', 'Node.js',
+  'MySQL', 'Redis', 'Hive', 'Kratos', 'Claude', 'Gemini', 'Cloud Run', 'Node.js',
   'CALL-E']);
 
 // The entities index.html and gallery.html actually use, decoded to their
